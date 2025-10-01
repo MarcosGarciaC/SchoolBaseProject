@@ -8,17 +8,17 @@ import academicDataRoutes from './routes/academicDataRoute.js';
 import discountRoutes from './routes/discountRoute.js';
 import finalClassGradeRoutes from './routes/finalClassGradeRoute.js';
 import gradeRoutes from './routes/gradeRoute.js';
-import gradeClassesRoutes from './routes/gradeClassesRoute.js';
-import paymentsRoutes from './routes/paymentsRoute.js';
-import schoolGradesClassesRoutes from './routes/schoolGradesClassesRoute.js';
-import schoolGradesRoutes from './routes/schoolGradesRoute.js';
-import studentsRoutes from './routes/studentsRoute.js';
-import studentsTutorsRoutes from './routes/studentsTutorsRoute.js';
-import studentTuitionsRoutes from './routes/studentTuitionsRoute.js';
-import teacherClassesRoutes from './routes/teacherClassesRoute.js';
-import teachersRoutes from './routes/teachersRoute.js';
-import tuitionsRoutes from './routes/tuitionsRoute.js';
-import assistancesRoutes from './routes/assistancesRoute.js';
+import gradeClassesRoutes from './routes/gradeClassRoute.js';
+import paymentsRoutes from './routes/paymentRoute.js';
+import schoolGradesClassesRoutes from './routes/schoolsGradesClassRoute.js';
+import schoolGradesRoutes from './routes/schoolGradeRoute.js';
+import studentsRoutes from './routes/studentRoute.js';
+import studentsTutorsRoutes from './routes/studentTutorRoute.js';
+import studentTuitionsRoutes from './routes/studentTuitionRoute.js';
+import teacherClassesRoutes from './routes/teacherClassRoute.js';
+import teachersRoutes from './routes/teacherRoute.js';
+import tuitionsRoutes from './routes/tuitionRoute.js';
+import assistancesRoutes from './routes/assistanceRoute.js';
 
 dotenv.config();
 

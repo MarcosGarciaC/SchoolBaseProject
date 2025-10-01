@@ -1,52 +1,19 @@
-// routes/finalClassGrade.js
-import express from 'express';
-import { getAllFinalClassGrades, getFinalClassGradeById, addFinalClassGrade, updateFinalClassGrade, deleteFinalClassGrade } from '../services/finalClassGradeService.js';
 
-const router = express.Router();
+import express from 'express'
+import {
+  getFinalClassGrades,
+  getFinalClassGrade,
+  createFinalClassGrade,
+  editFinalClassGrade,
+  removeFinalClassGrade,
+} from '../controllers/finalClassGradeController.js'
 
-router.get('/', async (req, res) => {
-  try {
-    const data = await getAllFinalClassGrades();
-    res.json(data);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
+const router = express.Router()
 
-router.get('/:id', async (req, res) => {
-  try {
-    const data = await getFinalClassGradeById(req.params.id);
-    res.json(data);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
+router.get('/', getFinalClassGrades)
+router.get('/:id', getFinalClassGrade)
+router.post('/', createFinalClassGrade)
+router.put('/:id', editFinalClassGrade)
+router.delete('/:id', removeFinalClassGrade)
 
-router.post('/', async (req, res) => {
-  try {
-    const data = await addFinalClassGrade(req.body);
-    res.status(201).json(data);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-router.put('/:id', async (req, res) => {
-  try {
-    const data = await updateFinalClassGrade(req.params.id, req.body);
-    res.json(data);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-router.delete('/:id', async (req, res) => {
-  try {
-    await deleteFinalClassGrade(req.params.id);
-    res.status(204).send();
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-export default router;
+export default router
