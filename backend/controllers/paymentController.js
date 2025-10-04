@@ -5,6 +5,8 @@ import {
   addPayment,
   updatePayment,
   deletePayment,
+  getDebtorsByMonth,
+  getPayersByMonth
 } from '../services/paymentsService.js'
 
 
@@ -54,5 +56,26 @@ export async function removePayment(req, res) {
     res.status(204).send()
   } catch (error) {
     res.status(500).json({ error: error.message })
+  }
+}
+
+export const getDebtorsByMonth = async (req, res) => {
+  try {
+    const { month, year } = req.params;
+    const data = await getStudentsWhoOweMonth(parseInt(month), parseInt(year));
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+
+export async function getPayersByMonth(req, res) {
+  try {
+    const { month, year } = req.params;
+    const payers = await getPayersByMonthAndYear(month, year);
+    res.json(payers);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 }
