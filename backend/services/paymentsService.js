@@ -33,7 +33,7 @@ export async function deletePayment(id) {
   if (error) throw error
   return data
 }
-//obtener estudiantes que no pagaron por año y mes
+//obtener estudiantes que no pagaron por año y mes, para que funcione se ingresa mes y años
 export async function getStudentsWhoOweMonth(month, year) {
   //  Calcular el rango de fechas del mes
   const startDate = new Date(year, month - 1, 1).toISOString();
@@ -62,7 +62,8 @@ export async function getStudentsWhoOweMonth(month, year) {
   //  Devolver los datos del estudiante que no pagó
   return debtors.map(d => d.student);
 }
-//obtener estudiantes que si pagaron por año y mes
+
+//obtener estudiantes que si pagaron por año y mes,para que funcione se ingresa mes y años
 export async function getPayersByMonthAndYear(month, year) {
   // Calculamos el rango de fechas del mes
   const startDate = `${year}-${String(month).padStart(2, '0')}-01`;
@@ -91,7 +92,7 @@ export async function getPayersByMonthAndYear(month, year) {
       student_tuitionID,
       student:studentID (
         studentID,
-        name
+        full_name
       )
     `)
     .in('student_tuitionID', paidTuitionIDs);
