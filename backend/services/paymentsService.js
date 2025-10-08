@@ -35,70 +35,78 @@ export async function deletePayment(id) {
 }
 //obtener estudiantes que no pagaron por año y mes, para que funcione se ingresa mes y años
 export async function getStudentsWhoOweMonth(month, year) {
-  //  Calcular el rango de fechas del mes
   const startDate = new Date(year, month - 1, 1).toISOString();
   const endDate = new Date(year, month, 0).toISOString();
 
-  //  Obtener todos los pagos dentro del mes
+  // 1. Obtener pagos del mes
   const { data: payments, error: payError } = await supabase
     .from('payments')
-    .select('student_tuitionID, payment_date')
+    .select('student_tuitionID')
     .gte('payment_date', startDate)
     .lte('payment_date', endDate);
 
   if (payError) throw payError;
 
-  //  Obtener todas las relaciones estudiante–matrícula–pago
+  const paidIDs = new Set(payments.map(p => p.student_tuitionID));
+
+  // 2. Obtener todas las matrículas
   const { data: studentTuitions, error: stError } = await supabase
-    .from('student_tuition')
-    .select('student_tuitionID, studentID, student:studentID (full_name, studentID)');
+    .from('student_tuitions')
+    .select('student_tuitionID, studentID');
 
   if (stError) throw stError;
 
-  //  Filtrar los que NO tienen pagos en ese mes
-  const paidIDs = payments.map(p => p.student_tuitionID);
-  const debtors = studentTuitions.filter(st => !paidIDs.includes(st.student_tuitionID));
+  // 3. Filtrar matrículas sin pago
+  const debtors = studentTuitions.filter(st => !paidIDs.has(st.student_tuitionID));
 
-  //  Devolver los datos del estudiante que no pagó
-  return debtors.map(d => d.student);
+  if (debtors.length === 0) return [];
+
+  // 4. Obtener datos de los estudiantes
+  const { data: students, error: studentsError } = await supabase
+    .from('students_table')
+    .select('studentID, full_name')
+    .in('studentID', debtors.map(d => d.studentID));
+
+  if (studentsError) throw studentsError;
+
+  return students;
 }
+
 
 //obtener estudiantes que si pagaron por año y mes,para que funcione se ingresa mes y años
 export async function getPayersByMonthAndYear(month, year) {
-  // Calculamos el rango de fechas del mes
-  const startDate = `${year}-${String(month).padStart(2, '0')}-01`;
-  const endDate = `${year}-${String(month).padStart(2, '0')}-31`;
+  const startDate = new Date(year, month - 1, 1).toISOString();
+  const endDate = new Date(year, month, 0).toISOString();
 
-  //  Obtenemos todos los pagos de ese mes
+  // 1. Obtener pagos del mes
   const { data: payments, error: paymentsError } = await supabase
     .from('payments')
-    .select('student_tuitionID, payment_date')
+    .select('student_tuitionID')
     .gte('payment_date', startDate)
     .lte('payment_date', endDate);
 
   if (paymentsError) throw paymentsError;
 
-  // Extraemos los IDs de student_tuition que pagaron
   const paidTuitionIDs = payments.map(p => p.student_tuitionID);
 
-  if (paidTuitionIDs.length === 0) {
-    return []; // Nadie pagó ese mes
-  }
+  if (paidTuitionIDs.length === 0) return [];
 
-  // Obtenemos los datos de los estudiantes que pagaron
-  const { data: students, error: studentsError } = await supabase
-    .from('student_tuition')
-    .select(`
-      student_tuitionID,
-      student:studentID (
-        studentID,
-        full_name
-      )
-    `)
+  // 2. Obtener matrículas con pago
+  const { data: studentTuitions, error: stError } = await supabase
+    .from('student_tuitions')
+    .select('studentID')
     .in('student_tuitionID', paidTuitionIDs);
+
+  if (stError) throw stError;
+
+  // 3. Obtener datos de los estudiantes
+  const { data: students, error: studentsError } = await supabase
+    .from('students_table')
+    .select('studentID, full_name')
+    .in('studentID', studentTuitions.map(s => s.studentID));
 
   if (studentsError) throw studentsError;
 
-  //  Retornamos los estudiantes que pagaron
-  return students.map(s => s.student);
+  return students;
 }
+

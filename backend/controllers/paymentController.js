@@ -5,8 +5,8 @@ import {
   addPayment,
   updatePayment,
   deletePayment,
-  getDebtorsByMonth,
-  getPayersByMonth
+ getStudentsWhoOweMonth,
+  getPayersByMonthAndYear
 } from '../services/paymentsService.js'
 
 

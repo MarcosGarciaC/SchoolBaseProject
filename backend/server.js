@@ -10,7 +10,7 @@ import finalClassGradeRoutes from './routes/finalClassGradeRoute.js';
 import gradeRoutes from './routes/gradeRoute.js';
 import gradeClassesRoutes from './routes/gradeClassRoute.js';
 import paymentsRoutes from './routes/paymentRoute.js';
-import schoolGradesClassesRoutes from './routes/schoolsGradesClassRoute.js';
+import schoolGradesClassesRoutes from './routes/schoolGradesClassRoute.js';
 import schoolGradesRoutes from './routes/schoolGradeRoute.js';
 import studentsRoutes from './routes/studentRoute.js';
 import studentsTutorsRoutes from './routes/studentTutorRoute.js';
