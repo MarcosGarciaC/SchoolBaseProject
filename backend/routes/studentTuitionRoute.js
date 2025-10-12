@@ -6,10 +6,13 @@ import {
   createStudentTuition,
   editStudentTuition,
   removeStudentTuition,
+  getAllStudentsWithGrades
 } from '../controllers/studentTuitionController.js'
 
 const router = express.Router()
 
+
+router.get('/students-with-grades', getAllStudentsWithGrades)
 router.get('/', getStudentTuitions)
 router.get('/:id', getStudentTuition)
 router.post('/', createStudentTuition)

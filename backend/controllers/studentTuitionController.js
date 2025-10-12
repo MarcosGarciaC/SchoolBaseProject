@@ -5,6 +5,7 @@ import {
   addStudentTuition,
   updateStudentTuition,
   deleteStudentTuition,
+  getStudentsWithGrades
 } from '../services/studentTuitionsService.js'
 
 
@@ -54,5 +55,17 @@ export async function removeStudentTuition(req, res) {
     res.status(204).send()
   } catch (error) {
     res.status(500).json({ error: error.message })
+  }
+}
+
+export async function getAllStudentsWithGrades(req, res) {
+  try {
+    const data = await getStudentsWithGrades();
+    if (!data || data.length === 0) {
+      return res.status(404).json({ error: 'No students with grades found' });
+    }
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching students with grades', error: error.message });
   }
 }
