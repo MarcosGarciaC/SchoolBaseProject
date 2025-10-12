@@ -5,6 +5,8 @@ import {
   addStudentTutor,
   updateStudentTutor,
   deleteStudentTutor,
+ getTutorsWithStudents,
+ getStudentsByTutorId
 } from '../services/studentsTutorsService.js'
 
 
@@ -54,5 +56,27 @@ export async function removeStudentTutor(req, res) {
     res.status(204).send()
   } catch (error) {
     res.status(500).json({ error: error.message })
+  }
+}
+
+export async function getAllTutorsWithStudents(req, res) {
+  try {
+    const data = await getTutorsWithStudents()
+    res.json(data)
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ message: 'Error fetching tutors with students', error: error.message })
+  }
+}
+export async function getStudentsForTutor(req, res) {
+  try {
+    const tutorId = req.params.tutorId; 
+    const data = await getStudentsByTutorId(tutorId);
+    if (!data.tutor && data.students.length === 0) {
+      return res.status(404).json({ error: 'No students found for this tutor' });
+    }
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching students for tutor', error: error.message });
   }
 }

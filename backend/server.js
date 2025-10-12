@@ -38,7 +38,7 @@ app.use('/api/payments', paymentsRoutes);
 app.use('/api/school-grades-classes', schoolGradesClassesRoutes);
 app.use('/api/school-grades', schoolGradesRoutes);
 app.use('/api/students', studentsRoutes);
-app.use('/api/students-tutors', studentsTutorsRoutes);
+app.use('/api/student-tutors', studentsTutorsRoutes);
 app.use('/api/student-tuitions', studentTuitionsRoutes);
 app.use('/api/teacher-classes', teacherClassesRoutes);
 app.use('/api/teachers', teachersRoutes);
