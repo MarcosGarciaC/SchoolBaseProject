@@ -5,7 +5,9 @@ import {
   addStudentTuition,
   updateStudentTuition,
   deleteStudentTuition,
-  getStudentsWithGrades
+  getStudentsWithGrades,
+  getStudentsWithAcademicGrades,
+  getStudentsWithDiscounts
 } from '../services/studentTuitionsService.js'
 
 
@@ -67,5 +69,28 @@ export async function getAllStudentsWithGrades(req, res) {
     res.json(data);
   } catch (error) {
     res.status(500).json({ message: 'Error fetching students with grades', error: error.message });
+  }
+}
+
+export async function getAllStudentsWithAcademicGrades(req, res) {
+  try {
+    const data = await getStudentsWithAcademicGrades();
+    if (!data || data.length === 0) {
+      return res.status(404).json({ error: 'No students with academic grades found' });
+    }
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching students with academic grades', error: error.message });
+  }
+}
+export async function getAllStudentsWithDiscounts(req, res) {
+  try {
+    const data = await getStudentsWithDiscounts();
+    if (!data || data.length === 0) {
+      return res.status(404).json({ error: 'No students with discounts found' });
+    }
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching students with discounts', error: error.message });
   }
 }

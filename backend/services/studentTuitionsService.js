@@ -138,3 +138,108 @@ export async function getStudentsWithGrades() {
 
   return Array.from(studentsMap.values());
 }
+
+// este servicio lo que hace es traer todos los grados y sus estudiantes que contienen 
+export async function getStudentsWithAcademicGrades() {
+  const { data, error } = await supabase
+    .from('students_table')
+    .select(`
+      studentID,
+      full_name,
+      age,
+      status,
+      student_tuitions (
+        tuitionID,
+        school_gradeID,
+        school_grades (
+          school_gradeID,
+          grade,
+          level
+        )
+      )
+    `);
+
+  if (error) throw error;
+
+  // Objeto para agrupar por grado
+  const gradesMap = {};
+
+  data.forEach(student => {
+    const tuitions = student.student_tuitions || [];
+
+    tuitions.forEach(tuition => {
+      const gradeInfo = tuition.school_grades;
+      if (!gradeInfo) return;
+
+      const gradeID = gradeInfo.school_gradeID;
+      if (!gradesMap[gradeID]) {
+        gradesMap[gradeID] = {
+          schoolGradeID: gradeID,
+          grade: gradeInfo.grade,
+          level: gradeInfo.level,
+          students: []
+        };
+      }
+
+      gradesMap[gradeID].students.push({
+        studentID: student.studentID,
+        fullName: student.full_name,
+        age: student.age,
+        status: student.status
+      });
+    });
+  });
+
+  // Convertir el mapa en un arreglo ordenado por nivel y grado
+  const result = Object.values(gradesMap).sort((a, b) => {
+    if (a.level === b.level) return a.grade.localeCompare(b.grade);
+    return a.level.localeCompare(b.level);
+  });
+
+  return result;
+}
+
+// esto obtiene todos los estudiantes que tengan algun tipo de descuento
+export async function getStudentsWithDiscounts() {
+  const { data, error } = await supabase
+    .from('students_table')
+    .select(`
+      studentID,
+      full_name,
+      photo,
+      status,
+      student_tuitions (
+        tuitions (
+          discount (
+            discountID,
+            Type,
+            percent
+          )
+        )
+      )
+    `);
+
+  if (error) throw error;
+
+  
+  const studentsWithDiscounts = data
+    .map(student => {
+      const discounts =
+        student.student_tuitions?.flatMap(tuition =>
+          tuition.tuitions?.discount ? [tuition.tuitions.discount] : []
+        ) || [];
+
+      return {
+        studentID: student.studentID,
+        fullName: student.full_name,
+        photo: student.photo,
+        status: student.status,
+        discounts
+      };
+    })
+    .filter(student => student.discounts.length > 0); 
+
+  return studentsWithDiscounts;
+}
+
+
