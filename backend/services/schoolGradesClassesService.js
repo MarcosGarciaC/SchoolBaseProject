@@ -33,3 +33,48 @@ export async function deleteSchoolGradesClass(id) {
   if (error) throw error
   return data
 }
+//obtener los grados con sus clases 
+export async function getGradesWithClasses() {
+  const { data, error } = await supabase
+    .from('school_grades')
+    .select(`
+      school_gradeID,
+      grade,
+      level,
+      montly_tuition,
+      school_grades_classes (
+        school_grades_classesID,
+        grade_classes (
+          grade_classesID,
+          class_name,
+          class_description
+        )
+      )
+    `);
+
+  if (error) {
+    throw new Error(`Error fetching grades with classes: ${error.message}`);
+  }
+
+
+  const gradesWithClasses = data
+    .filter(grade => grade.school_grades_classes?.length > 0)
+    .map(grade => {
+      const classes = grade.school_grades_classes.map(gc => ({
+        classID: gc.grade_classes.grade_classesID,
+        className: gc.grade_classes.class_name,
+        classDescription: gc.grade_classes.class_description
+      }));
+
+      return {
+        gradeID: grade.school_gradeID,
+        grade: grade.grade,
+        level: grade.level,
+        montlyTuition: grade.montly_tuition,
+        classes
+      };
+    });
+
+  return gradesWithClasses;
+}
+

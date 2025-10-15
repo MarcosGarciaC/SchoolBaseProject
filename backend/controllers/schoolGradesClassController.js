@@ -4,6 +4,7 @@ import {
   addSchoolGradesClass,
   updateSchoolGradesClass,
   deleteSchoolGradesClass,
+  getGradesWithClasses
 } from '../services/schoolGradesClassesService.js'
 
 
@@ -53,5 +54,18 @@ export async function removeSchoolGradesClass(req, res) {
     res.status(204).send()
   } catch (error) {
     res.status(500).json({ error: error.message })
+  }
+}
+//nuevo metodo para obtener grados y sus clases
+export async function getGradesWithClassesController(req, res) {
+  try {
+    const grades = await getGradesWithClasses();
+    res.status(200).json(grades);
+  } catch (error) {
+    console.error('Error fetching grades with classes:', error.message);
+    res.status(500).json({
+      message: 'Error fetching grades with classes',
+      error: error.message
+    });
   }
 }
