@@ -13,7 +13,6 @@ import {
 
 const router = express.Router()
 
-
 router.get('/students-with-grades', getAllStudentsWithGrades)
 router.get('/grades-with-students',getAllStudentsWithAcademicGrades)
 router.get('/students-with-discounts', getAllStudentsWithDiscounts);

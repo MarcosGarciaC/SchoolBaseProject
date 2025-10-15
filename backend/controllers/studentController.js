@@ -5,6 +5,7 @@ import {
   addStudent,
   updateStudent,
   deleteStudent,
+  getStudentsWithAcademicDataAndTutor,
 } from '../services/studentsService.js'
 
 
@@ -54,5 +55,19 @@ export async function removeStudent(req, res) {
     res.status(204).send()
   } catch (error) {
     res.status(500).json({ error: error.message })
+  }
+}
+
+export async function getAllStudentsReport(req, res) {
+  try {
+    const data = await getStudentsWithAcademicDataAndTutor();
+    if (!data || data.length === 0) {
+      // Opcional: Devolver un array vacío o un mensaje específico si no hay estudiantes
+      return res.status(200).json([]); // O res.status(404).json({ error: 'No students found for the report' });
+    }
+    res.json(data);
+  } catch (error) {
+    console.error("Error in getAllStudentsReport controller:", error);
+    res.status(500).json({ message: 'Error fetching students report', error: error.message });
   }
 }
