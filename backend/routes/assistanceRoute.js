@@ -1,3 +1,4 @@
+// routes/assistances.routes.js
 import express from 'express'
 import {
   getAssistances,
@@ -5,10 +6,15 @@ import {
   createAssistance,
   editAssistance,
   removeAssistance,
+  getAllAssistancesReport,
 } from '../controllers/assistanceController.js'
 
 const router = express.Router()
 
+// Ruta de reporte detallado
+router.get('/report', getAllAssistancesReport)
+
+// CRUD de asistencias
 router.get('/', getAssistances)
 router.get('/:id', getAssistance)
 router.post('/', createAssistance)
