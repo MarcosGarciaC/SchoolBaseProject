@@ -41,10 +41,12 @@ export async function getTutorsWithStudents() {
       studentID,
       tutors_table (
         tutorID,
-        name,
+        first_name,
+        middle_name,
+        first_lastname,
+        second_lastname,
         profession,
         ID_card,
-        age,
         relationship,
         home_address,
         gmail,
@@ -52,13 +54,15 @@ export async function getTutorsWithStudents() {
       ),
       students_table (
         studentID,
-        full_name,
+        first_name,
+        middle_name,
+        first_lastname,
+        second_lastname,
         home_address,
         illnesses,
         phone_number,
         photo,
-        status,
-        age
+        status
       )
     `);
 
@@ -90,7 +94,10 @@ export async function getStudentsByTutorId(tutorId) {
       studentID,
       tutors_table (
         tutorID,
-        name,
+        first_name,
+        middle_name,
+        first_lastname,
+        second_lastname,
         profession,
         ID_card,
         relationship,
@@ -100,13 +107,15 @@ export async function getStudentsByTutorId(tutorId) {
       ),
       students_table (
         studentID,
-        full_name,
+       first_name,
+        middle_name,
+        first_lastname,
+        second_lastname,
         home_address,
         illnesses,
         phone_number,
         photo,
-        status,
-        age
+        status
       )
     `)
     .eq('tutorID', tutorId);

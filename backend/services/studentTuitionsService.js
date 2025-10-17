@@ -45,7 +45,10 @@ export async function getStudentsWithGrades() {
       school_gradeID,
       students_table (
         studentID,
-        full_name,
+       first_name,
+        middle_name,
+        first_lastname,
+        second_lastname,
         phone_number,
         photo
       )
@@ -145,8 +148,10 @@ export async function getStudentsWithAcademicGrades() {
     .from('students_table')
     .select(`
       studentID,
-      full_name,
-      age,
+      first_name,
+      middle_name,
+      first_lastname,
+     second_lastname,
       status,
       student_tuitions (
         tuitionID,
@@ -183,8 +188,10 @@ export async function getStudentsWithAcademicGrades() {
 
       gradesMap[gradeID].students.push({
         studentID: student.studentID,
-        fullName: student.full_name,
-        age: student.age,
+        first_name: student.first_name,
+        middle_name:student.middle_name,
+        first_lastname:student.first_lastname,
+        second_lastname: student.second_lastname,
         status: student.status
       });
     });
@@ -205,7 +212,10 @@ export async function getStudentsWithDiscounts() {
     .from('students_table')
     .select(`
       studentID,
-      full_name,
+      first_name,
+     middle_name,
+     first_lastname,
+      second_lastname,
       photo,
       status,
       student_tuitions (
@@ -231,7 +241,10 @@ export async function getStudentsWithDiscounts() {
 
       return {
         studentID: student.studentID,
-        fullName: student.full_name,
+        first_name: student.first_name,
+        middle_name:student.middle_name,
+        first_lastname:student.first_lastname,
+        second_lastname: student.second_lastname,
         photo: student.photo,
         status: student.status,
         discounts
