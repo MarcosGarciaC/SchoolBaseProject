@@ -116,7 +116,7 @@ export async function getStudentsWithAcademicDataAndTutor() {
   let { data: studentsData, error: studentsError } = await supabase
     .from(TABLE)
     .select('*') // Seleccionamos todos los campos de la tabla principal
-    .order('full_name'); // Opcional: Ordenar por nombre del estudiante
+    .order('first_lastname'); // Opcional: Ordenar por apellido del estudiante
 
   if (studentsError) {
     console.error("Error fetching students:", studentsError);
@@ -140,7 +140,10 @@ export async function getStudentsWithAcademicDataAndTutor() {
       studentID,
       tutorID,
       tutors_table (
-        name,
+        first_name,
+        middle_name,
+        first_lastname,
+        second_lastname,
         relationship
       )
     `);
@@ -187,7 +190,10 @@ export async function getStudentsWithAcademicDataAndTutor() {
     // Devolver el objeto con la estructura final
     return {
       studentID: student.studentID,
-      fullName: student.full_name,
+      first_name: student.first_name,
+      middle_name: student.middle_name,
+      first_lastname: student.first_lastname,
+      second_lastname: student.second_lastname,
       birthDate: student.birth_date,
       homeAddress: student.home_address,
       illnesses: student.illnesses,

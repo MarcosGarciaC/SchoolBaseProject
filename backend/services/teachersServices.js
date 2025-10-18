@@ -1,11 +1,67 @@
+
 import supabase from '../config/db.js'
 
 const TABLE = 'teacher_table'
 const PK = 'teacherID'
 
-export async function getAllTeachers() {
+// --- REPORTE DETALLADO DE MAESTROS ---
+export async function getTeachersReport() {
   const { data, error } = await supabase
     .from('teacher_table')
+    .select(`
+      teacherID,
+      first_name,
+      middle_name,
+      first_lastname,
+      second_lastname,
+      gender,
+      major,
+      gmail,
+      phone_number,
+      teacher_classes (
+        grade_classes (
+          class_name
+        )
+      )
+    `)
+    .order('teacherID', { ascending: true })
+
+  if (error) throw error
+
+  const report = data.map(teacher => {
+    // Construir nombre completo limpio
+    const fullName = [
+      teacher.first_name,
+      teacher.middle_name,
+      teacher.first_lastname,
+      teacher.second_lastname
+    ]
+      .filter(Boolean)
+      .map(n => n.trim())
+      .join(' ')
+
+    // Obtener nombres de clases desde relaciones
+    const classes = teacher.teacher_classes?.map(tc => tc.grade_classes?.class_name?.trim()) || []
+
+    return {
+      teacherID: teacher.teacherID,
+      fullName,
+      gender: teacher.gender,
+      major: teacher.major,
+      gmail: teacher.gmail?.trim(),
+      phone_number: teacher.phone_number?.trim(),
+      totalClasses: classes.length,
+      classes: classes.join(', ')
+    }
+  })
+
+  return report
+}
+
+// --- RESTO DE SERVICIOS QUE YA TENÍAS ---
+export async function getAllTeachers() {
+  const { data, error } = await supabase
+    .from(TABLE)
     .select(`
       teacherID,
       first_name,
@@ -18,9 +74,9 @@ export async function getAllTeachers() {
       gmail,
       phone_number
     `)
-    .order('teacherID', { ascending: true });
+    .order('teacherID', { ascending: true })
 
-  if (error) throw error;
+  if (error) throw error
 
   const teachers = data.map(teacher => ({
     teacherID: teacher.teacherID,
@@ -29,18 +85,18 @@ export async function getAllTeachers() {
     first_lastname: teacher.first_lastname?.trim() || '',
     second_lastname: teacher.second_lastname?.trim() || '',
     gender: teacher.gender,
-    major:teacher.major,
+    major: teacher.major,
     ID_card: teacher.ID_card?.trim() || '',
     gmail: teacher.gmail?.trim() || '',
     phone_number: teacher.phone_number?.trim() || ''
-  }));
+  }))
 
-  return teachers;
+  return teachers
 }
 
 export async function getTeacherById(id) {
   const { data, error } = await supabase
-    .from('teacher_table')
+    .from(TABLE)
     .select(`
       teacherID,
       first_name,
@@ -54,9 +110,9 @@ export async function getTeacherById(id) {
       phone_number
     `)
     .eq('teacherID', id)
-    .single();
+    .single()
 
-  if (error) throw error;
+  if (error) throw error
 
   const teacher = {
     teacherID: data.teacherID,
@@ -69,11 +125,10 @@ export async function getTeacherById(id) {
     ID_card: data.ID_card?.trim() || '',
     gmail: data.gmail?.trim() || '',
     phone_number: data.phone_number?.trim() || ''
-  };
+  }
 
-  return teacher;
+  return teacher
 }
-
 
 export async function addTeacher(teacher) {
   const { data, error } = await supabase.from(TABLE).insert([teacher])

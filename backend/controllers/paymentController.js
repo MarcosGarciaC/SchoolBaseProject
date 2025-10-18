@@ -5,10 +5,9 @@ import {
   addPayment,
   updatePayment,
   deletePayment,
- getStudentsWhoOweMonth,
+  getStudentsWhoOweMonth,
   getPayersByMonthAndYear
 } from '../services/paymentsService.js'
-
 
 export async function getPayments(req, res) {
   try {
@@ -19,7 +18,6 @@ export async function getPayments(req, res) {
   }
 }
 
-
 export async function getPayment(req, res) {
   try {
     const data = await getPaymentById(req.params.id)
@@ -28,7 +26,6 @@ export async function getPayment(req, res) {
     res.status(500).json({ error: error.message })
   }
 }
-
 
 export async function createPayment(req, res) {
   try {
@@ -39,7 +36,6 @@ export async function createPayment(req, res) {
   }
 }
 
-
 export async function editPayment(req, res) {
   try {
     const data = await updatePayment(req.params.id, req.body)
@@ -48,7 +44,6 @@ export async function editPayment(req, res) {
     res.status(500).json({ error: error.message })
   }
 }
-
 
 export async function removePayment(req, res) {
   try {
@@ -59,23 +54,24 @@ export async function removePayment(req, res) {
   }
 }
 
-export const getDebtorsByMonth = async (req, res) => {
+// Listar deudores (no pagaron)
+export async function getDebtorsByMonth(req, res) {
   try {
-    const { month, year } = req.params;
-    const data = await getStudentsWhoOweMonth(parseInt(month), parseInt(year));
-    res.json(data);
+    const { month, year } = req.params
+    const data = await getStudentsWhoOweMonth(parseInt(month), parseInt(year))
+    res.json(data)
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: error.message })
   }
-};
+}
 
-
+// Listar pagadores (sí pagaron)
 export async function getPayersByMonth(req, res) {
   try {
-    const { month, year } = req.params;
-    const payers = await getPayersByMonthAndYear(month, year);
-    res.json(payers);
+    const { month, year } = req.params
+    const data = await getPayersByMonthAndYear(parseInt(month), parseInt(year))
+    res.json(data)
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: error.message })
   }
 }

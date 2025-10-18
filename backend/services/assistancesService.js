@@ -57,7 +57,10 @@ export async function getAssistancesWithDetails() {
           tuition_date,
           student_tuitions (
             students_table (
-              full_name
+              first_name,
+              middle_name,
+              first_lastname,
+              second_lastname
             ),
             school_grades (
               grade,
