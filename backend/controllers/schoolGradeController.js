@@ -5,6 +5,7 @@ import {
   addSchoolGrade,
   updateSchoolGrade,
   deleteSchoolGrade,
+  getAllGradesInfo
 } from '../services/schoolGradesService.js'
 
 
@@ -52,6 +53,14 @@ export async function removeSchoolGrade(req, res) {
   try {
     await deleteSchoolGrade(req.params.id)
     res.status(204).send()
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+}
+export async function getGradesInfo(req, res) {
+  try {
+    const data = await getAllGradesInfo()
+    res.json(data)
   } catch (error) {
     res.status(500).json({ error: error.message })
   }

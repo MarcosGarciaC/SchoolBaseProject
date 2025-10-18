@@ -32,3 +32,107 @@ export async function deleteTeacherClass(id) {
   if (error) throw error
   return data
 }
+
+export async function getAllTeachersWithClasses() {
+  const { data, error } = await supabase
+    .from('teacher_table')
+    .select(`
+      teacherID,
+      first_name,
+      middle_name,
+      first_lastname,
+      second_lastname,
+      gender,
+      gmail,
+      phone_number,
+      ID_card,
+      teacher_classes (
+        teacher_classesID,
+        grade_classesID,
+        grade_classes (
+          grade_classesID,
+          class_name,
+          class_description
+        )
+      )
+    `)
+    .order('teacherID', { ascending: true });
+
+  if (error) throw error;
+
+  const teachersWithClasses = data
+    .filter(teacher => teacher.teacher_classes?.length > 0)
+    .map(teacher => {
+      const classes = teacher.teacher_classes.map(tc => ({
+        classID: tc.grade_classes.grade_classesID,
+        className: tc.grade_classes.class_name?.replace(/[\n\r]+/g, ', ').trim() || '',
+        classDescription: tc.grade_classes.class_description?.replace(/[\n\r]+/g, ', ').trim() || ''
+      }));
+
+      return {
+        teacherID: teacher.teacherID,
+        first_name: teacher.first_name?.trim() || '',
+        middle_name: teacher.middle_name?.trim() || '',
+        first_lastname: teacher.first_lastname?.trim() || '',
+        second_lastname: teacher.second_lastname?.trim() || '',
+        gender: teacher.gender,
+        gmail: teacher.gmail?.trim() || '',
+        phone_number: teacher.phone_number?.trim() || '',
+        ID_card: teacher.ID_card?.trim() || '',
+        classes
+      };
+    });
+
+  return teachersWithClasses;
+}
+
+export async function getTeacherWithClassesById(id) {
+  const { data, error } = await supabase
+    .from('teacher_table')
+    .select(`
+      teacherID,
+      first_name,
+      middle_name,
+      first_lastname,
+      second_lastname,
+      gender,
+      major,
+      ID_card,
+      gmail,
+      phone_number,
+      teacher_classes (
+        teacher_classesID,
+        grade_classesID,
+        grade_classes (
+          grade_classesID,
+          class_name,
+          class_description
+        )
+      )
+    `)
+    .eq('teacherID', id)
+    .single(); // obtiene solo un registro
+
+  if (error) throw error;
+
+  // Estructuramos el resultado
+  const teacher = {
+    teacherID: data.teacherID,
+    first_name: data.first_name?.trim() || '',
+    middle_name: data.middle_name?.trim() || '',
+    first_lastname: data.first_lastname?.trim() || '',
+    second_lastname: data.second_lastname?.trim() || '',
+    gender: data.gender,
+    major: data.major,
+    ID_card: data.ID_card?.trim() || '',
+    gmail: data.gmail?.trim() || '',
+    phone_number: data.phone_number?.trim() || '',
+    classes: (data.teacher_classes || []).map(tc => ({
+      grade_classesID: tc.grade_classes?.grade_classesID,
+      class_name: tc.grade_classes?.class_name?.trim() || '',
+      class_description: tc.grade_classes?.class_description?.trim() || ''
+    }))
+  };
+
+  return teacher;
+}

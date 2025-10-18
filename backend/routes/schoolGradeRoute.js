@@ -6,9 +6,12 @@ import {
   createSchoolGrade,
   editSchoolGrade,
   removeSchoolGrade,
+  getGradesInfo
 } from '../controllers/schoolGradeController.js'
 
 const router = express.Router()
+
+router.get('/grades-info', getGradesInfo)
 
 router.get('/', getSchoolGrades)
 router.get('/:id', getSchoolGrade)

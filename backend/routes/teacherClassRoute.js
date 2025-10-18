@@ -1,4 +1,3 @@
-
 import express from 'express'
 import {
   getTeacherClasses,
@@ -6,9 +5,16 @@ import {
   createTeacherClass,
   editTeacherClass,
   removeTeacherClass,
+  getAllTeachersWithClassesController,
+  getTeacherWithClassesByIdController  
 } from '../controllers/teacherClassController.js'
 
 const router = express.Router()
+
+
+router.get('/teachers-with-classes', getAllTeachersWithClassesController)
+router.get('/teachers-with-classes/:id', getTeacherWithClassesByIdController)
+
 
 router.get('/', getTeacherClasses)
 router.get('/:id', getTeacherClass)
