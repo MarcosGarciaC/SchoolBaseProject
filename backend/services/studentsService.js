@@ -4,16 +4,89 @@ const TABLE = 'students_table'
 const PK = 'studentID'
 
 export async function getAllStudents() {
-  const { data, error } = await supabase.from(TABLE).select('*')
-  if (error) throw error
-  return data
+  const { data, error } = await supabase
+    .from('students_table')
+    .select(`
+      studentID,
+      first_name,
+      middle_name,
+      first_lastname,
+      second_lastname,
+      gender,
+      birth_date,
+      home_address,
+      illnesses,
+      photo,
+      phone_number,
+      status,
+      Code_MINED
+    `)
+    .order('studentID', { ascending: true }); 
+
+  if (error) throw error;
+
+  //Mapeo de datos para ordenarlos
+  const students = data.map(student => ({
+    studentID: student.studentID,
+    first_name: student.first_name?.trim() || '',
+    middle_name: student.middle_name?.trim() || '',
+    first_lastname: student.first_lastname?.trim() || '',
+    second_lastname: student.second_lastname?.trim() || '',
+    gender: student.gender,
+    birth_date: student.birth_date,
+    home_address: student.home_address?.trim() || '',
+    photo:student.photo,
+    phone_number: student.phone_number,
+    status:student.status,
+    Code_MINED:student.Code_MINED
+
+  }));
+
+  return students;
+}
+//obtiene student by ID
+export async function getStudentById(id) {
+  const { data, error } = await supabase
+    .from('students_table')
+    .select(`
+      studentID,
+      first_name,
+      middle_name,
+      first_lastname,
+      second_lastname,
+      gender,
+      birth_date,
+      home_address,
+      illnesses,
+      photo,
+      phone_number,
+      status,
+      Code_MINED
+    `)
+    .eq('studentID', id)
+    .single();
+
+  if (error) throw error;
+//mapeo de datos para ordenarlos
+  const student = {
+    studentID: data.studentID,
+    first_name: data.first_name?.trim() || '',
+    middle_name: data.middle_name?.trim() || '',
+    first_lastname: data.first_lastname?.trim() || '',
+    second_lastname: data.second_lastname?.trim() || '',
+    gender: data.gender,
+    birth_date: data.birth_date,
+    home_address: data.home_address?.trim() || '',
+    illnesses: data.illnesses,
+    photo: data.photo,
+    phone_number: data.phone_number,
+    status: data.status,
+    Code_MINED: data.Code_MINED
+  };
+
+  return student;
 }
 
-export async function getStudentById(id) {
-  const { data, error } = await supabase.from(TABLE).select('*').eq(PK, id).single()
-  if (error) throw error
-  return data
-}
 
 export async function addStudent(student) {
   const { data, error } = await supabase.from(TABLE).insert([student])

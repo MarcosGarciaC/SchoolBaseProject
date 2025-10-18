@@ -49,6 +49,7 @@ export async function getStudentsWithGrades() {
         middle_name,
         first_lastname,
         second_lastname,
+        gender,
         phone_number,
         photo
       )
@@ -152,6 +153,7 @@ export async function getStudentsWithAcademicGrades() {
       middle_name,
       first_lastname,
      second_lastname,
+     gender,
       status,
       student_tuitions (
         tuitionID,
@@ -192,6 +194,7 @@ export async function getStudentsWithAcademicGrades() {
         middle_name:student.middle_name,
         first_lastname:student.first_lastname,
         second_lastname: student.second_lastname,
+        gender:student.gender,
         status: student.status
       });
     });
@@ -216,6 +219,7 @@ export async function getStudentsWithDiscounts() {
      middle_name,
      first_lastname,
       second_lastname,
+      gender,
       photo,
       status,
       student_tuitions (
@@ -245,6 +249,7 @@ export async function getStudentsWithDiscounts() {
         middle_name:student.middle_name,
         first_lastname:student.first_lastname,
         second_lastname: student.second_lastname,
+        gender:student.gender,
         photo: student.photo,
         status: student.status,
         discounts

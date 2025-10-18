@@ -64,7 +64,7 @@ export async function getStudentsWhoOweMonth(month, year) {
   // 4. Obtener datos de los estudiantes
   const { data: students, error: studentsError } = await supabase
     .from('students_table')
-    .select('studentID, first_name,middle_name,first_lastname,second_lastname')
+    .select('studentID, first_name,middle_name,first_lastname,second_lastname,gender')
     .in('studentID', debtors.map(d => d.studentID));
 
   if (studentsError) throw studentsError;
@@ -102,7 +102,7 @@ export async function getPayersByMonthAndYear(month, year) {
   // 3. Obtener datos de los estudiantes
   const { data: students, error: studentsError } = await supabase
     .from('students_table')
-    .select('studentID, first_name,middle_name,first_lastname,second_lastname')
+    .select('studentID, first_name,middle_name,first_lastname,second_lastname,gender')
     .in('studentID', studentTuitions.map(s => s.studentID));
 
   if (studentsError) throw studentsError;
