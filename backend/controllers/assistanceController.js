@@ -6,6 +6,7 @@ import {
   updateAssistance,
   deleteAssistance,
   getAssistancesWithDetails,
+  getAssistancesWithDetailsByDate,
 } from '../services/assistancesService.js'
 
 // Obtener todas las asistencias
@@ -71,3 +72,21 @@ export async function getAllAssistancesReport(req, res) {
     res.status(500).json({ message: 'Error fetching assistances report', error: error.message });
   }
 }
+
+
+export const getAssistancesReportByDate = async (req, res) => {
+  try {
+    const { date } = req.query;
+
+    if (!date) {
+      return res.status(400).json({ error: "Debe proporcionar una fecha en formato YYYY-MM-DD" });
+    }
+
+    const result = await getAssistancesWithDetailsByDate(date);
+    return res.status(200).json(result);
+
+  } catch (error) {
+    console.error("Error en getAssistancesReportByDate:", error);
+    return res.status(500).json({ error: "Error al obtener el reporte de asistencias." });
+  }
+};

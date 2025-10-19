@@ -7,13 +7,14 @@ import {
   editAssistance,
   removeAssistance,
   getAllAssistancesReport,
+  getAssistancesReportByDate,
 } from '../controllers/assistanceController.js'
 
 const router = express.Router()
 
 // Ruta de reporte detallado
 router.get('/report', getAllAssistancesReport)
-
+router.get("/report/by-date", getAssistancesReportByDate);
 // CRUD de asistencias
 router.get('/', getAssistances)
 router.get('/:id', getAssistance)
