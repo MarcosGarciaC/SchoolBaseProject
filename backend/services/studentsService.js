@@ -208,5 +208,42 @@ export async function getStudentsWithAcademicDataAndTutor() {
 
   return processedData;
 }
+// este servicio obtiene las clases por estudiantes por ID
+export async function getStudentTuitionAndGradesById(studentId) {
+  const { data, error } = await supabase
+    .from('student_tuitions')
+    .select(`
+      studentID,
+      students_table (
+        first_name
+      ),
+      tuitions (
+        tuition_date,
+        grades (
+          grade_classes (
+            class_name,
+            class_description
+          )
+        )
+      )
+    `)
+    .eq('studentID', studentId);
 
-// ... (otros métodos existentes) ...
+  if (error) {
+    console.error('Error fetching student tuition data:', error);
+    throw error;
+  }
+
+  // Formatear los datos de salida
+  const formattedData = data.map(item => ({
+    studentID: item.studentID,
+    first_name: item.students_table?.first_name || '',
+    tuition_date: item.tuitions?.tuition_date || null,
+    classes: item.tuitions?.grades?.map(g => ({
+      class_name: g.grade_classes?.class_name || '',
+      class_description: g.grade_classes?.class_description || ''
+    })) || []
+  }));
+
+  return formattedData;
+}

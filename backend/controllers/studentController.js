@@ -6,7 +6,7 @@ import {
   updateStudent,
   deleteStudent,
   getStudentsWithAcademicDataAndTutor,
-} from '../services/studentsService.js'
+ getStudentTuitionAndGradesById} from '../services/studentsService.js'
 
 
 export async function getStudents(req, res) {
@@ -69,5 +69,40 @@ export async function getAllStudentsReport(req, res) {
   } catch (error) {
     console.error("Error in getAllStudentsReport controller:", error);
     res.status(500).json({ message: 'Error fetching students report', error: error.message });
+  }
+}
+
+export async function getStudentTuitionAndGradesByIdController(req, res) {
+  try {
+    const { id } = req.params;
+
+    if (!id) {
+      return res.status(400).json({
+        message: 'Debe proporcionar un ID de estudiante válido.'
+      });
+    }
+
+    const tuitionData = await getStudentTuitionAndGradesById(id);
+
+    if (!tuitionData || tuitionData.length === 0) {
+      return res.status(404).json({
+        message: 'No se encontró información académica para este estudiante.'
+      });
+    }
+
+    
+    return res.status(200).json({
+      success: true,
+      message: 'Datos académicos obtenidos correctamente.',
+      data: tuitionData[0]
+    });
+
+  } catch (error) {
+    console.error('Error en getStudentTuitionByIdController:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Ocurrió un error al obtener los datos del estudiante.',
+      error: error.message
+    });
   }
 }
