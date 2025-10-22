@@ -207,9 +207,7 @@ export async function getStudentsWithAcademicDataAndTutor() {
   });
 
   return processedData;
-}
-// este servicio obtiene las clases por estudiantes por ID
-export async function getStudentTuitionAndGradesById(studentId) {
+}export async function getStudentTuitionAndGradesById(studentId) {
   const { data, error } = await supabase
     .from('student_tuitions')
     .select(`
@@ -218,31 +216,44 @@ export async function getStudentTuitionAndGradesById(studentId) {
         first_name
       ),
       tuitions (
-        tuition_date,
-        grades (
+        tuition_date
+      ),
+      school_grades (
+        school_grades_classes (
           grade_classes (
             class_name,
             class_description
           )
+        )
+      ),
+      grades (
+        grade_classes (
+          class_name,
+          class_description
         )
       )
     `)
     .eq('studentID', studentId);
 
   if (error) {
-    console.error('Error fetching student tuition data:', error);
-    throw error;
+    console.error('Error fetching student tuition and grades:', error.message);
+    throw new Error(`Failed to fetch data: ${error.message}`);
   }
 
-  // Formatear los datos de salida
   const formattedData = data.map(item => ({
     studentID: item.studentID,
     first_name: item.students_table?.first_name || '',
     tuition_date: item.tuitions?.tuition_date || null,
-    classes: item.tuitions?.grades?.map(g => ({
-      class_name: g.grade_classes?.class_name || '',
-      class_description: g.grade_classes?.class_description || ''
-    })) || []
+    classes: [
+      ...(item.school_grades?.school_grades_classes?.map(sgc => ({
+        class_name: sgc.grade_classes?.class_name || '',
+        class_description: sgc.grade_classes?.class_description || ''
+      })) || []),
+      ...(item.grades?.map(g => ({
+        class_name: g.grade_classes?.class_name || '',
+        class_description: g.grade_classes?.class_description || ''
+      })) || [])
+    ]
   }));
 
   return formattedData;
