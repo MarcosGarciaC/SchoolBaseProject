@@ -136,3 +136,58 @@ export async function getTeacherWithClassesById(id) {
 
   return teacher;
 }
+
+export async function getTeachersWithClassesBySchoolLevel(school_levelid) {
+  const { data, error } = await supabase
+    .from('teachers')
+    .select(`
+      teacherid,
+      first_name,
+      middle_name,
+      last_name,
+      second_last_name,
+      phone_number,
+      email_address,
+      teacher_classes (
+        teacher_classesid,
+        level_classesid,
+        level_classes (
+          level_classesid,
+          class_name,
+          class_description,
+          school_levelid
+        )
+      )
+    `)
+    .order('teacherid', { ascending: true });
+
+  if (error) throw error;
+
+  // Filtrar solo los maestros cuyas clases pertenecen al school_levelid indicado
+  const filteredTeachers = data
+    .map(teacher => {
+      const filteredClasses = teacher.teacher_classes?.filter(
+        tc => tc.level_classes?.school_levelid === school_levelid
+      );
+
+      if (!filteredClasses || filteredClasses.length === 0) return null;
+
+      return {
+        teacherid: teacher.teacherid,
+        first_name: teacher.first_name?.trim() || '',
+        middle_name: teacher.middle_name?.trim() || '',
+        last_name: teacher.last_name?.trim() || '',
+        second_last_name: teacher.second_last_name?.trim() || '',
+        email_address: teacher.email_address?.trim() || '',
+        phone_number: teacher.phone_number?.trim() || '',
+        classes: filteredClasses.map(fc => ({
+          level_classesid: fc.level_classes.level_classesid,
+          class_name: fc.level_classes.class_name?.trim() || '',
+          class_description: fc.level_classes.class_description?.trim() || ''
+        }))
+      };
+    })
+    .filter(Boolean); // elimina los null (profes sin clases del nivel)
+
+  return filteredTeachers;
+}

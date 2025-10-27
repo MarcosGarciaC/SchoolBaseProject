@@ -5,7 +5,8 @@ import {
   updateTeacherClass,
   deleteTeacherClass,
   getAllTeachersWithClasses,
-  getTeacherWithClassesById 
+  getTeacherWithClassesById,
+  getTeachersWithClassesBySchoolLevel
 } from '../services/teacherClassesService.js'
 
 
@@ -73,5 +74,30 @@ export const getTeacherWithClassesByIdController = async (req, res) => {
   } catch (error) {
     console.error('Error fetching teacher with classes by ID:', error.message);
     res.status(500).json({ message: 'Error fetching teacher with classes by ID', error: error.message });
+  }
+};
+
+// Obtener todos los teachers con sus clases según el school_levelid
+export const getTeachersWithClassesBySchoolLevelController = async (req, res) => {
+  try {
+    const { school_levelid } = req.params;
+
+    if (!school_levelid) {
+      return res.status(400).json({ message: 'El parámetro school_levelid es obligatorio.' });
+    }
+
+    const teachers = await getTeachersWithClassesBySchoolLevel(parseInt(school_levelid));
+
+    if (!teachers || teachers.length === 0) {
+      return res.status(404).json({ message: 'No se encontraron maestros para este nivel escolar.' });
+    }
+
+    res.status(200).json(teachers);
+  } catch (error) {
+    console.error('Error fetching teachers with classes by school level:', error.message);
+    res.status(500).json({
+      message: 'Error fetching teachers with classes by school level',
+      error: error.message,
+    });
   }
 };

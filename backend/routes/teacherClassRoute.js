@@ -6,16 +6,22 @@ import {
   editTeacherClass,
   removeTeacherClass,
   getAllTeachersWithClassesController,
-  getTeacherWithClassesByIdController  
+  getTeacherWithClassesByIdController,
+  getTeachersWithClassesBySchoolLevelController   // 👈 nuevo import
 } from '../controllers/teacherClassController.js'
 
 const router = express.Router()
 
-
+// 🔹 Obtener todos los maestros con sus clases
 router.get('/teachers-with-classes', getAllTeachersWithClassesController)
+
+// 🔹 Obtener un maestro con sus clases por ID
 router.get('/teachers-with-classes/:id', getTeacherWithClassesByIdController)
 
+// 🔹 Obtener maestros con clases filtradas por school_levelid
+router.get('/teachers-with-classes/level/:school_levelid', getTeachersWithClassesBySchoolLevelController)
 
+// 🔹 CRUD básico de teacher_classes
 router.get('/', getTeacherClasses)
 router.get('/:id', getTeacherClass)
 router.post('/', createTeacherClass)
