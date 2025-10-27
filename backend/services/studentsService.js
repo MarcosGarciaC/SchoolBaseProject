@@ -241,7 +241,7 @@ export async function getStudentTuitionAndGradesById(studentId) {
   //  Buscar las clases de ese nivel escolar
   const { data: levelClasses, error: levelError } = await supabase
     .from('level_classes')
-    .select('class_name, class_description')
+    .select('class_name, class_description, level_classesid')
     .eq('school_levelid', latestTuition.school_levelid);
 
   if (levelError) throw new Error(`Failed to fetch level classes: ${levelError.message}`);
@@ -254,6 +254,7 @@ export async function getStudentTuitionAndGradesById(studentId) {
     code_MINED: latestTuition.students?.code_MINED || '',
     tuition_date: latestTuition.tuition_date || null,
     grade: latestTuition.school_levels?.grade || '',
+    school_levelid: latestTuition.school_levelid,
     classes: levelClasses || []
   };
 

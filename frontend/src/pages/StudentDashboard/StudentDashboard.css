@@ -41,13 +41,6 @@
   flex-direction: column;
 }
 
-.classes-dashboard h3 {
-  font-weight: 300;
-  font-size: 29px;
-  color: black;
-  font-family: "Inter", sans-serif;
-}
-
 .classes-list {
   display: grid;
   grid-template-columns: repeat(2, 0fr);
@@ -174,3 +167,15 @@
   color: #555; /* color del ícono */
 }
 
+.info-dashboard {
+  width: 85%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.info-dashboard h1{
+  width: 100%;
+  text-align: left;
+  font-size: 29px;
+  text-transform: uppercase;
+}
