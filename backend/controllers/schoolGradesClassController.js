@@ -4,7 +4,8 @@ import {
   addSchoolGradesClass,
   updateSchoolGradesClass,
   deleteSchoolGradesClass,
-  getGradesWithClasses
+  getGradesWithClasses,
+  getClassesAndGradesByLevelAndStudent,
 } from '../services/schoolGradesClassesService.js'
 
 
@@ -65,6 +66,45 @@ export async function getGradesWithClassesController(req, res) {
     console.error('Error fetching grades with classes:', error.message);
     res.status(500).json({
       message: 'Error fetching grades with classes',
+      error: error.message
+    });
+  }
+}
+
+export async function getClassesAndGradesController(req, res) {
+  try {
+    const { level_classesid, studentid } = req.params;
+
+    if (!level_classesid || !studentid) {
+      return res.status(400).json({
+        success: false,
+        message: 'Faltan parámetros: level_classesid y studentid son requeridos.'
+      });
+    }
+
+    const data = await getClassesAndGradesByLevelAndStudent(
+      Number(level_classesid),
+      Number(studentid)
+    );
+
+    if (!data || data.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: 'No se encontraron clases ni calificaciones para este estudiante.',
+        data: []
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Datos obtenidos correctamente.',
+      data
+    });
+  } catch (error) {
+    console.error('Error in getClassesAndGradesController:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error obteniendo las clases y calificaciones.',
       error: error.message
     });
   }

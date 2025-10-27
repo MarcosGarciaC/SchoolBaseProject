@@ -1,8 +1,8 @@
 // services/schoolGradesClass.js
 import supabase from '../config/db.js'
 
-const TABLE = 'school_grades_classes'
-const PK = 'school_grades_classesID'
+const TABLE = 'level_classes'
+const PK = 'level_classesid'
 
 export async function getAllSchoolGradesClasses() {
   const { data, error } = await supabase.from(TABLE).select('*')
@@ -33,7 +33,8 @@ export async function deleteSchoolGradesClass(id) {
   if (error) throw error
   return data
 }
-//obtener los grados con sus clases n n
+//obtener los grados con sus clases //postdata 2 nose si este servicio aun se puede usar
+//pero se necesita actualizar 
 export async function getGradesWithClasses() {
   const { data, error } = await supabase
     .from('school_grades')
@@ -91,5 +92,71 @@ export async function getGradesWithClasses() {
 
   return gradesWithClasses;
 }
+
+//Servicio para obtener las clases y las notas por medio de level classesID es decir id de los grados 
+export async function getClassesAndGradesByLevelAndStudent(school_levelid, studentid) {
+  try {
+    const { data, error } = await supabase
+      .from('level_classes')
+      .select(`
+        level_classesid,
+        class_name,
+        class_description,
+        grades!inner (
+          grade,
+          evaluation_type,
+          feedback,
+          student_tuitions!inner (
+            studentid,
+            school_levelid
+          )
+        )
+      `)
+      .eq('grades.student_tuitions.school_levelid', school_levelid)
+      .eq('grades.student_tuitions.studentid', studentid);
+
+    if (error) {
+      console.error('Error fetching classes and grades:', {
+        error,
+        school_levelid,
+        studentid,
+      });
+      throw error;
+    }
+
+    if (!data || data.length === 0) {
+      console.warn('No se encontraron datos en la consulta.', {
+        school_levelid,
+        studentid,
+        query: 'getClassesAndGradesByLevelAndStudent',
+      });
+      return [];
+    }
+
+    const processed = data.flatMap(lc =>
+      lc.grades.map(g => ({
+        level_classesid: lc.level_classesid,
+        class_name: lc.class_name,
+        class_description: lc.class_description,
+        grade: g.grade,
+        evaluation_type: g.evaluation_type,
+        feedback: g.feedback,
+        studentid: g.student_tuitions.studentid,
+        school_levelid: g.student_tuitions.school_levelid,
+      }))
+    );
+
+    return processed;
+  } catch (err) {
+    console.error('Error in getClassesAndGradesByLevelAndStudent:', {
+      error: err,
+      school_levelid,
+      studentid,
+    });
+    throw err;
+  }
+}
+
+
 
 
