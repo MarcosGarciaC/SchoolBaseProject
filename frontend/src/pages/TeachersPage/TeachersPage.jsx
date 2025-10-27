@@ -17,7 +17,11 @@ const TeachersPage = () => {
   }
 
   return (
-    <div className="dashboard">
+    <div className="dashboard-teachers">
+      <div className='general-info'>
+        <h1>Maestros y contactos</h1>
+        <h1 >{teachersInfo.length} {teachersInfo.length === 1 ? 'Maestro' : 'Maestros'}</h1>
+      </div>
       <div className="teachers-dashboard">
         <div className="search-wrapper">
           <input className="search-box" placeholder="Buscar maestro" />
@@ -67,8 +71,7 @@ const TeachersPage = () => {
             <p className="no-results">No se encontraron maestros</p>
           )}
         </div>
-      </div>  
-          
+      </div>
     </div>
   );
 };
