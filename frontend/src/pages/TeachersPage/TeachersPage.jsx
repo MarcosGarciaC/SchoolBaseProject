@@ -32,7 +32,6 @@ const TeachersPage = () => {
             <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
           </svg>
         </div>
-
         <div className="teachers-list">
           {teachersInfo.length > 0 ? (
             teachersInfo.map((teacherItem) => (
@@ -40,14 +39,14 @@ const TeachersPage = () => {
                 <div className="circle-image-wrapper">
                   <img
                     className="circle-image"
-                    src="/assets/default-teacher.png"
+                    src=""
                     alt={teacherItem.first_name}
                   />
                 </div>
                 <div className="teachers-data">
                   <p className="p-teacher-name">
-                    {teacherItem.first_name} {teacherItem.middle_name}{' '}
-                    {teacherItem.first_lastname} {teacherItem.second_lastname}
+                    {teacherItem.first_name} {teacherItem.middle_name} {''}
+                    {teacherItem.last_name} {teacherItem.second_last_name}
                   </p>
                   <p className="p-details">
                     <strong>Clases relacionadas:</strong>{' '}
@@ -68,25 +67,8 @@ const TeachersPage = () => {
             <p className="no-results">No se encontraron maestros</p>
           )}
         </div>
-      </div>
-
-      <div className="avg-grade">
-        <h2>Promedio Actual</h2>
-        <div className="avg-grade__note">
-          <h1>96%</h1>
-        </div>
-        <div className="avg-grade__details">
-          <p>
-            <strong>Número de clases:</strong> 6
-          </p>
-          <p>
-            <strong>Clase con mayor nota:</strong> Matemáticas (98%)
-          </p>
-          <p>
-            <strong>Clase con menor nota:</strong> Historia (92%)
-          </p>
-        </div>
-      </div>
+      </div>  
+          
     </div>
   );
 };
