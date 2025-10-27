@@ -21,7 +21,7 @@ const SchoolContextProvider = (props) => {
   const fetchTeacherInfo = async(school_levelId) => {
      try {
       const response = await axios.get(`${url}/api/teacher-classes/teachers-with-classes/level/${school_levelId}`);
-      setTeachersInfo(response.data.data);
+      setTeachersInfo(response.data);
     } catch (error) {
       console.error('Error fetching teachers by school_level:', error);
     }
