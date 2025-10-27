@@ -207,7 +207,9 @@ export async function getStudentsWithAcademicDataAndTutor() {
   });
 
   return processedData;
-}export async function getStudentTuitionAndGradesById(studentId) {
+}
+
+export async function getStudentTuitionAndGradesById(studentId) {
   const { data, error } = await supabase
     .from('student_tuitions')
     .select(`
@@ -240,21 +242,35 @@ export async function getStudentsWithAcademicDataAndTutor() {
     throw new Error(`Failed to fetch data: ${error.message}`);
   }
 
-  const formattedData = data.map(item => ({
-    studentID: item.studentID,
-    first_name: item.students_table?.first_name || '',
-    tuition_date: item.tuitions?.tuition_date || null,
-    classes: [
-      ...(item.school_grades?.school_grades_classes?.map(sgc => ({
-        class_name: sgc.grade_classes?.class_name || '',
-        class_description: sgc.grade_classes?.class_description || ''
-      })) || []),
-      ...(item.grades?.map(g => ({
-        class_name: g.grade_classes?.class_name || '',
-        class_description: g.grade_classes?.class_description || ''
-      })) || [])
-    ]
-  }));
+  // Encontrar la matrícula más reciente
+  const latestTuition = data.reduce((latest, current) => {
+    const currentDate = new Date(current.tuitions?.tuition_date || '1970-01-01');
+    const latestDate = new Date(latest.tuitions?.tuition_date || '1970-01-01');
+    return currentDate > latestDate ? current : latest;
+  }, data[0]);
 
-  return formattedData;
+  const allClasses = [
+    ...(latestTuition.school_grades?.school_grades_classes?.map(sgc => ({
+      class_name: sgc.grade_classes?.class_name || '',
+      class_description: sgc.grade_classes?.class_description || ''
+    })) || []),
+    ...(latestTuition.grades?.map(g => ({
+      class_name: g.grade_classes?.class_name || '',
+      class_description: g.grade_classes?.class_description || ''
+    })) || [])
+  ];
+
+  // Eliminar duplicados basados en class_name
+  const uniqueClasses = Array.from(
+    new Map(allClasses.map(cls => [cls.class_name, cls])).values()
+  );
+
+  const formattedData = {
+    studentID: latestTuition.studentID,
+    first_name: latestTuition.students_table?.first_name || '',
+    tuition_date: latestTuition.tuitions?.tuition_date || null,
+    classes: uniqueClasses
+  };
+
+  return [formattedData];
 }

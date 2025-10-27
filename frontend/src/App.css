@@ -29,6 +29,6 @@ html, body, #root {
 .app-content {
   flex: 1;
   padding: 20px;
-  margin-left: 160px; /* Ajusta al ancho real de tu sidebar */
+  margin-left: 270px; /* Ajusta al ancho real de tu sidebar */
   overflow-y: auto;
 }

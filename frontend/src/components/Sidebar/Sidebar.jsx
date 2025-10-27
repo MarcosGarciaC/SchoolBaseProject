@@ -20,7 +20,7 @@ const Sidebar = () => {
             <a href='#' 
             className={`sidebar-box__link ${activeLink === 'home'  ? 'active' : ''}`}
             onClick={() => handleLinkClick('home')}>
-              <HomeIcon width={10} height={10} color="#000" />
+              <HomeIcon width={13} height={13} color="#000" />
               <span>Página Principal</span>
             </a>
           </li>
@@ -28,7 +28,7 @@ const Sidebar = () => {
             <a href='#' 
             className={`sidebar-box__link ${activeLink === 'teachers' ? 'active' : ''}`}
             onClick={() => handleLinkClick('teachers')}>
-              <TeachersData width={10} height={10} color="#000" />
+              <TeachersData width={13} height={13} color="#000" />
               <span>Maestros</span>
             </a>
           </li>
@@ -36,13 +36,13 @@ const Sidebar = () => {
             <a href='#' 
             className={`sidebar-box__link ${activeLink === 'profile' ? 'active' : ''}`}
             onClick={() => handleLinkClick('profile')}>
-              <ProfileIcon width={10} height={10} color="#000" />
+              <ProfileIcon width={13} height={13} color="#000" />
               <span>Datos Personales</span>
             </a>
           </li>
         </ul>
         <button className='sidebar-box__logout-button'>
-          <LogoutIcon width={10} height={10} color="#ffff" />
+          <LogoutIcon width={13} height={13} color="#ffff" />
           Cerrar Sesión
         </button>
       </div>
