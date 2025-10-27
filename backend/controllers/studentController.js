@@ -76,29 +76,33 @@ export async function getStudentTuitionAndGradesByIdController(req, res) {
   try {
     const { id } = req.params;
 
-    if (!id) {
+    if (!id || isNaN(Number(id))) {
       return res.status(400).json({
+        success: false,
         message: 'Debe proporcionar un ID de estudiante válido.'
       });
     }
 
     const tuitionData = await getStudentTuitionAndGradesById(id);
 
-    if (!tuitionData || tuitionData.length === 0) {
+    if (!tuitionData?.length) {
       return res.status(404).json({
+        success: false,
         message: 'No se encontró información académica para este estudiante.'
       });
     }
 
-    
-    return res.status(200).json({
+    return res
+      .status(200)
+      .setHeader('Content-Type', 'application/json')
+     .send(JSON.stringify({
       success: true,
-      message: 'Datos académicos obtenidos correctamente.',
-      data: tuitionData[0]
-    });
+     message: 'Datos académicos obtenidos correctamente.',
+     data: tuitionData[0]
+    },null , 2));
 
   } catch (error) {
-    console.error('Error en getStudentTuitionByIdController:', error);
+    console.error('Error en getStudentTuitionAndGradesByIdController:', error);
     return res.status(500).json({
       success: false,
       message: 'Ocurrió un error al obtener los datos del estudiante.',
@@ -106,3 +110,4 @@ export async function getStudentTuitionAndGradesByIdController(req, res) {
     });
   }
 }
+

@@ -210,66 +210,51 @@ export async function getStudentsWithAcademicDataAndTutor() {
 }
 
 export async function getStudentTuitionAndGradesById(studentId) {
-  const { data, error } = await supabase
+ 
+  const { data: tuitions, error: tuitionError } = await supabase
     .from('student_tuitions')
     .select(`
-      studentID,
-      students_table (
-        first_name
+      studentid,
+      tuition_date,
+      school_levelid,
+      students (
+        first_name,
+        last_name,
+        code_MINED
       ),
-      tuitions (
-        tuition_date
-      ),
-      school_grades (
-        school_grades_classes (
-          grade_classes (
-            class_name,
-            class_description
-          )
-        )
-      ),
-      grades (
-        grade_classes (
-          class_name,
-          class_description
-        )
+      school_levels (
+        grade
       )
     `)
-    .eq('studentID', studentId);
+    .eq('studentid', studentId);
 
-  if (error) {
-    console.error('Error fetching student tuition and grades:', error.message);
-    throw new Error(`Failed to fetch data: ${error.message}`);
-  }
+  if (tuitionError) throw new Error(`Failed to fetch data: ${tuitionError.message}`);
+  if (!tuitions?.length) return [];
 
-  // Encontrar la matrícula más reciente
-  const latestTuition = data.reduce((latest, current) => {
-    const currentDate = new Date(current.tuitions?.tuition_date || '1970-01-01');
-    const latestDate = new Date(latest.tuitions?.tuition_date || '1970-01-01');
+  //  Encontrar la matrícula más reciente
+  const latestTuition = tuitions.reduce((latest, current) => {
+    const currentDate = new Date(current.tuition_date || '1970-01-01');
+    const latestDate = new Date(latest.tuition_date || '1970-01-01');
     return currentDate > latestDate ? current : latest;
-  }, data[0]);
+  }, tuitions[0]);
 
-  const allClasses = [
-    ...(latestTuition.school_grades?.school_grades_classes?.map(sgc => ({
-      class_name: sgc.grade_classes?.class_name || '',
-      class_description: sgc.grade_classes?.class_description || ''
-    })) || []),
-    ...(latestTuition.grades?.map(g => ({
-      class_name: g.grade_classes?.class_name || '',
-      class_description: g.grade_classes?.class_description || ''
-    })) || [])
-  ];
+  //  Buscar las clases de ese nivel escolar
+  const { data: levelClasses, error: levelError } = await supabase
+    .from('level_classes')
+    .select('class_name, class_description')
+    .eq('school_levelid', latestTuition.school_levelid);
 
-  // Eliminar duplicados basados en class_name
-  const uniqueClasses = Array.from(
-    new Map(allClasses.map(cls => [cls.class_name, cls])).values()
-  );
+  if (levelError) throw new Error(`Failed to fetch level classes: ${levelError.message}`);
 
+  //  Formatear salida
   const formattedData = {
-    studentID: latestTuition.studentID,
-    first_name: latestTuition.students_table?.first_name || '',
-    tuition_date: latestTuition.tuitions?.tuition_date || null,
-    classes: uniqueClasses
+    studentID: latestTuition.studentid,
+    first_name: latestTuition.students?.first_name || '',
+    last_name: latestTuition.students?.last_name || '',
+    code_MINED: latestTuition.students?.code_MINED || '',
+    tuition_date: latestTuition.tuition_date || null,
+    grade: latestTuition.school_levels?.grade || '',
+    classes: levelClasses || []
   };
 
   return [formattedData];
