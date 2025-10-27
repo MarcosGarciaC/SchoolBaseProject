@@ -13,17 +13,17 @@ const TeachersPage = () => {
         </div>
 
         <div className="info-teachers-dashboard">
-          <h3>Clases del curso actual</h3>
         </div>
         <div className="teachers-list">
             <div className="teacher-card">
-              <div className="circle-gradient-wrapper">
-                <div className="circle-gradient"></div>
-                <p className='p-signatures'>96%</p>
+              <div className="circle-image-wrapper">
+                <img className="circle-image"></img>
               </div>       
               <div className="teachers-data">
-                <p className='p-teacher-name'></p>
-                <p className='p-signatures'>11 asignaciones</p>
+                <p className='p-teacher-name'>Roberto Carlos Salazar</p>
+                <p className="p-details">Clases relacionadas:</p>
+                <p className="p-details">Tel:</p>
+                <p className="p-details">Correo:</p>
               </div>
             </div>
         </div>
