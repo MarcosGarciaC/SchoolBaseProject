@@ -4,6 +4,7 @@ import HomeIcon from '../../assets/HomeIcon.jsx'
 import ProfileIcon from '../../assets/ProfileIcon.jsx'
 import TeachersData from '../../assets/TeachersData.jsx'
 import LogoutIcon from '../../assets/LogoutIcon.jsx'
+import { Link } from 'react-router-dom'
 const Sidebar = () => {
 
   const [activeLink, setActiveLink] = useState('home');
@@ -17,20 +18,20 @@ const Sidebar = () => {
       <div className='sidebar-box__items'>
         <ul className='sidebar-box__list'>
           <li className='sidebar-box__item'>
-            <a href='#' 
+            <Link to='/' 
             className={`sidebar-box__link ${activeLink === 'home'  ? 'active' : ''}`}
             onClick={() => handleLinkClick('home')}>
               <HomeIcon width={13} height={13} color="#000" />
               <span>Página Principal</span>
-            </a>
+            </Link>
           </li>
           <li className='sidebar-box__item'>
-            <a href='#' 
+            <Link to='/teachers' 
             className={`sidebar-box__link ${activeLink === 'teachers' ? 'active' : ''}`}
             onClick={() => handleLinkClick('teachers')}>
               <TeachersData width={13} height={13} color="#000" />
               <span>Maestros</span>
-            </a>
+            </Link>
           </li>
           <li className='sidebar-box__item'>
             <a href='#' 
