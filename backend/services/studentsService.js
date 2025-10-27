@@ -19,7 +19,7 @@ export async function getAllStudents() {
       photo,
       phone_number,
       status,
-      Code_MINED
+      code_MINED
     `)
     .order('studentID', { ascending: true }); 
 
