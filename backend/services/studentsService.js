@@ -1,17 +1,17 @@
 import supabase from '../config/db.js'
 
-const TABLE = 'students_table'
-const PK = 'studentID'
+const TABLE = 'students'
+const PK = 'studentid'
 
 export async function getAllStudents() {
   const { data, error } = await supabase
-    .from('students_table')
+    .from('students')
     .select(`
-      studentID,
+      studentid,
       first_name,
       middle_name,
-      first_lastname,
-      second_lastname,
+      last_name,
+      second_last_name,
       gender,
       birth_date,
       home_address,
@@ -21,24 +21,25 @@ export async function getAllStudents() {
       status,
       code_MINED
     `)
-    .order('studentID', { ascending: true }); 
+    .order('studentid', { ascending: true }); 
 
   if (error) throw error;
 
   //Mapeo de datos para ordenarlos
   const students = data.map(student => ({
-    studentID: student.studentID,
+    studentid: student.studentid,
     first_name: student.first_name?.trim() || '',
     middle_name: student.middle_name?.trim() || '',
-    first_lastname: student.first_lastname?.trim() || '',
-    second_lastname: student.second_lastname?.trim() || '',
+    last_name: student.last_name?.trim() || '',
+    second_last_name: student.second_last_name?.trim() || '',
     gender: student.gender,
     birth_date: student.birth_date,
     home_address: student.home_address?.trim() || '',
+    illnesses: student.illnesses?.trim()|| '',
     photo:student.photo,
     phone_number: student.phone_number,
     status:student.status,
-    Code_MINED:student.Code_MINED
+    code_MINED:student.code_MINED
 
   }));
 
@@ -47,13 +48,13 @@ export async function getAllStudents() {
 //obtiene student by ID
 export async function getStudentById(id) {
   const { data, error } = await supabase
-    .from('students_table')
+    .from(TABLE)
     .select(`
-      studentID,
+      studentid,
       first_name,
       middle_name,
-      first_lastname,
-      second_lastname,
+      last_name,
+      second_last_name,
       gender,
       birth_date,
       home_address,
@@ -61,19 +62,19 @@ export async function getStudentById(id) {
       photo,
       phone_number,
       status,
-      Code_MINED
+      code_MINED
     `)
-    .eq('studentID', id)
+    .eq('studentid', id)
     .single();
 
   if (error) throw error;
 //mapeo de datos para ordenarlos
   const student = {
-    studentID: data.studentID,
+    studentid: data.studentid,
     first_name: data.first_name?.trim() || '',
     middle_name: data.middle_name?.trim() || '',
-    first_lastname: data.first_lastname?.trim() || '',
-    second_lastname: data.second_lastname?.trim() || '',
+    last_name: data.last_name?.trim() || '',
+    second_last_name: data.second_last_name?.trim() || '',
     gender: data.gender,
     birth_date: data.birth_date,
     home_address: data.home_address?.trim() || '',
@@ -81,7 +82,7 @@ export async function getStudentById(id) {
     photo: data.photo,
     phone_number: data.phone_number,
     status: data.status,
-    Code_MINED: data.Code_MINED
+    code_MINED: data.code_MINED
   };
 
   return student;
@@ -116,7 +117,7 @@ export async function getStudentsWithAcademicDataAndTutor() {
   let { data: studentsData, error: studentsError } = await supabase
     .from(TABLE)
     .select('*') // Seleccionamos todos los campos de la tabla principal
-    .order('first_lastname'); // Opcional: Ordenar por apellido del estudiante
+    .order('last_name'); // Opcional: Ordenar por apellido del estudiante
 
   if (studentsError) {
     console.error("Error fetching students:", studentsError);
@@ -137,13 +138,13 @@ export async function getStudentsWithAcademicDataAndTutor() {
   let { data: tutorsData, error: tutorsError } = await supabase
     .from('student_tutors')
     .select(`
-      studentID,
-      tutorID,
-      tutors_table (
+      studentid,
+      tutorid,
+      tutors (
         first_name,
         middle_name,
-        first_lastname,
-        second_lastname,
+        last_name,
+        second_last_name,
         relationship
       )
     `);
@@ -156,7 +157,7 @@ export async function getStudentsWithAcademicDataAndTutor() {
   // 4. Mapear la información académica por studentID para acceso rápido
   const academicMap = {};
   academicData.forEach(row => {
-    academicMap[row.studentID] = {
+    academicMap[row.studentid] = {
       gradeOfEntry: row.grade_of_entry,
       schoolOfOrigin: row.school_of_origin,
       reasonOfAdmission: row.reason_of_admission,
@@ -167,14 +168,14 @@ export async function getStudentsWithAcademicDataAndTutor() {
   // 5. Mapear la información de tutores por studentID para agruparlos
   const tutorsMap = {};
   tutorsData.forEach(row => {
-    if (!tutorsMap[row.studentID]) {
-      tutorsMap[row.studentID] = [];
-    }
-    if (row.tutors_table) { // Verificar si tutors_table existe
-      tutorsMap[row.studentID].push({
-        tutorId: row.tutorID,
-        name: row.tutors_table.name,
-        relationship: row.tutors_table.relationship
+    if (!tutorsMap[row.studentid]) tutorsMap[row.studentid] = [];
+
+    if (row.tutors) {
+      tutorsMap[row.studentid].push({
+        tutorId: row.tutorid,
+        first_name: row.tutors.first_name,
+        last_name: row.tutors.last_name,
+        relationship: row.tutors.relationship
       });
     }
   });
@@ -182,25 +183,24 @@ export async function getStudentsWithAcademicDataAndTutor() {
   // 6. Combinar los datos en la estructura final deseada
   const processedData = studentsData.map(student => {
     // Buscar información académica correspondiente
-    const academicInfo = academicMap[student.studentID] || null;
+    const academicInfo = academicMap[student.studentid] || null;
 
     // Buscar tutores correspondientes
-    const tutorsList = tutorsMap[student.studentID] || [];
+    const tutorsList = tutorsMap[student.studentid] || [];
 
     // Devolver el objeto con la estructura final
     return {
-      studentID: student.studentID,
+      studentid: student.studentid,
       first_name: student.first_name,
       middle_name: student.middle_name,
-      first_lastname: student.first_lastname,
-      second_lastname: student.second_lastname,
-      birthDate: student.birth_date,
+      last_name: student.last_name,
+      second_last_name: student.second_last_name,
+      birth_date: student.birth_date,
       homeAddress: student.home_address,
       illnesses: student.illnesses,
       phoneNumber: student.phone_number,
       photo: student.photo,
       status: student.status,
-      age: student.age,
       academicData: academicInfo,
       tutors: tutorsList // Lista de tutores para este estudiante
     };
