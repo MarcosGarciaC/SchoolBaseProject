@@ -103,9 +103,7 @@
   padding: 35px;
   border-radius: 44px;
   box-shadow: 0 4px  rgba(0, 0, 0, 0.22);
-  flex: 3;
-  justify-content: center;
-  align-items: center;
+  flex: 4;
   display: flex;
   flex-direction: column;
 }
@@ -113,7 +111,7 @@
 
 .teachers-list {
   display: grid;
-  grid-template-columns: repeat(3, 0fr);
+  grid-template-columns: repeat(2, 0fr);
   gap: 26px;
   margin-top: 26px;
 }
@@ -126,8 +124,8 @@
   height: auto;
   min-height: 79px;
   display: flex;
-  align-items: flex-start;
-  padding: 18px;
+  align-items: center;
+  padding: 18px 18px 18px 18px;
   gap: 35px;
   box-shadow: 4px 4px  rgba(0, 0, 0, 0.22);
 }
@@ -140,13 +138,19 @@
   font-family: "Inter", sans-serif;
 }
 
-.teacher-card .p-details {
+.p-details {
   margin: 0;
   font-weight: 500;
   font-size: 15px;
   color: black;
   font-family: "Inter", sans-serif;
+  /* Allow long text to wrap and break mid-word when necessary so it doesn't overflow the card */
+  white-space: normal;
+  overflow-wrap: anywhere; /* modern browsers: break at any point if needed */
+  word-break: break-word; /* fallback for older browsers */
+  hyphens: auto;
 }
+
 
 .circle-image {
   width: 44px;
@@ -175,7 +179,7 @@
 }
 
 .search-box {
-  background-color: #bbbbbb6b;
+  background-color: #DFDFDF;
   width: 93%;
   padding: 14px 0px 14px 44px; /* deja espacio a la derecha para el ícono */
   border: none;
@@ -208,6 +212,7 @@
 
 .teacher-image {
   width: 80px;
+  height: 80px;
   align-items: center;
   border-radius: 50%;
 

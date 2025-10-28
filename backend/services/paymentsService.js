@@ -41,7 +41,8 @@ export async function deletePayment(id) {
 
 /* =====================================================
     Obtener estudiantes que NO pagaron en un mes y año
-   ===================================================== */export async function getStudentsWhoOweMonth(month, year) {
+   ===================================================== */
+  export async function getStudentsWhoOweMonth(month, year) {
   const monthNum = Number(month);
   const yearNum = Number(year);
 
