@@ -25,27 +25,78 @@
 
 .dashboard-teachers {
   display: flex;
-  flex-direction: column;
-  gap: 35px;
+  flex-direction: column; /* coloca todo en columna */
+  gap: 25px;
   box-sizing: border-box;
 }
 
-.dashboard-teachers h1 {
-  background: #D7E7FF;
-  padding: 15px;
-  border-radius: 25px;
-  width: 350px;
-  margin: 0;
-  margin-left: 30px;
-  color: black;
-  text-align: center;
+.teachers-content {
+  display: flex;
+  gap: 35px;
+  margin: 0 25px;
 }
 
 .general-info {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  padding: 20px 25px;
+  background-color: #D7E7FF;
+  border-radius: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin: 0 25px;
+
 }
 
+.page-title {
+  display: flex;
+  align-items: center;
+}
+
+.page-title h1 {
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  font-weight: 800;
+  font-size: 28px;
+  color: #333;
+}
+
+.teachers-count {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background-color: #FFFFFF;
+  border-radius: 24px;
+  padding: 12px 20px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.teachers-count svg {
+  color: #ECC283;
+}
+
+.count-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  text-align: center;
+}
+
+.count-wrapper h2 {
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  font-weight: 900;
+  font-size: 32px;
+  color: #333;
+}
+
+.count-wrapper p {
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: #666;
+}
 
 .teachers-dashboard {
   background: #FFFFFF;
@@ -151,5 +202,19 @@
   width: 85%;
   display: flex;
   justify-content: space-between;
+  align-items: center;
+}
+
+
+.teacher-image {
+  width: 80px;
+  align-items: center;
+  border-radius: 50%;
+
+}
+
+.teacher-responsable-img {
+  width: 30vh;
+  border-radius: 50%;
   align-items: center;
 }

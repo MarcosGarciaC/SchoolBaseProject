@@ -100,6 +100,7 @@ export async function getTeacherWithClassesById(id) {
       ID_card,
       gmail,
       phone_number,
+      photo,
       teacher_classes (
         teacher_classesID,
         grade_classesID,
@@ -127,6 +128,7 @@ export async function getTeacherWithClassesById(id) {
     ID_card: data.ID_card?.trim() || '',
     gmail: data.gmail?.trim() || '',
     phone_number: data.phone_number?.trim() || '',
+    photo: data.photo?.trim() || '',
     classes: (data.teacher_classes || []).map(tc => ({
       grade_classesID: tc.grade_classes?.grade_classesID,
       class_name: tc.grade_classes?.class_name?.trim() || '',
@@ -148,6 +150,7 @@ export async function getTeachersWithClassesBySchoolLevel(school_levelid) {
       second_last_name,
       phone_number,
       email_address,
+      photo,
       teacher_classes (
         teacher_classesid,
         level_classesid,
@@ -180,6 +183,7 @@ export async function getTeachersWithClassesBySchoolLevel(school_levelid) {
         second_last_name: teacher.second_last_name?.trim() || '',
         email_address: teacher.email_address?.trim() || '',
         phone_number: teacher.phone_number?.trim() || '',
+        photo: teacher.photo?.trim() || '',
         classes: filteredClasses.map(fc => ({
           level_classesid: fc.level_classes.level_classesid,
           class_name: fc.level_classes.class_name?.trim() || '',
