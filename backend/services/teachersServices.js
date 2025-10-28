@@ -1,62 +1,64 @@
 
 import supabase from '../config/db.js'
 
-const TABLE = 'teacher_table'
-const PK = 'teacherID'
+const TABLE = 'teachers'
+const PK = 'teacherid'
 
-// --- REPORTE DETALLADO DE MAESTROS ---
+// --- REPORTE DETALLADO DE MAESTROS Y TAMBIEN OBTIENE SI TIENEN AULAS GUIAS---
 export async function getTeachersReport() {
   const { data, error } = await supabase
-    .from('teacher_table')
+    .from(TABLE)
     .select(`
-      teacherID,
+      teacherid,
       first_name,
       middle_name,
-      first_lastname,
-      second_lastname,
+      last_name,
+      second_last_name,
       gender,
       major,
-      gmail,
+      email_address,
       phone_number,
-      teacher_classes (
-        grade_classes (
-          class_name
-        )
+      identification_card,
+      school_levels (
+        level,
+        grade
       )
     `)
-    .order('teacherID', { ascending: true })
+    .order('teacherid', { ascending: true })
 
   if (error) throw error
 
   const report = data.map(teacher => {
-    // Construir nombre completo limpio
+    // Nombre completo limpio
     const fullName = [
       teacher.first_name,
       teacher.middle_name,
-      teacher.first_lastname,
-      teacher.second_lastname
+      teacher.last_name,
+      teacher.second_last_name
     ]
       .filter(Boolean)
       .map(n => n.trim())
       .join(' ')
 
-    // Obtener nombres de clases desde relaciones
-    const classes = teacher.teacher_classes?.map(tc => tc.grade_classes?.class_name?.trim()) || []
+    // Obtener los niveles y grados que guía
+    const classrooms =
+      teacher.school_levels?.map(l => `${l.level} - ${l.grade}`) || []
 
     return {
-      teacherID: teacher.teacherID,
+      teacherID: teacher.teacherid,
       fullName,
       gender: teacher.gender,
       major: teacher.major,
-      gmail: teacher.gmail?.trim(),
-      phone_number: teacher.phone_number?.trim(),
-      totalClasses: classes.length,
-      classes: classes.join(', ')
+      email: teacher.email_address?.trim(),
+      phoneNumber: teacher.phone_number?.trim(),
+      totalGroups: classrooms.length,
+      classrooms: classrooms.join(', ')
     }
   })
 
   return report
 }
+
 
 // --- RESTO DE SERVICIOS QUE YA TENÍAS ---
 export async function getAllTeachers() {
