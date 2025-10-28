@@ -65,31 +65,31 @@ export async function getAllTeachers() {
   const { data, error } = await supabase
     .from(TABLE)
     .select(`
-      teacherID,
+      teacherid,
       first_name,
       middle_name,
-      first_lastname,
-      second_lastname,
+      last_name,
+      second_last_name,
       gender,
       major,
-      ID_card,
-      gmail,
+      identification_card,
+      email_address,
       phone_number
     `)
-    .order('teacherID', { ascending: true })
+    .order('teacherid', { ascending: true })
 
   if (error) throw error
 
   const teachers = data.map(teacher => ({
-    teacherID: teacher.teacherID,
+    teacherid: teacher.teacherid,
     first_name: teacher.first_name?.trim() || '',
     middle_name: teacher.middle_name?.trim() || '',
-    first_lastname: teacher.first_lastname?.trim() || '',
-    second_lastname: teacher.second_lastname?.trim() || '',
+    last_name: teacher.last_name?.trim() || '',
+    second_last_name: teacher.second_last_name?.trim() || '',
     gender: teacher.gender,
     major: teacher.major,
-    ID_card: teacher.ID_card?.trim() || '',
-    gmail: teacher.gmail?.trim() || '',
+    identification_card: teacher.identification_card?.trim() || '',
+    email_address: teacher.email_address?.trim() || '',
     phone_number: teacher.phone_number?.trim() || ''
   }))
 
@@ -100,32 +100,32 @@ export async function getTeacherById(id) {
   const { data, error } = await supabase
     .from(TABLE)
     .select(`
-      teacherID,
+      teacherid,
       first_name,
       middle_name,
-      first_lastname,
-      second_lastname,
+      last_name,
+      second_last_name,
       gender,
       major,
-      ID_card,
-      gmail,
+      identification_card,
+      email_address,
       phone_number
     `)
-    .eq('teacherID', id)
+    .eq('teacherid', id)
     .single()
 
   if (error) throw error
 
   const teacher = {
-    teacherID: data.teacherID,
+    teacherid: data.teacherid,
     first_name: data.first_name?.trim() || '',
     middle_name: data.middle_name?.trim() || '',
-    first_lastname: data.first_lastname?.trim() || '',
-    second_lastname: data.second_lastname?.trim() || '',
+    last_name: data.last_name?.trim() || '',
+    second_last_name: data.second_last_name?.trim() || '',
     gender: data.gender,
     major: data.major,
-    ID_card: data.ID_card?.trim() || '',
-    gmail: data.gmail?.trim() || '',
+    identification_card: data.identification_card?.trim() || '',
+    email_address: data.email_address?.trim() || '',
     phone_number: data.phone_number?.trim() || ''
   }
 

@@ -2,7 +2,7 @@
 import supabase from '../config/db.js'
 
 const TABLE = 'assistances'
-const PK = 'assistancesID'
+const PK = 'assistancesid'
 
 // Obtener todas las asistencias (básico)
 export async function getAllAssistances() {
@@ -48,28 +48,26 @@ export async function getAssistancesWithDetails() {
 
   try {
     const { data, error } = await supabase
-      .from('assistances')
+      .from("assistances")
       .select(`
-        assistancesID,
+        assistanceid,
         status,
-        date,
-        tuitions (
-          tuitionID,
+        assistance_date,
+        student_tuitions (
+          tuitionid,
           tuition_date,
-          student_tuitions (
-            students_table (
-              first_name,
-              middle_name,
-              first_lastname,
-              second_lastname
-            ),
-            school_grades (
-              grade,
-              level
-            )
+          students (
+            first_name,
+            middle_name,
+            last_name,
+            second_last_name
+          ),
+          school_levels (
+            grade,
+            level
           )
         ),
-        grade_classes (
+        level_classes (
           class_name
         )
       `);
@@ -79,26 +77,32 @@ export async function getAssistancesWithDetails() {
       throw error;
     }
 
-    // Procesar y limpiar los datos
+    // Procesar datos
     const processed = (data || []).map(item => {
-      const studentTuition = item.tuitions?.student_tuitions?.[0];
-      const student = studentTuition?.students_table;
-      const schoolGrade = studentTuition?.school_grades;
+      const student = item.student_tuitions?.students;
+      const schoolLevel = item.student_tuitions?.school_levels;
+      const classInfo = item.level_classes;
 
-      // Limpiar el nombre de clase (remueve saltos de línea y espacios extra)
-      const cleanClassName = item.grade_classes?.class_name
-        ? item.grade_classes.class_name.replace(/[\r\n\\/]+/g, ', ').trim()
-        : "No asignada";
+      // Construir nombre completo
+      const fullName = [
+        student?.first_name,
+        student?.middle_name,
+        student?.last_name,
+        student?.second_last_name
+      ]
+        .filter(Boolean)
+        .map(n => n.trim())
+        .join(" ");
 
       return {
-        assistanceID: item.assistancesID,
+        assistanceid: item.assistancesid,
         status: item.status ? "Presente" : "Ausente",
-        date:item.date,
-        studentName: student?.full_name || "No registrado",
-        className: cleanClassName,
-        grade: schoolGrade?.grade || "N/A",
-        level: schoolGrade?.level || "N/A",
-        tuitionDate: item.tuitions?.tuition_date || null
+        date: item.assistance_date,
+        studentName: fullName || "No registrado",
+        className: classInfo?.class_name?.trim() || "No asignada",
+        grade: schoolLevel?.grade || "N/A",
+        level: schoolLevel?.level || "N/A",
+        tuitionDate: item.student_tuitions?.tuition_date || null
       };
     });
 
@@ -110,6 +114,7 @@ export async function getAssistancesWithDetails() {
     throw error;
   }
 }
+
 //Este servicio retonrna la asistencia por medio de fecha 
 export async function getAssistancesWithDetailsByDate(date) {
   console.log("Iniciando getAssistancesWithDetailsByDate (DETALLADO)...");
@@ -119,72 +124,77 @@ export async function getAssistancesWithDetailsByDate(date) {
       throw new Error("Debe proporcionar una fecha válida.");
     }
 
-  
+    // Convertir la fecha al formato YYYY-MM-DD
     const formattedDate = new Date(date).toISOString().split("T")[0];
 
+    // Consulta principal
     const { data, error } = await supabase
       .from("assistances")
       .select(`
-        assistancesID,
+        assistanceid,
         status,
-        date,
-        tuitions (
-          tuitionID,
+        assistance_date,
+        student_tuitions (
+          tuitionid,
           tuition_date,
-          student_tuitions (
-            students_table (
-              first_name,
-              middle_name,
-              first_lastname,
-              second_lastname
-            ),
-            school_grades (
-              grade,
-              level
-            )
+          students (
+            first_name,
+            middle_name,
+            last_name,
+            second_last_name
+          ),
+          school_levels (
+            grade,
+            level
           )
         ),
-        grade_classes (
+        level_classes (
           class_name
         )
       `)
-      .eq("date", formattedDate); 
+      .eq("assistance_date", formattedDate); // ✅ nombre correcto del campo
 
     if (error) {
       console.error("Error al obtener asistencias:", error);
       throw error;
     }
 
-    const processed = (data || []).map((item) => {
-      const studentTuition = item.tuitions?.student_tuitions?.[0];
-      const student = studentTuition?.students_table;
-      const schoolGrade = studentTuition?.school_grades;
+    // Procesar resultados
+    const processed = (data || []).map(item => {
+      const student = item.student_tuitions?.students;
+      const schoolLevel = item.student_tuitions?.school_levels;
+      const classInfo = item.level_classes;
 
-      const cleanClassName = item.grade_classes?.class_name
-        ? item.grade_classes.class_name.replace(/[\r\n\\/]+/g, ", ").trim()
-        : "No asignada";
-
-      const studentName = student
-        ? `${student.first_name || ""} ${student.middle_name || ""} ${student.first_lastname || ""} ${student.second_lastname || ""}`.trim()
-        : "No registrado";
+      // Construir nombre completo
+      const fullName = [
+        student?.first_name,
+        student?.middle_name,
+        student?.last_name,
+        student?.second_last_name
+      ]
+        .filter(Boolean)
+        .map(n => n.trim())
+        .join(" ");
 
       return {
-        assistanceID: item.assistancesID,
+        assistanceID: item.assistancesid,
         status: item.status ? "Presente" : "Ausente",
-        date: item.date,
-        studentName,
-        className: cleanClassName,
-        grade: schoolGrade?.grade || "N/A",
-        level: schoolGrade?.level || "N/A",
-        tuitionDate: item.tuitions?.tuition_date || null,
+        date: item.assistance_date,
+        studentName: fullName || "No registrado",
+        className: classInfo?.class_name?.trim() || "No asignada",
+        grade: schoolLevel?.grade || "N/A",
+        level: schoolLevel?.level || "N/A",
+        tuitionDate: item.student_tuitions?.tuition_date || null
       };
     });
 
-    console.log(`Reporte procesado con ${processed.length} registros para la fecha ${formattedDate}`);
+    console.log(
+      `Reporte procesado con ${processed.length} registros para la fecha ${formattedDate}`
+    );
     return processed;
-
   } catch (error) {
     console.error("Error general en getAssistancesWithDetailsByDate:", error);
     throw error;
   }
 }
+

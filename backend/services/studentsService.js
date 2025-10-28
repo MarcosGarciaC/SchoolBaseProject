@@ -2,7 +2,7 @@ import supabase from '../config/db.js'
 
 const TABLE = 'students'
 const PK = 'studentid'
-
+//Funciona 
 export async function getAllStudents() {
   const { data, error } = await supabase
     .from('students')
@@ -45,7 +45,7 @@ export async function getAllStudents() {
 
   return students;
 }
-//obtiene student by ID
+//obtiene student by ID//funciona
 export async function getStudentById(id) {
   const { data, error } = await supabase
     .from(TABLE)
@@ -112,6 +112,7 @@ export async function deleteStudent(id) {
  * Utiliza múltiples consultas separadas y une los resultados en el backend.
  * @returns {Array} - Array de objetos con la información detallada del estudiante.
  */
+//Funciona
 export async function getStudentsWithAcademicDataAndTutor() {
   // 1. Obtener todos los estudiantes
   let { data: studentsData, error: studentsError } = await supabase
@@ -208,7 +209,7 @@ export async function getStudentsWithAcademicDataAndTutor() {
 
   return processedData;
 }
-
+//funciona 
 export async function getStudentTuitionAndGradesById(studentId) {
  
   const { data: tuitions, error: tuitionError } = await supabase
@@ -259,4 +260,61 @@ export async function getStudentTuitionAndGradesById(studentId) {
   };
 
   return [formattedData];
+}
+
+//Obtener los estudiantes y todas las classes que llevan 
+export async function getAllStudentsTuitionAndGrades() {
+  // Obtener todas las matrículas con información del estudiante y nivel escolar
+  const { data: tuitions, error: tuitionError } = await supabase
+    .from('student_tuitions')
+    .select(`
+      studentid,
+      tuition_date,
+      school_levelid,
+      students (
+        first_name,
+        last_name,
+        code_MINED
+      ),
+      school_levels (
+        grade
+      )
+    `);
+
+  if (tuitionError) throw new Error(`Failed to fetch tuitions: ${tuitionError.message}`);
+  if (!tuitions?.length) return [];
+
+  //  Agrupar por estudiante para obtener la matrícula más reciente
+  const latestTuitionsByStudent = Object.values(
+    tuitions.reduce((acc, curr) => {
+      const sid = curr.studentid;
+      const currentDate = new Date(curr.tuition_date || '1970-01-01');
+      const latestDate = new Date(acc[sid]?.tuition_date || '1970-01-01');
+      if (!acc[sid] || currentDate > latestDate) acc[sid] = curr;
+      return acc;
+    }, {})
+  );
+
+  //  Obtener clases de todos los niveles en una sola consulta
+  const levelIds = [...new Set(latestTuitionsByStudent.map(t => t.school_levelid))];
+  const { data: allLevelClasses, error: levelError } = await supabase
+    .from('level_classes')
+    .select('school_levelid, class_name, class_description, level_classesid')
+    .in('school_levelid', levelIds);
+
+  if (levelError) throw new Error(`Failed to fetch level classes: ${levelError.message}`);
+
+  //  Formatear resultado
+  const formattedData = latestTuitionsByStudent.map(tuition => ({
+    studentID: tuition.studentid,
+    first_name: tuition.students?.first_name || '',
+    last_name: tuition.students?.last_name || '',
+    code_MINED: tuition.students?.code_MINED || '',
+    tuition_date: tuition.tuition_date || null,
+    grade: tuition.school_levels?.grade || '',
+    school_levelid: tuition.school_levelid,
+    classes: allLevelClasses?.filter(c => c.school_levelid === tuition.school_levelid) || []
+  }));
+
+  return formattedData;
 }

@@ -6,8 +6,10 @@ import {
   updateStudent,
   deleteStudent,
   getStudentsWithAcademicDataAndTutor,
- getStudentTuitionAndGradesById} from '../services/studentsService.js'
-
+ getStudentTuitionAndGradesById,
+ getAllStudentsTuitionAndGrades
+} from '../services/studentsService.js'
+//
 
 export async function getStudents(req, res) {
   try {
@@ -111,3 +113,14 @@ export async function getStudentTuitionAndGradesByIdController(req, res) {
   }
 }
 
+export async function getAllStudentsTuitionAndGradesController(req, res) {
+  try {
+    const data = await getAllStudentsTuitionAndGrades();
+    if (!data.length) {
+      return res.status(200).json([]); 
+    }
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+}

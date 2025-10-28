@@ -2,7 +2,7 @@
 import supabase from '../config/db.js'
 
 const TABLE = 'academic_data'
-const PK = 'academic_dataID'
+const PK = 'academic_dataid'
 
 export async function getAllAcademicData() {
   const { data, error } = await supabase.from(TABLE).select('*')

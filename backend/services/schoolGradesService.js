@@ -33,7 +33,7 @@ export async function deleteSchoolGrade(id) {
   if (error) throw error
   return data
 }
-//este servicio obtiene primero los grados, aula y las clases y las notas 
+//este servicio obtiene primero los grados, aula y las clases y las notas , se necesita actualizar 
 export async function getAllGradesInfo() {
   const { data, error } = await supabase
     .from('school_grades')

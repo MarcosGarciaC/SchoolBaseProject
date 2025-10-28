@@ -7,16 +7,20 @@ import {
   editStudent,
   removeStudent,
   getAllStudentsReport,
-  getStudentTuitionAndGradesByIdController
+  getStudentTuitionAndGradesByIdController,
+  getAllStudentsTuitionAndGradesController
 } from '../controllers/studentController.js'
 
 const router = express.Router()
 
-// Nueva ruta para el reporte de estudiantes
+// Nueva ruta para el reporte de estudiantes/
 // GET /api/students/report
 router.get('/report', getAllStudentsReport);
 
 router.get('/tuition-grades/:id', getStudentTuitionAndGradesByIdController);
+
+router.get('/students/report', getAllStudentsTuitionAndGradesController);
+
 router.get('/', getStudents)
 router.get('/:id', getStudent)
 router.post('/', createStudent)

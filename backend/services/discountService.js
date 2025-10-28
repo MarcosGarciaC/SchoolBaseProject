@@ -2,7 +2,7 @@
 import supabase from '../config/db.js'
 
 const TABLE = 'discount'
-const PK = 'discount_ID'
+const PK = 'discountid'
 
 export async function getAllDiscounts() {
   const { data, error } = await supabase.from(TABLE).select('*')

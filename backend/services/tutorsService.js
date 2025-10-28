@@ -1,44 +1,44 @@
 import supabase from '../config/db.js'
 
-const TABLE = 'tutors_table'
-const PK = 'tutorID'
+const TABLE = 'tutors'
+const PK = 'tutorid'
 
 export async function getAllTutors() {
   const { data, error } = await supabase
-    .from('tutors_table')
+    .from(TABLE)
     .select(`
-      tutorID,
+      tutorid,
       first_name,
       middle_name,
-      first_lastname,
-      second_lastname,
+      last_name,
+      second_last_name,
       profession,
-      ID_card,
+      identification_card,
       gender,
       work_place,
       relationship,
       home_address,
-      gmail,
+      email_address,
       phone_number
     `)
-    .order('tutorID', { ascending: true }); 
+    .order('tutorid', { ascending: true }); 
 
   if (error) throw error;
 
   // Opcional: mantener el orden de campos en el objeto
   const tutors = data.map(tutor => ({
-    tutorID: tutor.tutorID,
+    tutorid: tutor.tutorid,
     first_name: tutor.first_name,
     middle_name: tutor.middle_name,
-    first_lastname: tutor.first_lastname,
-    second_lastname: tutor.second_lastname,
+    last_name: tutor.last_name,
+    second_last_name: tutor.second_last_name,
     profession: tutor.profession,
-    ID_card: tutor.ID_card,
+    identification_card: tutor.identification_card,
     gender: tutor.gender,
     work_place: tutor.work_place,
     relationship: tutor.relationship,
     home_address: tutor.home_address,
-    gmail: tutor.gmail,
+    email_address: tutor.email_address,
     phone_number: tutor.phone_number
   }));
 
@@ -49,39 +49,39 @@ export async function getTutorById(id) {
   const { data, error } = await supabase
     .from(TABLE) 
     .select(`
-      tutorID,
+      tutorid,
       first_name,
       middle_name,
-      first_lastname,
-      second_lastname,
+      last_name,
+      second_last_name,
       profession,
-      ID_card,
+      identification_card,
       gender,
       work_place,
       relationship,
       home_address,
-      gmail,
+      email_address,
       phone_number
     `)
-    .eq('tutorID', id) 
+    .eq('tutorid', id) 
     .single();
 
   if (error) throw new Error(`Error fetching tutor with ID ${id}: ${error.message}`);
 
 
   const tutor = {
-    tutorID: data.tutorID,
+    tutorid: data.tutorid,
     first_name: data.first_name,
     middle_name: data.middle_name,
-    first_lastname: data.first_lastname,
-    second_lastname: data.second_lastname,
+    last_name: data.last_name,
+    second_last_name: data.second_last_name,
     profession: data.profession,
-    ID_card: data.ID_card,
+    identification_card: data.identification_card,
     gender: data.gender,
     work_place: data.work_place?.trim() || '',
     relationship: data.relationship,
     home_address: data.home_address?.trim() || '',
-    gmail: data.gmail,
+    email_address: data.emial_address,
     phone_number: data.phone_number
   };
 
