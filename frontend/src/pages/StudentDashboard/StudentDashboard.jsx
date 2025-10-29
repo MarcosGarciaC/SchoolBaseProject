@@ -1,6 +1,7 @@
 import React, { useEffect, useContext } from 'react';
 import './StudentDashboard.css';
 import { SchoolContext } from '../../context/SchoolContext.jsx';
+import { Link } from 'react-router-dom'
 
 const StudentDashboard = () => {
   const { studentClasses, fetchStudentClasses } = useContext(SchoolContext);
@@ -37,6 +38,7 @@ const StudentDashboard = () => {
                 <div className="classes-data">
                   <p className='p-name'>{classItem.class_name}</p>
                   <p className='p-signatures'>11 asignaciones</p>
+                  <Link to="/assignments">Ver detalles de notas</Link>
                 </div>
               </div>
             ))}

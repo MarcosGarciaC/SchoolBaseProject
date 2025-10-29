@@ -34,12 +34,12 @@ const Sidebar = () => {
             </Link>
           </li>
           <li className='sidebar-box__item'>
-            <a href='#' 
+            <Link to="/assignments"
             className={`sidebar-box__link ${activeLink === 'profile' ? 'active' : ''}`}
             onClick={() => handleLinkClick('profile')}>
               <ProfileIcon width={13} height={13} color="#000" />
               <span>Datos Personales</span>
-            </a>
+            </Link>
           </li>
         </ul>
         <button className='sidebar-box__logout-button'>

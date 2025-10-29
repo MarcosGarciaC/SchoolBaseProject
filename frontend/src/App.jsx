@@ -4,6 +4,7 @@ import Sidebar from './components/Sidebar/Sidebar';
 import StudentDashboard from './pages/StudentDashboard/StudentDashboard';
 import TeachersPage from './pages/TeachersPage/TeachersPage';
 import './App.css';
+import ClassAssignments from './pages/ClassAssignments/ClassAssignments';
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
           <Routes>
             <Route path="/" element={<StudentDashboard />} />
             <Route path="/teachers" element={<TeachersPage />} />
+            <Route path="/assignments" element={<ClassAssignments />} />
           </Routes>
         </main>
       </div>
