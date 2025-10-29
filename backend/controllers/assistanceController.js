@@ -7,6 +7,8 @@ import {
   deleteAssistance,
   getAssistancesWithDetails,
   getAssistancesWithDetailsByDate,
+  getAssistancesWithDetailsByStudent,
+  getAssistancesWithDetailsByClassName,
 } from '../services/assistancesService.js'
 
 // Obtener todas las asistencias
@@ -90,3 +92,48 @@ export const getAssistancesReportByDate = async (req, res) => {
     return res.status(500).json({ error: "Error al obtener el reporte de asistencias." });
   }
 };
+
+
+export async function getAssistancesByStudent(req, res) {
+  try {
+    const { studentID } = req.params;
+
+    if (!studentID) {
+      return res.status(400).json({ error: "El parámetro studentID es obligatorio." });
+    }
+
+    const assistances = await getAssistancesWithDetailsByStudent(studentID);
+
+    if (!assistances || assistances.length === 0) {
+      return res.status(200).json([]); // Sin resultados, pero sin error
+    }
+
+    return res.status(200).json(assistances);
+  } catch (error) {
+    console.error("Error en getAssistancesByStudent:", error);
+    return res.status(500).json({
+      error: "Error al obtener asistencias del estudiante",
+      details: error.message
+    });
+  }
+}
+
+export async function getAssistancesByClass(req, res) {
+  try {
+    const { className } = req.params;
+
+    if (!className) {
+      return res.status(400).json({ error: "El parámetro className es obligatorio." });
+    }
+
+    const assistances = await getAssistancesWithDetailsByClassName(className);
+
+    return res.status(200).json(assistances);
+  } catch (error) {
+    console.error("Error en getAssistancesByClass:", error);
+    return res.status(500).json({
+      error: "Error al obtener asistencias por clase",
+      details: error.message,
+    });
+  }
+}

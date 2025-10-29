@@ -41,7 +41,8 @@ export async function deleteAssistance(id) {
 
 /**
  * Obtiene un reporte detallado de asistencias con información del estudiante, clase y grado.
- * @returns {Array} - Lista de asistencias con datos legibles.
+
+* @returns {Array} - Lista de asistencias con datos legibles.
  */
 export async function getAssistancesWithDetails() {
   console.log("Iniciando getAssistancesWithDetails (DETALLADO)...");
@@ -197,4 +198,171 @@ export async function getAssistancesWithDetailsByDate(date) {
     throw error;
   }
 }
+// asistencias por studentid
+export async function getAssistancesWithDetailsByStudent(studentID) {
+  console.log("Iniciando getAssistancesWithDetailsByStudent...");
+  try {
+    const { data, error } = await supabase
+      .from("assistances")
+      .select(`
+        assistanceid,
+        status,
+        assistance_date,
+        student_tuitionid,
+        student_tuitions (
+          tuitionid,
+          tuition_date,
+          studentid,
+          students (
+            first_name,
+            middle_name,
+            last_name,
+            second_last_name
+          ),
+          school_levels (
+            grade,
+            level
+          )
+        ),
+        level_classes (
+          class_name
+        )
+      `)
+      .order("assistance_date", { ascending: false });
+
+    if (error) {
+      console.error("Error al obtener asistencias:", error);
+      throw error;
+    }
+
+  
+    const filtered = (data || []).filter(
+      (item) => item.student_tuitions?.studentid === Number(studentID)
+    );
+
+   
+    const processed = filtered.map(item => {
+      const student = item.student_tuitions?.students;
+      const schoolLevel = item.student_tuitions?.school_levels;
+      const classInfo = item.level_classes;
+
+      const fullName = [
+        student?.first_name,
+        student?.middle_name,
+        student?.last_name,
+        student?.second_last_name
+      ]
+        .filter(Boolean)
+        .map(n => n.trim())
+        .join(" ");
+
+      return {
+        assistanceid: item.assistanceid,
+        status: item.status ? "Presente" : "Ausente",
+        date: item.assistance_date,
+        studentName: fullName || "No registrado",
+        className: classInfo?.class_name?.trim() || "No asignada",
+        grade: schoolLevel?.grade || "N/A",
+        level: schoolLevel?.level || "N/A",
+        tuitionDate: item.student_tuitions?.tuition_date || null
+      };
+    });
+
+    console.log("Reporte filtrado con", processed.length, "registros del estudiante", studentID);
+    return processed;
+
+  } catch (error) {
+    console.error("Error general en getAssistancesWithDetailsByStudent:", error);
+    throw error;
+  }
+}
+//asistencias por nombre de la clase 
+export async function getAssistancesWithDetailsByClassName(className) {
+  console.log("Iniciando getAssistancesWithDetailsByClassName...");
+
+  try {
+    const { data, error } = await supabase
+      .from("assistances")
+      .select(`
+        assistanceid,
+        status,
+        assistance_date,
+        student_tuitionid,
+        student_tuitions (
+          tuitionid,
+          tuition_date,
+          studentid,
+          students (
+            first_name,
+            middle_name,
+            last_name,
+            second_last_name
+          ),
+          school_levels (
+            grade,
+            level
+          )
+        ),
+        level_classes (
+          class_name
+        )
+      `)
+      .order("assistance_date", { ascending: false });
+
+    if (error) {
+      console.error("Error al obtener asistencias:", error);
+      throw error;
+    }
+
+    
+    const filtered = (data || []).filter(
+      (item) =>
+        item.level_classes?.class_name?.toLowerCase().trim() ===
+        className.toLowerCase().trim()
+    );
+
+    const processed = filtered.map((item) => {
+      const student = item.student_tuitions?.students;
+      const schoolLevel = item.student_tuitions?.school_levels;
+      const classInfo = item.level_classes;
+
+      const fullName = [
+        student?.first_name,
+        student?.middle_name,
+        student?.last_name,
+        student?.second_last_name,
+      ]
+        .filter(Boolean)
+        .map((n) => n.trim())
+        .join(" ");
+
+      return {
+        assistanceid: item.assistanceid,
+        status: item.status ? "Presente" : "Ausente",
+        date: item.assistance_date,
+        studentName: fullName || "No registrado",
+        className: classInfo?.class_name?.trim() || "No asignada",
+        grade: schoolLevel?.grade || "N/A",
+        level: schoolLevel?.level || "N/A",
+        tuitionDate: item.student_tuitions?.tuition_date || null,
+      };
+    });
+
+    console.log(
+      "Reporte filtrado con",
+      processed.length,
+      "registros de la clase",
+      className
+    );
+    return processed;
+  } catch (error) {
+    console.error("Error general en getAssistancesWithDetailsByClassName:", error);
+    throw error;
+  }
+}
+
+
+
+
+
 
