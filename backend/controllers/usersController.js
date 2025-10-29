@@ -4,6 +4,7 @@ import {
   getUserById,
   updateUser,
   deleteUser,
+  verifyUserByName,
 } from '../services/usersService.js';
 
 
@@ -71,5 +72,31 @@ export async function removeUser(req, res) {
     res.status(204).send(); 
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+}
+
+export async function loginByNameAndPassword(req, res) {
+  try {
+    const { user_name, password } = req.body;
+
+    if (!user_name || !password) {
+      return res.status(400).json({ error: 'user_name y password son requeridos' });
+    }
+
+    const user = await verifyUserByName(user_name, password);
+
+    if (!user) {
+      
+      return res.status(401).json({ error: 'Credenciales inválidas' });
+    }
+
+    return res.status(200).json({
+      userid: user.userid,
+      user_name: user.user_name,
+      user_type: user.user_type
+    });
+  } catch (err) {
+    console.error('loginByNameAndPassword error:', err.message || err);
+    return res.status(500).json({ error: 'Error interno en el login' });
   }
 }

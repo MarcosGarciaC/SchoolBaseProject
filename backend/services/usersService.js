@@ -83,3 +83,20 @@ export async function deleteUser(id) {
     throw err;
   }
 }
+
+
+export async function verifyUserByName(user_name, password) {
+  try {
+    const { data, error } = await supabase
+      .rpc('verify_user_by_name', { p_user_name: user_name, p_password: password });
+
+    if (error) throw error;
+
+    // data será un array (posiblemente vacío)
+    if (!data || data.length === 0) return null;
+    return data[0];
+  } catch (err) {
+    console.error('verifyUserByName error:', err.message || err);
+    throw err;
+  }
+}

@@ -136,58 +136,83 @@ export async function deletePayment(id) {
 /* =====================================================
    Obtener estudiantes que SÍ pagaron en un mes y año
    ===================================================== */
-//me falta este 
-   export async function getPayersByMonthAndYear(month, year) {
+
+  
+export async function getPayersByMonthAndYear(month, year) {
   const monthNum = Number(month);
   const yearNum = Number(year);
 
-  if (isNaN(monthNum) || isNaN(yearNum)) {
-    throw new Error('Mes o año inválido');
+  if (isNaN(monthNum) || isNaN(yearNum) || monthNum < 1 || monthNum > 12) {
+    throw new Error("Mes o año inválido");
   }
 
-  // Definir rango de fechas
-  const startDate = new Date(yearNum, monthNum - 1, 1).toISOString();
-  const endDate = new Date(yearNum, monthNum, 0).toISOString();
+  // 🔹 Rango de fechas del mes solicitado
+  const startDate = new Date(yearNum, monthNum - 1, 1, 0, 0, 0).toISOString();
+  const endDate = new Date(yearNum, monthNum, 0, 23, 59, 59).toISOString();
 
-  // Obtener pagos del mes
+  console.log("📅 Buscando pagos entre:", startDate, "y", endDate);
+
+  // 1️⃣ Obtener todos los pagos realizados ese mes
   const { data: payments, error: paymentsError } = await supabase
-    .from('payments')
-    .select('student_tuitionID')
-    .gte('payment_date', startDate)
-    .lte('payment_date', endDate);
+    .from("payments")
+    .select("student_tuitionid, payment_date, payment_amount")
+    .gte("payment_date", startDate)
+    .lte("payment_date", endDate)
+    .not("payment_amount", "is", null)
+    .gt("payment_amount", 0);
 
   if (paymentsError) throw paymentsError;
+  console.log("💰 Pagos encontrados:", payments.length);
 
-  const paidTuitionIDs = payments.map(p => p.student_tuitionID);
+  // 2️⃣ Obtener IDs de matrículas con pago
+  const paidTuitionIds = [...new Set(payments.map((p) => p.student_tuitionid))];
+  if (paidTuitionIds.length === 0) return [];
 
-  if (paidTuitionIDs.length === 0) return [];
-
-  // Obtener matrículas con pago
+  // 3️⃣ Buscar las matrículas que tienen esos IDs
   const { data: studentTuitions, error: stError } = await supabase
-    .from('student_tuitions')
-    .select('studentID')
-    .in('student_tuitionID', paidTuitionIDs);
+    .from("student_tuitions")
+    .select("studentid, student_tuitionid")
+    .in("student_tuitionid", paidTuitionIds);
 
   if (stError) throw stError;
 
-  // Obtener datos de los estudiantes
+  // 4️⃣ Obtener los IDs únicos de estudiantes que pagaron
+  const paidStudentIds = [...new Set(studentTuitions.map((st) => st.studentid))];
+  console.log("✅ Estudiantes que pagaron:", paidStudentIds);
+
+  // 5️⃣ Traer los datos de los estudiantes que pagaron
   const { data: students, error: studentsError } = await supabase
-    .from('students_table')
-    .select('studentID, first_name, middle_name, first_lastname, second_lastname, gender')
-    .in('studentID', studentTuitions.map(s => s.studentID));
+    .from("students")
+    .select(
+      "studentid, first_name, middle_name, last_name, second_last_name, gender"
+    )
+    .in("studentid", paidStudentIds);
 
   if (studentsError) throw studentsError;
 
-  // Retornar datos legibles
   const monthNames = [
-    'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-    'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    "Enero",
+    "Febrero",
+    "Marzo",
+    "Abril",
+    "Mayo",
+    "Junio",
+    "Julio",
+    "Agosto",
+    "Septiembre",
+    "Octubre",
+    "Noviembre",
+    "Diciembre",
   ];
 
-  return students.map(s => ({
-    fullName: `${s.first_name || ''} ${s.middle_name || ''} ${s.first_lastname || ''} ${s.second_lastname || ''}`.trim(),
+  // 6️⃣ Formatear la salida
+  return students.map((s) => ({
+    fullName: `${s.first_name || ""} ${s.middle_name || ""} ${
+      s.last_name || ""
+    } ${s.second_last_name || ""}`.trim(),
     gender: s.gender,
+    studentid: s.studentid,
     month: monthNames[monthNum - 1],
-    year: yearNum
+    year: yearNum,
   }));
 }
