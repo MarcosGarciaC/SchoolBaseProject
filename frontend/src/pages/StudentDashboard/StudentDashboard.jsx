@@ -38,7 +38,7 @@ const StudentDashboard = () => {
                 <div className="classes-data">
                   <p className='p-name'>{classItem.class_name}</p>
                   <p className='p-signatures'>11 asignaciones</p>
-                  <Link to="/assignments">Ver detalles de notas</Link>
+                  <Link to="/assignments" state={{ className: classItem.class_name }}>Ver detalles de notas</Link>
                 </div>
               </div>
             ))}

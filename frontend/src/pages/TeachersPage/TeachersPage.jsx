@@ -92,8 +92,6 @@ const TeachersPage = () => {
         </div>
         <div className="avg-grade">
           <h2>MAESTRO GUIA</h2>
-          <img className='teacher-responsable-img' src={guiderTeacher.photo}>
-          </img>
           <div className="avg-grade__details">
             <p>
               <strong>Nombre completo: </strong>

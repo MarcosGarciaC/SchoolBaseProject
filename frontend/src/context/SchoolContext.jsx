@@ -37,13 +37,32 @@ const SchoolContextProvider = (props) => {
     }
   }
 
+  const [classAssignments, setClassAssignments] = useState(null);
+  const fetchClassAssignments = async (studentId, className = null) => {
+    if (!studentId) return console.warn('fetchClassAssignments: studentId is required')
+    try {
+      let endpoint = `${url}/api/grade-classes/student/${studentId}/latest`
+      if (className && String(className).trim().length) {
+        endpoint += `?className=${encodeURIComponent(String(className).trim())}`
+      }
+      const response = await axios.get(endpoint)
+      setClassAssignments(response.data)
+    } catch (error) {
+      console.error('Error fetching class assignments:', error)
+    }
+  }
+
+  
+
   const contextValue = {
     studentClasses,
     fetchStudentClasses,
     teachersInfo,
     fetchTeacherInfo,
     guiderTeacher,
-    fetchGuiderTeacher
+    fetchGuiderTeacher,
+    classAssignments,
+    fetchClassAssignments
   };
 
   return (
