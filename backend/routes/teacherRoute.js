@@ -6,13 +6,15 @@ import {
   createTeacher,
   editTeacher,
   removeTeacher,
-  getReportTeachers
+  getReportTeachers,
+  getReportTeacherById
 } from '../controllers/teacherController.js'
 
 const router = express.Router()
 
 router.get('/', getTeachers)
-router.get('/report', getReportTeachers) // NUEVA RUTA
+router.get('/report', getReportTeachers)
+router.get('/report/:schoolLevelId', getReportTeacherById)
 router.get('/:id', getTeacher)
 router.post('/', createTeacher)
 router.put('/:id', editTeacher)

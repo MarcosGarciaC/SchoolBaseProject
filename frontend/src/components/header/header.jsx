@@ -46,21 +46,21 @@ const header = () => {
             <li className='header-action'>
               <div className="icon-background__list">
                 <button className='header-action__btn'>
-                  <i class="fa-regular fa-bell"></i>
+                  <i className="fa-regular fa-bell"></i>
                 </button>
               </div>
             </li>
             <li className='header-action'>
               <div className="icon-background__list">
                 <button className='header-action__btn'>
-                  <i class="fa-solid fa-gear"></i>
+                  <i className="fa-solid fa-gear"></i>
                 </button>
               </div>
             </li>
             <li className='header-action'>
               <div className="icon-background__list">
                 <button className='header-action__btn'>
-                  <i class="fa-regular fa-circle-user"></i>
+                  <i className="fa-regular fa-circle-user"></i>
                 </button>
               </div>
             </li>

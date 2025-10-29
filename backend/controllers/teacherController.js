@@ -5,7 +5,8 @@ import {
   addTeacher,
   updateTeacher,
   deleteTeacher,
-  getTeachersReport
+  getTeachersReport,
+  getTeachersReportById
 } from '../services/teachersServices.js'
 
 export async function getTeachers(req, res) {
@@ -57,6 +58,20 @@ export async function removeTeacher(req, res) {
 export async function getReportTeachers(req, res) {
   try {
     const data = await getTeachersReport()
+    res.json(data)
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+}
+
+// Controlador para obtener el reporte del maestro guía de un school_level específico
+export async function getReportTeacherById(req, res) {
+  try {
+    const { schoolLevelId } = req.params
+    const data = await getTeachersReportById(schoolLevelId)
+    if (!data) {
+      return res.status(404).json({ error: 'Teacher report not found for the given schoolLevelId' })
+    }
     res.json(data)
   } catch (error) {
     res.status(500).json({ error: error.message })

@@ -6,7 +6,7 @@ export const SchoolContext = React.createContext(null);
 
 const SchoolContextProvider = (props) => {
 
-  const url = import.meta.env.VITE_LOCAL_HOST_API_URL ;
+  const url = import.meta.env.VITE_LOCAL_HOST_API_URL;
   const [studentClasses, setStudentClasses] = useState(null);
   const fetchStudentClasses = async (studentId) => {
     try {
@@ -18,10 +18,20 @@ const SchoolContextProvider = (props) => {
   };
 
   const [teachersInfo, setTeachersInfo] = useState(null);
-  const fetchTeacherInfo = async(school_levelId) => {
-     try {
+  const fetchTeacherInfo = async (school_levelId) => {
+    try {
       const response = await axios.get(`${url}/api/teacher-classes/teachers-with-classes/level/${school_levelId}`);
       setTeachersInfo(response.data);
+    } catch (error) {
+      console.error('Error fetching teachers by school_level:', error);
+    }
+  }
+
+  const [guiderTeacher, setGuiderTeacher] = useState(null);
+  const fetchGuiderTeacher = async (school_levelId) => {
+    try {
+      const response = await axios.get(`${url}/api/teachers/report/${school_levelId}`);
+      setGuiderTeacher(response.data);
     } catch (error) {
       console.error('Error fetching teachers by school_level:', error);
     }
@@ -31,7 +41,9 @@ const SchoolContextProvider = (props) => {
     studentClasses,
     fetchStudentClasses,
     teachersInfo,
-    fetchTeacherInfo
+    fetchTeacherInfo,
+    guiderTeacher,
+    fetchGuiderTeacher
   };
 
   return (

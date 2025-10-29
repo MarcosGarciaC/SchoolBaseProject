@@ -59,6 +59,58 @@ export async function getTeachersReport() {
   return report
 }
 
+// --- OBTIENE EL REPORTE DEL MAESTRO QUE GUIA UN school_level específico ---
+// Asume que la tabla `school_levels` tiene una columna `school_levelid` y `teacherid`.
+export async function getTeachersReportById(schoolLevelId) {
+  // obtener la fila de school_levels para ese id
+  const { data: levelRow, error: levelError } = await supabase
+    .from('school_levels')
+    .select('school_levelid, level, grade, teacherid')
+    .eq('school_levelid', schoolLevelId)
+    .single()
+
+  if (levelError) throw levelError
+  if (!levelRow) return null
+
+  const teacherId = levelRow.teacherid
+  if (!teacherId) return null
+
+  // reutilizamos la función getTeacherById para obtener datos limpios del maestro
+  const teacher = await getTeacherById(teacherId)
+
+  // obtener todos los niveles/grades que ese maestro guía para el conteo y listado
+  const { data: teacherLevels, error: levelsError } = await supabase
+    .from('school_levels')
+    .select('level, grade')
+    .eq('teacherid', teacherId)
+
+  if (levelsError) throw levelsError
+
+  const classrooms = (teacherLevels || []).map(l => `${l.level} - ${l.grade}`)
+
+  return {
+    teacherID: teacher.teacherid,
+    fullName: [
+      teacher.first_name,
+      teacher.middle_name,
+      teacher.last_name,
+      teacher.second_last_name
+    ].filter(Boolean).join(' '),
+    gender: teacher.gender,
+    major: teacher.major,
+    email: teacher.email_address,
+    phoneNumber: teacher.phone_number,
+    photo: teacher.photo,
+    totalGroups: classrooms.length,
+    classrooms: classrooms.join(', '),
+    guidedLevel: {
+      schoolLevelId: levelRow.school_levelid,
+      level: levelRow.level,
+      grade: levelRow.grade
+    }
+  }
+}
+
 
 // --- RESTO DE SERVICIOS QUE YA TENÍAS ---
 export async function getAllTeachers() {
@@ -109,7 +161,8 @@ export async function getTeacherById(id) {
       major,
       identification_card,
       email_address,
-      phone_number
+      phone_number,
+      photo
     `)
     .eq('teacherid', id)
     .single()
@@ -126,7 +179,8 @@ export async function getTeacherById(id) {
     major: data.major,
     identification_card: data.identification_card?.trim() || '',
     email_address: data.email_address?.trim() || '',
-    phone_number: data.phone_number?.trim() || ''
+    phone_number: data.phone_number?.trim() || '',
+    photo: data.photo?.trim() || ''
   }
 
   return teacher
