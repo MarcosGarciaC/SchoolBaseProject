@@ -133,16 +133,11 @@ export async function deletePayment(id) {
   }));
 }
 
-
-
-
-
-
-
 /* =====================================================
    Obtener estudiantes que SÍ pagaron en un mes y año
    ===================================================== */
-export async function getPayersByMonthAndYear(month, year) {
+//me falta este 
+   export async function getPayersByMonthAndYear(month, year) {
   const monthNum = Number(month);
   const yearNum = Number(year);
 

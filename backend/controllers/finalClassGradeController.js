@@ -5,7 +5,7 @@ import {
   updateFinalClassGrade,
   deleteFinalClassGrade,
 } from '../services/finalClassGradeService.js'
-
+//BORRAR TODO EL CONTROLADOR DE FINAL GRADE
 
 export async function getFinalClassGrades(req, res) {
   try {

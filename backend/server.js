@@ -19,6 +19,9 @@ import teacherClassesRoutes from './routes/teacherClassRoute.js';
 import teachersRoutes from './routes/teacherRoute.js';
 import tuitionsRoutes from './routes/tuitionRoute.js';
 import assistancesRoutes from './routes/assistanceRoute.js';
+import usersRoute from './routes/usersRoute.js';
+import actaRoute from './routes/actaRoute.js';
+import evaluative_cutRoute from './routes/evaluative_cutRoute.js'
 
 dotenv.config();
 
@@ -31,7 +34,7 @@ app.use(express.json());
 app.use('/api/tutors', tutorRoutes); // usa tu router
 app.use('/api/academic-data', academicDataRoutes);
 app.use('/api/discounts', discountRoutes);
-app.use('/api/final-class-grades', finalClassGradeRoutes);
+app.use('/api/final-class-grades', finalClassGradeRoutes);//BORRAR ESTA RUTA DE ACA 
 app.use('/api/grades', gradeRoutes);
 app.use('/api/grade-classes', gradeClassesRoutes);
 app.use('/api/payments', paymentsRoutes);
@@ -44,6 +47,9 @@ app.use('/api/teacher-classes', teacherClassesRoutes);
 app.use('/api/teachers', teachersRoutes);
 app.use('/api/tuitions', tuitionsRoutes);
 app.use('/api/assistances', assistancesRoutes);
+app.use('/api/users',usersRoute);
+app.use('/api/acta',actaRoute);
+app.use('/api/evaluative_cut',evaluative_cutRoute);
 
 // Ruta base
 app.get('/', (req, res) => {

@@ -7,7 +7,7 @@ import {
   editFinalClassGrade,
   removeFinalClassGrade,
 } from '../controllers/finalClassGradeController.js'
-
+//BORRAR TODAS ESTAS RUTAS
 const router = express.Router()
 
 router.get('/', getFinalClassGrades)

@@ -3,7 +3,7 @@ import supabase from '../config/db.js'
 
 const TABLE = 'final_class_grade'
 const PK = 'final_class_gradeID'
-
+//BORRAR EL ARCHIVO DE FINAL CLASS GRADE
 export async function getAllFinalClassGrades() {
   const { data, error } = await supabase.from(TABLE).select('*')
   if (error) throw error
