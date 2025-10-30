@@ -2,7 +2,7 @@ import supabase from '../config/db.js'
 
 const TABLE = 'student_tutors'
 const PK = 'student_tutorID'
-
+// se necesita actualizar 
 export async function getAllStudentsTutors() {
   const { data, error } = await supabase.from(TABLE).select('*')
   if (error) throw error

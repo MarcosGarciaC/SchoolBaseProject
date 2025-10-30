@@ -2,7 +2,7 @@
 import supabase from '../config/db.js'
 
 const TABLE = 'grades'
-const PK = 'gradeID'
+const PK = 'gradeid'
 
 export async function getAllGrades() {
   const { data, error } = await supabase.from(TABLE).select('*')

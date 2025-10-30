@@ -1,5 +1,5 @@
 import supabase from '../config/db.js'
-
+//se necesita actualizar 
 const TABLE = 'teacher_classes'
 const PK = 'teacher_classesID'
 

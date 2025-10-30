@@ -1,6 +1,6 @@
 // services/studentTuition.js
 import supabase from '../config/db.js'
-
+// se necesita actualizar 
 const TABLE = 'student_tuitions'
 const PK = 'student_tuitionID'
 

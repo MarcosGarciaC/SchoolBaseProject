@@ -3,7 +3,7 @@ import supabase from '../config/db.js'
 
 const TABLE = 'school_grades'
 const PK = 'school_gradeID'
-
+// se necesita update
 export async function getAllSchoolGrades() {
   const { data, error } = await supabase.from(TABLE).select('*')
   if (error) throw error

@@ -33,64 +33,71 @@ export async function deleteSchoolGradesClass(id) {
   if (error) throw error
   return data
 }
-//obtener los grados con sus clases //postdata 2 nose si este servicio aun se puede usar
-//pero se necesita actualizar 
+//obtener los grados con sus clases, este servicio esta malo no retorna nada se requiere update
 export async function getGradesWithClasses() {
-  const { data, error } = await supabase
-    .from('school_grades')
-    .select(`
-      school_gradeID,
-      grade,
-      level,
-      montly_tuition,
-      school_grades_classes (
-        school_grades_classesID,
-        grade_classes (
-          grade_classesID,
-          class_name,
-          class_description
+  try {
+    const { data, error } = await supabase
+      .from('level_classes')
+      .select(`
+        level_classesid,
+        class_name,
+        class_description,
+        school_levels!school_levelid (
+          school_levelid,
+          grade,
+          level,
+          monthly_tuition
         )
-      )
-    `);
+      `);
 
-  if (error) {
-    throw new Error(`Error fetching grades with classes: ${error.message}`);
-  }
+    if (error) {
+      console.error('Supabase error:', error);
+      throw error;
+    }
 
-  const gradesWithClasses = data
-    .filter(grade => grade.school_grades_classes?.length > 0)
-    .map(grade => {
-      const classes = grade.school_grades_classes.map(gc => {
-        // 🔹 Normalizamos saltos de línea (\r\n, \r o \n) y limpiamos texto
-        const cleanName = (gc.grade_classes.class_name || '')
-          .replace(/[\r\n]+/g, ', ')  // reemplaza \r, \n o \r\n por coma
-          .replace(/\s*,\s*/g, ', ')  // limpia espacios alrededor de comas
-          .replace(/,+/g, ',')        // evita comas duplicadas
-          .trim();
+    // Debug
+    console.log('Datos crudos de Supabase:', data);
 
-        const cleanDesc = (gc.grade_classes.class_description || '')
-          .replace(/[\r\n]+/g, ', ')
-          .replace(/\s*,\s*/g, ', ')
-          .replace(/,+/g, ',')
-          .trim();
+    const gradesMap = new Map();
 
-        return {
-          classID: gc.grade_classes.grade_classesID,
-          className: cleanName,
-          classDescription: cleanDesc
-        };
+    data.forEach(item => {
+      const level = item.school_levels;
+      const gradeKey = level?.school_levelid ?? `no_level_${item.level_classesid}`;
+
+      if (!gradesMap.has(gradeKey)) {
+        gradesMap.set(gradeKey, {
+          gradeID: level?.school_levelid ?? null,
+          grade: level?.grade ?? 'Sin grado',
+          level: level?.level ?? 'Sin nivel',
+          montlyTuition: level?.monthly_tuition ?? null,
+          classes: []
+        });
+      }
+
+      const cleanName = (item.class_name || '')
+        .replace(/[\r\n]+/g, ', ')
+        .trim();
+
+      const cleanDesc = (item.class_description || '')
+        .replace(/[\r\n]+/g, ', ')
+        .trim();
+
+      gradesMap.get(gradeKey).classes.push({
+        classID: item.level_classesid,
+        className: cleanName,
+        classDescription: cleanDesc
       });
-
-      return {
-        gradeID: grade.school_gradeID,
-        grade: grade.grade,
-        level: grade.level,
-        montlyTuition: grade.montly_tuition,
-        classes
-      };
     });
 
-  return gradesWithClasses;
+    const result = Array.from(gradesMap.values());
+    console.log('Resultado final:', result);
+
+    return result;
+
+  } catch (err) {
+    console.error('Error en getGradesWithClasses:', err);
+    throw new Error(`Error fetching grades with classes: ${err.message}`);
+  }
 }
 
 //Servicio para obtener las clases y las notas por medio de level classesID es decir id de los grados 
