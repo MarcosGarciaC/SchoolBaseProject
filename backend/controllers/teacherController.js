@@ -29,19 +29,25 @@ export async function getTeacher(req, res) {
 
 export async function createTeacher(req, res) {
   try {
-    const data = await addTeacher(req.body)
-    res.status(201).json(data)
-  } catch (error) {
-    res.status(500).json({ error: error.message })
+    const teacherData = req.body; // first_name, last_name, email, etc.
+    const file = req.file; // la imagen enviada desde frontend
+
+    const data = await addTeacher(teacherData, file);
+
+    res.status(201).json(data);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
   }
 }
 
 export async function editTeacher(req, res) {
   try {
-    const data = await updateTeacher(req.params.id, req.body)
-    res.json(data)
+    const { id } = req.params;
+    const data = await updateTeacher(id, req.body, req.file);
   } catch (error) {
-    res.status(500).json({ error: error.message })
+    console.error('editTeacher error:', error);
+    res.status(500).json({ error: error.message });
   }
 }
 

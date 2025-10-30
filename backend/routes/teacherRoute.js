@@ -1,5 +1,5 @@
-// src/routes/teacherRoutes.js
 import express from 'express'
+import multer from 'multer'
 import {
   getTeachers,
   getTeacher,
@@ -11,13 +11,17 @@ import {
 } from '../controllers/teacherController.js'
 
 const router = express.Router()
+const upload = multer({ storage: multer.memoryStorage() }); 
 
-router.get('/', getTeachers)
-router.get('/report', getReportTeachers)
-router.get('/report/:schoolLevelId', getReportTeacherById)
-router.get('/:id', getTeacher)
-router.post('/', createTeacher)
-router.put('/:id', editTeacher)
-router.delete('/:id', removeTeacher)
+// --- REPORTES ---
+router.get('/report/all', getReportTeachers);
+router.get('/report/:schoolLevelId', getReportTeacherById);
 
-export default router
+// --- CRUD PRINCIPAL ---
+router.get('/', getTeachers);
+router.get('/:id', getTeacher);
+router.post('/', upload.single('photo'), createTeacher);      
+router.put('/:id', upload.single('photo'), editTeacher);      
+router.delete('/:id', removeTeacher);
+
+export default router;
