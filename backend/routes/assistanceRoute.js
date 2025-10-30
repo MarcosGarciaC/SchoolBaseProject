@@ -10,7 +10,9 @@ import {
   getAssistancesReportByDate,
   getAssistancesByStudent,
   getAssistancesByClass,
+  getAssistancesByStudentAndClass,
 } from '../controllers/assistanceController.js'
+
 
 const router = express.Router()
 
@@ -19,6 +21,7 @@ router.get('/report', getAllAssistancesReport)
 router.get("/report/by-date", getAssistancesReportByDate);
 router.get("/student/:studentID", getAssistancesByStudent);
 router.get("/class/:className", getAssistancesByClass);
+router.get('/report-class-student/:studentid/:class_name',getAssistancesByStudentAndClass)
 // CRUD de asistencias
 router.get('/', getAssistances)
 router.get('/:id', getAssistance)

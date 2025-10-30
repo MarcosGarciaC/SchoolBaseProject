@@ -9,6 +9,7 @@ import {
   getAssistancesWithDetailsByDate,
   getAssistancesWithDetailsByStudent,
   getAssistancesWithDetailsByClassName,
+  getAssistancesWithDetailsByStudentAndClass
 } from '../services/assistancesService.js'
 
 // Obtener todas las asistencias
@@ -133,6 +134,36 @@ export async function getAssistancesByClass(req, res) {
     console.error("Error en getAssistancesByClass:", error);
     return res.status(500).json({
       error: "Error al obtener asistencias por clase",
+      details: error.message,
+    });
+  }
+}
+
+export async function getAssistancesByStudentAndClass(req, res) {
+  try {
+    const { studentid, class_name } = req.params;
+
+    console.log(
+      `Iniciando controlador getAssistancesByStudentAndClass con studentid=${studentid} y class_name=${class_name}`
+    );
+
+    if (!studentid || !class_name) {
+      return res
+        .status(400)
+        .json({ error: "Se requieren los parámetros studentid y class_name." });
+    }
+
+    const data = await getAssistancesWithDetailsByStudentAndClass(studentid, class_name);
+
+    if (!data || data.length === 0) {
+      return res.status(200).json([]);
+    }
+
+    return res.status(200).json(data);
+  } catch (error) {
+    console.error("Error en getAssistancesByStudentAndClass:", error);
+    return res.status(500).json({
+      error: "Ocurrió un error al obtener las asistencias del estudiante en la clase.",
       details: error.message,
     });
   }
