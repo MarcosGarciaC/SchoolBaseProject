@@ -2,6 +2,9 @@ import supabase from '../config/db.js'
 
 const TABLE = 'students'
 const PK = 'studentid'
+const BUCKET = 'ProfileImages'
+const FOLDER= 'students'
+
 //Funciona 
 export async function getAllStudents() {
   const { data, error } = await supabase
@@ -89,16 +92,85 @@ export async function getStudentById(id) {
 }
 
 
-export async function addStudent(student) {
-  const { data, error } = await supabase.from(TABLE).insert([student])
-  if (error) throw error
-  return data
+export async function addStudent(student, file) {
+  try {
+    // Limpiar nombres de claves y eliminar espacios invisibles
+    const cleanStudent = Object.fromEntries(
+      Object.entries(student).map(([key, value]) => [key.trim(), value])
+    );
+
+    // 1️⃣ Insertar datos del estudiante sin foto
+    const { data, error } = await supabase.from(TABLE).insert([cleanStudent]).select();
+    if (error) throw error;
+
+    // 2️⃣ Subir imagen en background si existe
+    if (file) {
+      console.log('🔄 Subida de imagen iniciada...');
+      const fileExt = file.originalname.split('.').pop();
+      const fileName = `${Date.now()}.${fileExt}`;
+      const filePath = `${FOLDER}/${fileName}`;
+
+      supabase.storage
+        .from(BUCKET)
+        .upload(filePath, file.buffer, { contentType: file.mimetype, upsert: true })
+        .then(() => {
+          console.log('✅ Imagen subida, generando URL pública...');
+          return supabase.storage.from(BUCKET).getPublicUrl(filePath);
+        })
+        .then(({ data: urlData, error: urlError }) => {
+          if (urlError) throw urlError;
+          return supabase.from(TABLE).update({ photo: urlData.publicUrl }).eq(PK, data[0][PK]);
+        })
+        .then(() => console.log('🎉 Imagen lista y campo photo actualizado'))
+        .catch(err => console.error('❌ Error subiendo foto en background:', err));
+    }
+
+    return data;
+  } catch (err) {
+    console.error('addStudent error:', err);
+    throw err;
+  }
 }
 
-export async function updateStudent(id, updates) {
-  const { data, error } = await supabase.from(TABLE).update(updates).eq(PK, id)
-  if (error) throw error
-  return data
+
+export async function updateStudent(id, updates, file) {
+  try {
+    // Limpiar nombres de claves y eliminar espacios invisibles
+    const cleanUpdates = Object.fromEntries(
+      Object.entries(updates).map(([key, value]) => [key.trim(), value])
+    );
+
+    // 1️⃣ Actualizar datos del estudiante sin foto
+    const { data, error } = await supabase.from(TABLE).update(cleanUpdates).eq(PK, id).select();
+    if (error) throw error;
+
+    // 2️⃣ Subir imagen en background si existe
+    if (file) {
+      console.log('🔄 Subida de imagen iniciada...');
+      const fileExt = file.originalname.split('.').pop();
+      const fileName = `${Date.now()}.${fileExt}`;
+      const filePath = `${FOLDER}/${fileName}`;
+
+      supabase.storage
+        .from(BUCKET)
+        .upload(filePath, file.buffer, { contentType: file.mimetype, upsert: true })
+        .then(() => {
+          console.log('✅ Imagen subida, generando URL pública...');
+          return supabase.storage.from(BUCKET).getPublicUrl(filePath);
+        })
+        .then(({ data: urlData, error: urlError }) => {
+          if (urlError) throw urlError;
+          return supabase.from(TABLE).update({ photo: urlData.publicUrl }).eq(PK, id);
+        })
+        .then(() => console.log('🎉 Imagen lista y campo photo actualizado'))
+        .catch(err => console.error('❌ Error subiendo foto en background:', err));
+    }
+
+    return data;
+  } catch (err) {
+    console.error('updateStudent error:', err);
+    throw err;
+  }
 }
 
 export async function deleteStudent(id) {

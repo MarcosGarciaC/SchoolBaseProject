@@ -33,20 +33,22 @@ export async function getStudent(req, res) {
 
 export async function createStudent(req, res) {
   try {
-    const data = await addStudent(req.body)
-    res.status(201).json(data)
+    const file = req.file; // multer guarda el archivo aquí
+    const data = await addStudent(req.body, file);
+    res.status(201).json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message })
+    res.status(500).json({ error: error.message });
   }
 }
 
 
 export async function editStudent(req, res) {
   try {
-    const data = await updateStudent(req.params.id, req.body)
-    res.json(data)
+    const file = req.file;
+    const data = await updateStudent(req.params.id, req.body, file);
+    res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message })
+    res.status(500).json({ error: error.message });
   }
 }
 
