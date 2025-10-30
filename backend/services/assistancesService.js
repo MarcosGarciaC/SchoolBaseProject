@@ -153,7 +153,7 @@ export async function getAssistancesWithDetailsByDate(date) {
           class_name
         )
       `)
-      .eq("assistance_date", formattedDate); // ✅ nombre correcto del campo
+      .eq("assistance_date", formattedDate); 
 
     if (error) {
       console.error("Error al obtener asistencias:", error);

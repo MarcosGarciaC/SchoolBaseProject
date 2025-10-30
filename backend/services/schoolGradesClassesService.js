@@ -46,7 +46,7 @@ export async function getGradesWithClasses() {
           school_levelid,
           grade,
           level,
-          monthly_tuition
+          monthly_payment
         )
       `);
 
