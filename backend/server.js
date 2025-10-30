@@ -34,7 +34,6 @@ app.use(express.json());
 app.use('/api/tutors', tutorRoutes); // usa tu router
 app.use('/api/academic-data', academicDataRoutes);
 app.use('/api/discounts', discountRoutes);
-app.use('/api/final-class-grades', finalClassGradeRoutes);//BORRAR ESTA RUTA DE ACA 
 app.use('/api/grades', gradeRoutes);
 app.use('/api/grade-classes', gradeClassesRoutes);
 app.use('/api/payments', paymentsRoutes);

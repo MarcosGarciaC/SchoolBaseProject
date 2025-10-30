@@ -5,6 +5,7 @@ import StudentDashboard from './pages/StudentDashboard/StudentDashboard';
 import TeachersPage from './pages/TeachersPage/TeachersPage';
 import './App.css';
 import ClassAssignments from './pages/ClassAssignments/ClassAssignments';
+import Assistances from './pages/Assistances/Assistances';
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
             <Route path="/" element={<StudentDashboard />} />
             <Route path="/teachers" element={<TeachersPage />} />
             <Route path="/assignments" element={<ClassAssignments />} />
+            <Route path="/assistances" element={<Assistances />} />
           </Routes>
         </main>
       </div>

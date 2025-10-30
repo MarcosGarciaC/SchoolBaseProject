@@ -52,6 +52,33 @@ const SchoolContextProvider = (props) => {
     }
   }
 
+  // Assistances by class name (frontend instance for getAssistancesWithDetailsByClassName)
+  const [assistancesByClass, setAssistancesByClass] = useState(null)
+  const fetchAssistancesByClassName = async (className) => {
+    if (!className) return console.warn('fetchAssistancesByClassName: className is required')
+    try {
+      const endpoint = `${url}/api/assistances/class/${encodeURIComponent(String(className).trim())}`
+      const response = await axios.get(endpoint)
+      // controller returns array of processed assistances
+      setAssistancesByClass(response.data)
+    } catch (error) {
+      console.error('Error fetching assistances by class name:', error)
+    }
+  }
+
+  // Assistances by student (to support latest tuition + class filtering)
+  const [assistancesByStudent, setAssistancesByStudent] = useState(null)
+  const fetchAssistancesByStudent = async (studentID) => {
+    if (!studentID) return console.warn('fetchAssistancesByStudent: studentID is required')
+    try {
+      const endpoint = `${url}/api/assistances/student/${encodeURIComponent(String(studentID).trim())}`
+      const response = await axios.get(endpoint)
+      setAssistancesByStudent(response.data)
+    } catch (error) {
+      console.error('Error fetching assistances by student:', error)
+    }
+  }
+
   
 
   const contextValue = {
@@ -62,7 +89,11 @@ const SchoolContextProvider = (props) => {
     guiderTeacher,
     fetchGuiderTeacher,
     classAssignments,
-    fetchClassAssignments
+    fetchClassAssignments,
+    assistancesByClass,
+    fetchAssistancesByClassName,
+    assistancesByStudent,
+    fetchAssistancesByStudent
   };
 
   return (

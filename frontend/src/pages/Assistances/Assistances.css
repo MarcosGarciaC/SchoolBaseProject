@@ -1,0 +1,66 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+:root{
+	--bg-pink: #fbf3f6;
+	--panel-white: #ffffff;
+	--muted: #6b5b5b;
+	--accent: #2b2b3a;
+	--shadow: 0 10px 20px rgba(43,43,58,0.08);
+	--card-border: #f0e9ea;
+	--success: #16a34a;
+	--danger: #ef4444;
+}
+
+.assistances-page{
+	min-height: 100vh;
+	padding: 40px 48px;
+	background: var(--bg-pink);
+	font-family: 'Montserrat', 'Inter', sans-serif;
+	color: var(--accent);
+}
+
+.assistances-page h1{
+	font-size: 48px;
+	margin: 0 0 8px 0;
+	font-weight: 800;
+}
+
+.assistances-page p{color:var(--muted); margin:6px 0 18px}
+
+.assistances-list{
+	background: var(--panel-white);
+	border-radius: 12px;
+	padding: 16px;
+	box-shadow: var(--shadow);
+	border: 1px solid var(--card-border);
+	max-width: 1100px;
+}
+
+.assistances-list table{width:100%; border-collapse: collapse; font-size: 15px}
+.assistances-list thead th{ text-align:left; padding:12px 10px; font-weight:700; color:var(--accent); }
+.assistances-list tbody td{ padding:12px 10px; border-top:1px solid var(--card-border); color:#333 }
+
+.assistances-list tbody tr:nth-child(odd){ background: #fff }
+.assistances-list tbody tr:nth-child(even){ background: #fbfbfb }
+
+.status-badge{
+	display:inline-block;
+	padding:6px 10px;
+	border-radius:999px;
+	font-weight:700;
+	font-size:13px;
+}
+.status-present{ background: rgba(22,163,74,0.12); color: var(--success); border:1px solid rgba(22,163,74,0.14)}
+.status-absent{ background: rgba(239,68,68,0.08); color: var(--danger); border:1px solid rgba(239,68,68,0.12)}
+
+/* small screens */
+@media (max-width: 800px){
+	.assistances-page{ padding:20px }
+	.assistances-page h1{ font-size:28px }
+	.assistances-list table{ font-size:14px }
+	.assistances-list thead{ display:none }
+	.assistances-list tbody td{ display:block; width:100%; box-sizing:border-box }
+	.assistances-list tbody tr{ display:block; margin-bottom:12px; border:1px solid var(--card-border); border-radius:8px; padding:10px }
+}
+

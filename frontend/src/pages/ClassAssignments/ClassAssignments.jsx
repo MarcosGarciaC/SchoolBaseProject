@@ -1,6 +1,6 @@
 import React, { useEffect, useContext, useState } from 'react'
 import './ClassAssignments.css'
-import { useLocation } from 'react-router-dom'
+import { useLocation, Link } from 'react-router-dom'
 import { SchoolContext } from '../../context/SchoolContext.jsx'
 
 const ClassAssignments = () => {
@@ -22,22 +22,58 @@ const ClassAssignments = () => {
     }
   }, [location, studentClasses])
 
-  // helper + filtered grades by selected evaluative cut
   const normalize = (s) => (s || '').toString().toLowerCase().replace(/\s+/g, '')
   const filteredGrades = (classAssignments?.grades || []).filter(g => {
     if (!selectedCut) return true
     return normalize(g.evaluativeCut || g.evaluative_cut) === normalize(selectedCut)
   })
 
+  const sumGrades = filteredGrades.reduce((s, g) => s + (Number(g.grade) || 0), 0)
+  const sumMax = filteredGrades.reduce((s, g) => s + (Number(g.gradeMax) || Number(g.grade_max) || 0), 0)
+  let noteDisplay = 'N/A'
+  let displayPercentNumber = null
+  if (filteredGrades.length) {
+    if (!selectedCut) {
+      // aggregate per partial (I P..IV P)
+      const partialKeys = ['I P', 'II P', 'III P', 'IV P']
+      const partialAgg = partialKeys.map(k => ({ key: k, sum: 0, sumMax: 0, count: 0 }))
+      ;(classAssignments?.grades || []).forEach(g => {
+        const cut = (g.evaluativeCut || g.evaluative_cut || '').toString()
+        const idx = partialKeys.findIndex(pk => normalize(cut) === normalize(pk))
+        if (idx >= 0) {
+          partialAgg[idx].sum += Number(g.grade) || 0
+          partialAgg[idx].sumMax += Number(g.gradeMax) || Number(g.grade_max) || 0
+          partialAgg[idx].count += 1
+        }
+      })
+
+      const partialPercents = partialAgg.map(p => {
+        if (p.sumMax > 0) return (p.sum / 100) * 100
+        if (p.count > 0) return (p.sum / p.count)
+        return 0
+      })
+      const avgPercent = Math.round(partialPercents.reduce((s, v) => s + v, 0) / 4)
+      noteDisplay = `${avgPercent}%`
+      displayPercentNumber = avgPercent
+    } else {
+      noteDisplay = sumMax > 0 ? `${sumGrades}/${sumMax} pts` : `${sumGrades} pts`
+      // compute percent for selected cut when possible
+      if (sumMax > 0) displayPercentNumber = Math.round((sumGrades / sumMax) * 100)
+      else displayPercentNumber = Math.round(sumGrades / filteredGrades.length)
+    }
+  }
+
   return (
     <div className='assignments-dashboard'>
       <div className="general-info__class">
         <h1>{className || 'Clase'}</h1>
+        {/* Link to Assistances page passing className and studentId via state */}
+        <div style={{marginLeft: 16}}>
+          <Link to="/assistances" state={{ className, studentId: studentClasses?.studentid || studentClasses?.id || studentClasses?.student_id || 1 }} className="btn-link">Ver asistencias</Link>
+        </div>
         <div className="side-info__class">
-          <h2>
-            Nota: {classAssignments?.grades && classAssignments.grades.length
-              ? `${Math.round(classAssignments.grades.reduce((s, g) => s + (g.grade || 0), 0))}`
-              : 'N/A'}/100 (%)
+          <h2 className={displayPercentNumber !== null ? (displayPercentNumber < 60 ? 'note-low' : 'note-high') : ''}>
+            Nota: {noteDisplay}
           </h2>
           <h2>Maestro: {classAssignments?.grades && classAssignments.grades[0]?.class?.name ? 'Ver en detalle' : 'N/A'}</h2>
         </div>
@@ -54,19 +90,36 @@ const ClassAssignments = () => {
       </div>
       <div className='assignments-grid'>
         <div className="important-info__class">
-          {classAssignments?.grades?.length ? (
+          {(!selectedCut && classAssignments?.grades?.length) ? (
+            <ul>
+              {/* Render aggregated rows per partial when viewing 'Todos' */}
+              {['I P', 'II P', 'III P', 'IV P'].map(pk => {
+                const gradesFor = (classAssignments.grades || []).filter(g => normalize(g.evaluativeCut || g.evaluative_cut) === normalize(pk))
+                const sum = gradesFor.reduce((s, g) => s + (Number(g.grade) || 0), 0)
+                const sumMaxLocal = gradesFor.reduce((s, g) => s + (Number(g.gradeMax) || Number(g.grade_max) || 0), 0)
+                const percent = sumMaxLocal > 0 ? Math.round((sum / 100) * 100) : (gradesFor.length ? Math.round(sum / gradesFor.length) : 0)
+                return (
+                  <li key={pk}>
+                    <p><strong>{pk}</strong></p>
+                    <p>{sum}/{sumMaxLocal} pts</p>
+                    <p>{percent}%</p>
+                  </li>
+                )
+              })}
+            </ul>
+          ) : (selectedCut && filteredGrades.length ? (
             <ul>
               {filteredGrades.map(item => (
                 <li key={item.gradeId}>
                   <p><strong>{item.evaluationType}</strong></p>
-                  <p>{item.grade}/{item.gradeMax}</p> 
+                  <p>{item.grade}/{item.gradeMax}</p>
                   <p>{item.feedback || 'N/A'}</p>
                 </li>
               ))}
             </ul>
           ) : (
             <p>No hay asignaciones para esta clase.</p>
-          )}
+          ))}
         </div>
       </div>
     </div>
