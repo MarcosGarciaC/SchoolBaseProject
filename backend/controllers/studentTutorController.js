@@ -67,7 +67,7 @@ export async function getAllTutorsWithStudents(req, res) {
     console.error(error)
     res.status(500).json({ message: 'Error fetching tutors with students', error: error.message })
   }
-}
+} 
 export async function getStudentsForTutor(req, res) {
   try {
     const tutorId = req.params.tutorId; 

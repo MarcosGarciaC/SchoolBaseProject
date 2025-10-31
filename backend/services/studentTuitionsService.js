@@ -1,8 +1,8 @@
 // services/studentTuition.js
 import supabase from '../config/db.js'
-// se necesita actualizar 
+
 const TABLE = 'student_tuitions'
-const PK = 'student_tuitionID'
+const PK = 'student_tuitionid'
 
 export async function getAllStudentTuitions() {
   const { data, error } = await supabase.from(TABLE).select('*')
@@ -35,229 +35,258 @@ export async function deleteStudentTuition(id) {
 }
 //este servicio obtiene los estudiantes y las notas 
 export async function getStudentsWithGrades() {
- 
-  const { data: studentTuitions, error: stError } = await supabase
-    .from('student_tuitions')
-    .select(`
-      student_tuitionID,
-      studentID,
-      tuitionID,
-      school_gradeID,
-      students_table (
-        studentID,
-       first_name,
-        middle_name,
-        first_lastname,
-        second_lastname,
-        gender,
-        phone_number,
-        photo
-      )
-    `);
-  if (stError) throw stError;
+  try {
+    // 1️⃣ Obtener todas las matrículas con los datos del estudiante, ordenadas por nombre
+    const { data: studentTuitions, error: stError } = await supabase
+      .from("student_tuitions")
+      .select(`
+        student_tuitionid,
+        studentid,
+        students(
+          studentid,
+          first_name,
+          middle_name,
+          last_name,
+          second_last_name,
+          gender,
+          phone_number,
+          photo
+        )
+      `)
+      .order("studentid", { ascending: true });
 
-  
-  const { data: gradesData, error: gError } = await supabase
-    .from('grades')
-    .select(`
-      gradeID,
-      tuitionID,
-      grade_classesID,
-      evaluation_type,
-      grade,
-      feedback,
-      grade_classes (
-        grade_classesID,
-        class_name,
-        class_description
-      )
-    `);
-  if (gError) throw gError;
-
- 
-  const { data: finalGradesData, error: fgError } = await supabase
-    .from('final_class_grade')
-    .select(`
-      final_class_gradeID,
-      tuitionID,
-      grade_classesID,
-      final_grade
-    `);
-  if (fgError) throw fgError;
-
-
-  const tuitionGradesMap = new Map();
-  gradesData.forEach(gradeRow => {
-    const tuitionID = gradeRow.tuitionID;
-    if (!tuitionGradesMap.has(tuitionID)) {
-      tuitionGradesMap.set(tuitionID, []);
+    if (stError) {
+      console.error("Error obteniendo matrículas:", stError);
+      throw new Error("No se pudieron obtener las matrículas de estudiantes");
     }
-    const grade = {
-      gradeID: gradeRow.gradeID,
-      grade_classesID: gradeRow.grade_classesID,
-      evaluation_type: gradeRow.evaluation_type,
-      grade: gradeRow.grade,
-      feedback: gradeRow.feedback,
-      class: gradeRow.grade_classes 
-    };
-    tuitionGradesMap.get(tuitionID).push(grade);
-  });
 
-  
-  const tuitionFinalMap = new Map();
-  finalGradesData.forEach(finalRow => {
-    const tuitionID = finalRow.tuitionID;
-    if (!tuitionFinalMap.has(tuitionID)) {
-      tuitionFinalMap.set(tuitionID, []);
+    // 2️⃣ Obtener las calificaciones con datos de clase, ordenadas por clase o tipo de evaluación
+    const { data: gradesData, error: gError } = await supabase
+      .from("grades")
+      .select(`
+        gradeid,
+        student_tuitionid,
+        evaluation_type,
+        grade,
+        feedback,
+        grade_max,
+        level_classes (
+          level_classesid,
+          class_name,
+          class_description
+        )
+      `)
+      .order("student_tuitionid", { ascending: true });
+
+    if (gError) {
+      console.error("Error obteniendo calificaciones:", gError);
+      throw new Error("No se pudieron obtener las calificaciones");
     }
-    tuitionFinalMap.get(tuitionID).push({
-      final_class_gradeID: finalRow.final_class_gradeID,
-      grade_classesID: finalRow.grade_classesID,
-      final_grade: finalRow.final_grade
-    });
-  });
 
- 
-  const studentsMap = new Map();
-  studentTuitions.forEach(row => {
-    const student = row.students_table;
-    const tuitionID = row.tuitionID;
-    if (student) {
-      if (!studentsMap.has(student.studentID)) {
-        studentsMap.set(student.studentID, {
-          ...student,
-          tuitions: []
-        });
+    // 3️⃣ Mapa de calificaciones por student_tuitionid
+    const tuitionGradesMap = new Map();
+
+    gradesData.forEach((gradeRow) => {
+      const tuitionId = gradeRow.student_tuitionid;
+
+      if (!tuitionGradesMap.has(tuitionId)) {
+        tuitionGradesMap.set(tuitionId, []);
       }
-      const tuition = {
-        student_tuitionID: row.student_tuitionID,
-        tuitionID,
-        school_gradeID: row.school_gradeID,
-        grades: tuitionGradesMap.get(tuitionID) || [],
-        final_grades: tuitionFinalMap.get(tuitionID) || []
-      };
-      studentsMap.get(student.studentID).tuitions.push(tuition);
-    }
-  });
 
-  return Array.from(studentsMap.values());
+      tuitionGradesMap.get(tuitionId).push({
+        gradeid: gradeRow.gradeid,
+        evaluation_type: gradeRow.evaluation_type,
+        grade: gradeRow.grade,
+        feedback: gradeRow.feedback,
+        grade_max: gradeRow.grade_max,
+        class: {
+          level_classesid: gradeRow.level_classes?.level_classesid,
+          class_name: gradeRow.level_classes?.class_name,
+          class_description: gradeRow.level_classes?.class_description,
+        },
+      });
+    });
+
+    // 4️⃣ Estructurar los estudiantes con sus calificaciones
+    const studentsMap = new Map();
+
+    studentTuitions.forEach((row) => {
+      const student = row.students;
+      const tuitionId = row.student_tuitionid;
+
+      if (student) {
+        if (!studentsMap.has(student.studentid)) {
+          studentsMap.set(student.studentid, {
+            ...student,
+            tuitions: [],
+          });
+        }
+
+        const tuition = {
+          student_tuitionid: tuitionId,
+          grades: tuitionGradesMap.get(tuitionId) || [],
+        };
+
+        studentsMap.get(student.studentid).tuitions.push(tuition);
+      }
+    });
+
+    // 5️⃣ Convertir a array y ordenar por apellido
+    const sortedStudents = Array.from(studentsMap.values()).sort((a, b) =>
+      a.last_name.localeCompare(b.last_name)
+    );
+
+    // 6️⃣ Ordenar las matrículas dentro de cada estudiante
+    sortedStudents.forEach((student) => {
+      student.tuitions.sort((a, b) => a.student_tuitionid - b.student_tuitionid);
+    });
+
+    return sortedStudents;
+  } catch (error) {
+    console.error("Error en getStudentsWithGrades:", error);
+    throw new Error("No se pudieron obtener los estudiantes con calificaciones");
+  }
 }
+
+
+
 
 // este servicio lo que hace es traer todos los grados y sus estudiantes que contienen 
 export async function getStudentsWithAcademicGrades() {
-  const { data, error } = await supabase
-    .from('students_table')
-    .select(`
-      studentID,
-      first_name,
-      middle_name,
-      first_lastname,
-     second_lastname,
-     gender,
-      status,
-      student_tuitions (
-        tuitionID,
-        school_gradeID,
-        school_grades (
-          school_gradeID,
-          grade,
-          level
+  try {
+    // 1️⃣ Obtener estudiantes con sus matrículas y el nivel escolar correspondiente
+    const { data, error } = await supabase
+      .from("students")
+      .select(`
+        studentid,
+        first_name,
+        middle_name,
+        last_name,
+        second_last_name,
+        gender,
+        status,
+        student_tuitions(
+          student_tuitionid,
+          school_levelid,
+          school_levels(
+            school_levelid,
+            grade,
+            level
+          )
         )
-      )
-    `);
+      `);
 
-  if (error) throw error;
+    if (error) {
+      console.error("Error obteniendo datos académicos:", error);
+      throw new Error("No se pudieron obtener los datos académicos de los estudiantes");
+    }
 
-  // Objeto para agrupar por grado
-  const gradesMap = {};
+    // 2️⃣ Mapa para agrupar estudiantes por grado/nivel
+    const gradesMap = {};
 
-  data.forEach(student => {
-    const tuitions = student.student_tuitions || [];
+    data.forEach((student) => {
+      const tuitions = student.student_tuitions || [];
 
-    tuitions.forEach(tuition => {
-      const gradeInfo = tuition.school_grades;
-      if (!gradeInfo) return;
+      tuitions.forEach((tuition) => {
+        const levelInfo = tuition.school_levels;
+        if (!levelInfo) return;
 
-      const gradeID = gradeInfo.school_gradeID;
-      if (!gradesMap[gradeID]) {
-        gradesMap[gradeID] = {
-          schoolGradeID: gradeID,
-          grade: gradeInfo.grade,
-          level: gradeInfo.level,
-          students: []
-        };
-      }
+        const levelID = levelInfo.school_levelid;
 
-      gradesMap[gradeID].students.push({
-        studentID: student.studentID,
-        first_name: student.first_name,
-        middle_name:student.middle_name,
-        first_lastname:student.first_lastname,
-        second_lastname: student.second_lastname,
-        gender:student.gender,
-        status: student.status
+        if (!gradesMap[levelID]) {
+          gradesMap[levelID] = {
+            school_levelid: levelID,
+            grade: levelInfo.grade,
+            level: levelInfo.level,
+            students: [],
+          };
+        }
+
+        gradesMap[levelID].students.push({
+          studentid: student.studentid,
+          first_name: student.first_name,
+          middle_name: student.middle_name,
+          last_name: student.last_name,
+          second_last_name: student.second_last_name,
+          gender: student.gender,
+          status: student.status,
+        });
       });
     });
-  });
 
-  // Convertir el mapa en un arreglo ordenado por nivel y grado
-  const result = Object.values(gradesMap).sort((a, b) => {
-    if (a.level === b.level) return a.grade.localeCompare(b.grade);
-    return a.level.localeCompare(b.level);
-  });
+    // 3️⃣ Convertir a arreglo y ordenar por nivel y grado
+    const result = Object.values(gradesMap).sort((a, b) => {
+      if (a.level === b.level) return a.grade.localeCompare(b.grade);
+      return a.level.localeCompare(b.level);
+    });
 
-  return result;
+    return result;
+  } catch (error) {
+    console.error("Error en getStudentsWithAcademicGrades:", error);
+    throw new Error("No se pudieron obtener los estudiantes agrupados por nivel y grado");
+  }
 }
+
 
 // esto obtiene todos los estudiantes que tengan algun tipo de descuento
 export async function getStudentsWithDiscounts() {
-  const { data, error } = await supabase
-    .from('students_table')
-    .select(`
-      studentID,
-      first_name,
-     middle_name,
-     first_lastname,
-      second_lastname,
-      gender,
-      photo,
-      status,
-      student_tuitions (
-        tuitions (
+  try {
+    // 1️⃣ Obtener estudiantes con sus matrículas y descuentos
+    const { data, error } = await supabase
+      .from("students")
+      .select(`
+        studentid,
+        first_name,
+        middle_name,
+        last_name,
+        second_last_name,
+        gender,
+        photo,
+        status,
+        student_tuitions (
+          student_tuitionid,
+          discountid,
           discount (
-            discountID,
-            Type,
+            discountid,
+            type,
             percent
           )
         )
-      )
-    `);
+      `);
 
-  if (error) throw error;
+    if (error) {
+      console.error("Error obteniendo estudiantes con descuentos:", error);
+      throw new Error("No se pudieron obtener los estudiantes con descuentos");
+    }
 
-  
-  const studentsWithDiscounts = data
-    .map(student => {
-      const discounts =
-        student.student_tuitions?.flatMap(tuition =>
-          tuition.tuitions?.discount ? [tuition.tuitions.discount] : []
-        ) || [];
+    // 2️⃣ Procesar datos y aplanar descuentos
+    const studentsWithDiscounts = data
+      .map((student) => {
+        const discounts =
+          student.student_tuitions?.flatMap((tuition) =>
+            tuition.discount ? [tuition.discount] : []
+          ) || [];
 
-      return {
-        studentID: student.studentID,
-        first_name: student.first_name,
-        middle_name:student.middle_name,
-        first_lastname:student.first_lastname,
-        second_lastname: student.second_lastname,
-        gender:student.gender,
-        photo: student.photo,
-        status: student.status,
-        discounts
-      };
-    })
-    .filter(student => student.discounts.length > 0); 
+        return {
+          studentid: student.studentid,
+          first_name: student.first_name,
+          middle_name: student.middle_name,
+          last_name: student.last_name,
+          second_last_name: student.second_last_name,
+          gender: student.gender,
+          photo: student.photo,
+          status: student.status,
+          discounts,
+        };
+      })
+      .filter((student) => student.discounts.length > 0); // Solo estudiantes con descuentos
 
-  return studentsWithDiscounts;
+    return studentsWithDiscounts;
+  } catch (error) {
+    console.error("Error en getStudentsWithDiscounts:", error);
+    throw new Error("No se pudieron obtener los estudiantes con descuentos");
+  }
 }
+
 
 

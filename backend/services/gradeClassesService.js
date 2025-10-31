@@ -3,7 +3,8 @@ import supabase from '../config/db.js'
 
 const TABLE = 'grade_classes'
 const PK = 'grade_classesID'
-
+ //Creo y considero que este de aca no se para que sirve, creo que esta malo 
+ //bcs the function it performs is already being done by SchoolGradesClassesService 
 export async function getAllGradeClasses() {
   const { data, error } = await supabase.from(TABLE).select('*')
   if (error) throw error

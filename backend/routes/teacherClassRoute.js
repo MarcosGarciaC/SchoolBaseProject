@@ -7,7 +7,7 @@ import {
   removeTeacherClass,
   getAllTeachersWithClassesController,
   getTeacherWithClassesByIdController,
-  getTeachersWithClassesBySchoolLevelController   // 👈 nuevo import
+  getTeachersWithClassesBySchoolLevelController   
 } from '../controllers/teacherClassController.js'
 
 const router = express.Router()

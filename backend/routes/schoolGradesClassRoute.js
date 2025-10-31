@@ -11,7 +11,7 @@ import {
 } from '../controllers/schoolGradesClassController.js'
 
 const router = express.Router()
-
+ 
 //ruta para grados y clases.
 router.get('/grades-with-classes', getGradesWithClassesController);
 router.get('/', getSchoolGradesClasses)

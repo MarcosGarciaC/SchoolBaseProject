@@ -33,7 +33,7 @@ export async function deleteSchoolGradesClass(id) {
   if (error) throw error
   return data
 }
-//obtener los grados con sus clases, este servicio esta malo no retorna nada se requiere update
+//obtener los grados con sus clases
 export async function getGradesWithClasses() {
   try {
     const { data, error } = await supabase

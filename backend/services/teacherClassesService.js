@@ -1,7 +1,7 @@
 import supabase from '../config/db.js'
 //se necesita actualizar 
 const TABLE = 'teacher_classes'
-const PK = 'teacher_classesID'
+const PK = 'teacher_classesid'
 
 export async function getAllTeacherClasses() {
   const { data, error } = await supabase.from(TABLE).select('*')
@@ -34,110 +34,138 @@ export async function deleteTeacherClass(id) {
 }
 
 export async function getAllTeachersWithClasses() {
-  const { data, error } = await supabase
-    .from('teacher_table')
-    .select(`
-      teacherID,
-      first_name,
-      middle_name,
-      first_lastname,
-      second_lastname,
-      gender,
-      gmail,
-      phone_number,
-      ID_card,
-      teacher_classes (
-        teacher_classesID,
-        grade_classesID,
-        grade_classes (
-          grade_classesID,
-          class_name,
-          class_description
+  try {
+    // 1️⃣ Traer todos los profesores con sus clases asignadas
+    const { data, error } = await supabase
+      .from("teachers")
+      .select(`
+        teacherid,
+        first_name,
+        middle_name,
+        last_name,
+        second_last_name,
+        gender,
+        email_address,
+        phone_number,
+        identification_card,
+        major,
+        teacher_classes (
+          teacher_classesid,
+          level_classesid,
+          level_classes (
+            level_classesid,
+            class_name,
+            class_description
+          )
         )
-      )
-    `)
-    .order('teacherID', { ascending: true });
+      `)
+      .order("teacherid", { ascending: true });
 
-  if (error) throw error;
+    if (error) {
+      console.error("Error obteniendo profesores con clases:", error);
+      throw new Error("No se pudieron obtener los profesores con sus clases");
+    }
 
-  const teachersWithClasses = data
-    .filter(teacher => teacher.teacher_classes?.length > 0)
-    .map(teacher => {
-      const classes = teacher.teacher_classes.map(tc => ({
-        classID: tc.grade_classes.grade_classesID,
-        className: tc.grade_classes.class_name?.replace(/[\n\r]+/g, ', ').trim() || '',
-        classDescription: tc.grade_classes.class_description?.replace(/[\n\r]+/g, ', ').trim() || ''
-      }));
+    // 2️⃣ Procesar los datos
+    const teachersWithClasses = data
+      .filter((teacher) => teacher.teacher_classes?.length > 0)
+      .map((teacher) => {
+        const classes = (teacher.teacher_classes || [])
+          .map((tc) => ({
+            classID: tc.level_classes?.level_classesid,
+            className:
+              tc.level_classes?.class_name?.replace(/[\n\r]+/g, ", ").trim() || "",
+            classDescription:
+              tc.level_classes?.class_description
+                ?.replace(/[\n\r]+/g, ", ")
+                .trim() || "",
+          }))
+          // ✅ Ordenar las clases por nombre alfabéticamente
+          .sort((a, b) => a.className.localeCompare(b.className));
 
-      return {
-        teacherID: teacher.teacherID,
-        first_name: teacher.first_name?.trim() || '',
-        middle_name: teacher.middle_name?.trim() || '',
-        first_lastname: teacher.first_lastname?.trim() || '',
-        second_lastname: teacher.second_lastname?.trim() || '',
-        gender: teacher.gender,
-        gmail: teacher.gmail?.trim() || '',
-        phone_number: teacher.phone_number?.trim() || '',
-        ID_card: teacher.ID_card?.trim() || '',
-        classes
-      };
-    });
+        return {
+          teacherID: teacher.teacherid,
+          first_name: teacher.first_name?.trim() || "",
+          middle_name: teacher.middle_name?.trim() || "",
+          last_name: teacher.last_name?.trim() || "",
+          second_last_name: teacher.second_last_name?.trim() || "",
+          gender: teacher.gender,
+          email_address: teacher.email_address?.trim() || "",
+          phone_number: teacher.phone_number?.trim() || "",
+          identification_card: teacher.identification_card?.trim() || "",
+          major: teacher.major?.trim() || "",
+          classes,
+        };
+      });
 
-  return teachersWithClasses;
+    return teachersWithClasses;
+  } catch (error) {
+    console.error("Error en getAllTeachersWithClasses:", error);
+    throw new Error("No se pudieron obtener los profesores con sus clases");
+  }
 }
+
+
 
 export async function getTeacherWithClassesById(id) {
-  const { data, error } = await supabase
-    .from('teacher_table')
-    .select(`
-      teacherID,
-      first_name,
-      middle_name,
-      first_lastname,
-      second_lastname,
-      gender,
-      major,
-      ID_card,
-      gmail,
-      phone_number,
-      photo,
-      teacher_classes (
-        teacher_classesID,
-        grade_classesID,
-        grade_classes (
-          grade_classesID,
-          class_name,
-          class_description
+  try {
+    const { data, error } = await supabase
+      .from('teachers')
+      .select(`
+        teacherid,
+        first_name,
+        middle_name,
+        last_name,
+        second_last_name,
+        gender,
+        major,
+        identification_card,
+        email_address,
+        phone_number,
+        photo,
+        teacher_classes (
+          teacher_classesid,
+          level_classesid,
+          level_classes (
+            level_classesid,
+            class_name,
+            class_description
+          )
         )
-      )
-    `)
-    .eq('teacherID', id)
-    .single(); // obtiene solo un registro
+      `)
+      .eq('teacherid', id)
+      .single(); // obtiene solo un registro
 
-  if (error) throw error;
+    if (error) throw error;
 
-  // Estructuramos el resultado
-  const teacher = {
-    teacherID: data.teacherID,
-    first_name: data.first_name?.trim() || '',
-    middle_name: data.middle_name?.trim() || '',
-    first_lastname: data.first_lastname?.trim() || '',
-    second_lastname: data.second_lastname?.trim() || '',
-    gender: data.gender,
-    major: data.major,
-    ID_card: data.ID_card?.trim() || '',
-    gmail: data.gmail?.trim() || '',
-    phone_number: data.phone_number?.trim() || '',
-    photo: data.photo?.trim() || '',
-    classes: (data.teacher_classes || []).map(tc => ({
-      grade_classesID: tc.grade_classes?.grade_classesID,
-      class_name: tc.grade_classes?.class_name?.trim() || '',
-      class_description: tc.grade_classes?.class_description?.trim() || ''
-    }))
-  };
+    // Estructuramos el resultado
+    const teacher = {
+      teacherID: data.teacherid,
+      first_name: data.first_name?.trim() || '',
+      middle_name: data.middle_name?.trim() || '',
+      last_name: data.last_name?.trim() || '',
+      second_last_name: data.second_last_name?.trim() || '',
+      gender: data.gender,
+      major: data.major,
+      ID_card: data.identification_card?.trim() || '',
+      email_address: data.email_address?.trim() || '',
+      phone_number: data.phone_number?.trim() || '',
+      photo: data.photo || null,
+      classes: (data.teacher_classes || []).map(tc => ({
+        level_classesID: tc.level_classes?.level_classesid,
+        class_name: tc.level_classes?.class_name?.trim() || '',
+        class_description: tc.level_classes?.class_description?.trim() || ''
+      }))
+    };
 
-  return teacher;
+    return teacher;
+  } catch (err) {
+    console.error('Error en getTeacherWithClassesById:', err);
+    throw new Error('No se pudo obtener el profesor con sus clases o algun dato erroneo');
+  }
 }
+
+
 
 export async function getTeachersWithClassesBySchoolLevel(school_levelid) {
   const { data, error } = await supabase

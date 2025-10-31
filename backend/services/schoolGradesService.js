@@ -1,9 +1,9 @@
 // services/schoolGrade.js
 import supabase from '../config/db.js'
 
-const TABLE = 'school_grades'
-const PK = 'school_gradeID'
-// se necesita update
+const TABLE = 'school_levels'
+const PK = 'school_levelid'
+
 export async function getAllSchoolGrades() {
   const { data, error } = await supabase.from(TABLE).select('*')
   if (error) throw error
@@ -33,60 +33,70 @@ export async function deleteSchoolGrade(id) {
   if (error) throw error
   return data
 }
-//este servicio obtiene primero los grados, aula y las clases y las notas , se necesita actualizar 
+//este servicio obtiene primero los grados, aula y las clases y las notas 
 export async function getAllGradesInfo() {
-  const { data, error } = await supabase
-    .from('school_grades')
-    .select(`
-      school_gradeID,
-      grade,
-      level,
-      school_grades_classes (
-        school_grades_classesID,
-        grade_classesID,
-        grade_classes (
-          grade_classesID,
+  try {
+    const { data, error } = await supabase
+      .from('school_levels')
+      .select(`
+        school_levelid,
+        grade,
+        level,
+        teacherid,
+        level_classes (
+          level_classesid,
           class_name,
           class_description,
           grades (
-            gradeID,
-            tuitionID,
+            gradeid,
+            student_tuitionid,
+            level_classesid,
             evaluation_type,
             grade,
-            feedback
+            feedback,
+            grade_max,
+            evaluative_cut
           )
         )
-      )
-    `)
+      `);
 
-  if (error) {
-    console.error('Error fetching all grade info:', error)
-    throw new Error('Could not fetch all grade info')
-  }
+    if (error) {
+      console.error('Error fetching all grade info:', error);
+      throw new Error('Could not fetch all grade info');
+    }
 
- 
-  const cleanData = data.map((schoolGrade) => ({
-    ...schoolGrade,
-    school_grades_classes: schoolGrade.school_grades_classes?.map((sgc) => ({
-      ...sgc,
-      grade_classes: {
-        ...sgc.grade_classes,
-        class_name: cleanText(sgc.grade_classes?.class_name),
-        class_description: cleanText(sgc.grade_classes?.class_description),
-        grades: sgc.grade_classes?.grades?.map((g) => ({
-          ...g,
+    // Procesar y limpiar los datos
+    const cleanData = (data || []).map((level) => ({
+      school_levelid: level.school_levelid,
+      grade: level.grade,
+      level: level.level,
+      teacherid: level.teacherid,
+      classes: (level.level_classes || []).map((cls) => ({
+        level_classesid: cls.level_classesid,
+        class_name: cleanText(cls.class_name),
+        class_description: cleanText(cls.class_description),
+        grades: (cls.grades || []).map((g) => ({
+          gradeid: g.gradeid,
+          student_tuitionid: g.student_tuitionid,
+          level_classesid: g.level_classesid,
           evaluation_type: cleanText(g.evaluation_type),
+          grade: g.grade,
           feedback: cleanText(g.feedback),
-        })) || [],
-      },
-    })) || [],
-  }))
+          grade_max: g.grade_max,
+          evaluative_cut: g.evaluative_cut,
+        })),
+      })),
+    }));
 
-  return cleanData
+    return cleanData;
+  } catch (error) {
+    console.error('Error general en getAllGradesInfo:', error);
+    throw error;
+  }
 }
 
-
+// Función para limpiar texto (quita saltos de línea y espacios extra)
 function cleanText(text) {
-  if (typeof text !== 'string') return text
-  return text.replace(/[\n\r]+/g, ', ').trim()
+  if (typeof text !== 'string') return text;
+  return text.replace(/[\n\r]+/g, ', ').trim();
 }

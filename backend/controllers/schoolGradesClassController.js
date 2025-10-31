@@ -8,7 +8,7 @@ import {
   getClassesAndGradesByLevelAndStudent,
 } from '../services/schoolGradesClassesService.js'
 
-
+ 
 export async function getSchoolGradesClasses(req, res) {
   try {
     const data = await getAllSchoolGradesClasses()

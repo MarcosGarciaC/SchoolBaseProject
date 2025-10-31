@@ -93,4 +93,4 @@ export async function getAllStudentsWithDiscounts(req, res) {
   } catch (error) {
     res.status(500).json({ message: 'Error fetching students with discounts', error: error.message });
   }
-}
+} 
