@@ -155,3 +155,58 @@ export async function getStudentsByTutorId(tutorId) {
   }
 }
 
+export async function getTutorsByStudentId(studentid) {
+  try {
+    const { data, error } = await supabase
+      .from('student_tutors')
+      .select(`
+        student_tutorid,
+        studentid,
+        tutorid,
+        tutors (
+          tutorid,
+          first_name,
+          middle_name,
+          last_name,
+          second_last_name,
+          profession,
+          identification_card,
+          gender,
+          work_place,
+          relationship,
+          home_address,
+          email_address,
+          phone_number
+        )
+      `)
+      .eq('studentid', studentid);
+
+    if (error) {
+      console.error('Error obteniendo tutores:', error);
+      throw new Error('No se pudieron obtener los tutores del estudiante');
+    }
+
+    // Transformar los datos para que sea más limpio el retorno
+    const tutors = data.map((row) => ({
+      student_tutorid: row.student_tutorid,
+      tutorid: row.tutors?.tutorid,
+      first_name: row.tutors?.first_name,
+      middle_name: row.tutors?.middle_name,
+      last_name: row.tutors?.last_name,
+      second_last_name: row.tutors?.second_last_name,
+      profession: row.tutors?.profession,
+      identification_card: row.tutors?.identification_card,
+      gender: row.tutors?.gender,
+      work_place: row.tutors?.work_place,
+      relationship: row.tutors?.relationship,
+      home_address: row.tutors?.home_address,
+      email_address: row.tutors?.email_address,
+      phone_number: row.tutors?.phone_number,
+    }));
+
+    return tutors;
+  } catch (error) {
+    console.error('Error en getTutorsByStudentId:', error);
+    throw new Error('No se pudo obtener la información de los tutores del estudiante');
+  }
+}

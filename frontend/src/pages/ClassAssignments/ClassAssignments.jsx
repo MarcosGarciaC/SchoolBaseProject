@@ -16,11 +16,15 @@ const ClassAssignments = () => {
     const name = stateName || queryName || ''
     setClassName(name)  
 
-    const studentId = 1;
+    // prefer student id persisted in localStorage (set in StudentDashboard)
+    const studentId = Number(localStorage.getItem('student_id')) || studentClasses?.studentid || studentClasses?.id || studentClasses?.student_id || 1;
     if (studentId) {
       fetchClassAssignments(studentId, name)
     }
   }, [location, studentClasses])
+
+  // derived id for links and other uses (falls back to class/context values)
+  const currentStudentId = Number(localStorage.getItem('student_id')) || studentClasses?.studentid || studentClasses?.id || studentClasses?.student_id || 1;
 
   const normalize = (s) => (s || '').toString().toLowerCase().replace(/\s+/g, '')
   const filteredGrades = (classAssignments?.grades || []).filter(g => {
@@ -34,7 +38,6 @@ const ClassAssignments = () => {
   let displayPercentNumber = null
   if (filteredGrades.length) {
     if (!selectedCut) {
-      // aggregate per partial (I P..IV P)
       const partialKeys = ['I P', 'II P', 'III P', 'IV P']
       const partialAgg = partialKeys.map(k => ({ key: k, sum: 0, sumMax: 0, count: 0 }))
       ;(classAssignments?.grades || []).forEach(g => {
@@ -53,10 +56,10 @@ const ClassAssignments = () => {
         return 0
       })
       const avgPercent = Math.round(partialPercents.reduce((s, v) => s + v, 0) / 4)
-      noteDisplay = `${avgPercent}%`
+      noteDisplay = `Prom. anual ${avgPercent}%`
       displayPercentNumber = avgPercent
     } else {
-      noteDisplay = sumMax > 0 ? `${sumGrades}/${sumMax} pts` : `${sumGrades} pts`
+      noteDisplay = sumMax > 0 ? `${sumGrades}/${100} pts` : `${sumGrades} pts`
       // compute percent for selected cut when possible
       if (sumMax > 0) displayPercentNumber = Math.round((sumGrades / sumMax) * 100)
       else displayPercentNumber = Math.round(sumGrades / filteredGrades.length)
@@ -69,11 +72,10 @@ const ClassAssignments = () => {
         <h1>{className || 'Clase'}</h1>
         {/* Link to Assistances page passing className and studentId via state */}
         <div style={{marginLeft: 16}}>
-          <Link to="/assistances" state={{ className, studentId: studentClasses?.studentid || studentClasses?.id || studentClasses?.student_id || 1 }} className="btn-link">Ver asistencias</Link>
         </div>
         <div className="side-info__class">
           <h2 className={displayPercentNumber !== null ? (displayPercentNumber < 60 ? 'note-low' : 'note-high') : ''}>
-            Nota: {noteDisplay}
+            Nota: <strong>{noteDisplay}</strong>
           </h2>
           <h2>Maestro: {classAssignments?.grades && classAssignments.grades[0]?.class?.name ? 'Ver en detalle' : 'N/A'}</h2>
         </div>
@@ -87,6 +89,7 @@ const ClassAssignments = () => {
           <option value="III P">III P</option>
           <option value="IV P">IV P</option>
         </select>
+        <Link to="/assistances" state={{ className, studentId: currentStudentId }} className="btn-link">Ver asistencias</Link>
       </div>
       <div className='assignments-grid'>
         <div className="important-info__class">

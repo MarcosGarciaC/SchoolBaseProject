@@ -1,0 +1,199 @@
+/* ==========================
+   Login page styles (improved layout)
+   - Enhanced spacing and alignment for better readability
+   - Centered form elements with consistent margins
+   - Improved responsive behavior for smoother stacking
+   - Added subtle transitions for interactivity
+   - Better accessibility with focus states
+   - Refined shadows and borders for a modern look
+   ========================== */
+
+:root {
+  --bg-1: #fff1f4;
+  --bg-2: #fbeef6;
+  --muted: #6b7280;
+  --text: #0f172a;
+  --accent: #233255;
+  --accent-2: #51789c99;
+  --shadow-color: rgba(0, 0, 0, 0.75);
+  --transition: 0.2s ease;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 1180px;
+  height: clamp(520px, 78vh, 860px);
+  display: flex;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 28px 80px rgba(16, 24, 40, 0.14);
+  background: linear-gradient(90deg, #f6c88f, rgba(255, 255, 255, 0.96));
+  border: 4px solid rgba(255, 255, 255, 0.75);
+}
+
+.illustration {
+  flex: 0 0 42%;
+  min-width: 260px;
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.illustration::after {
+  content: '';
+  width: 70%;
+  height: 70%;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><path d='M20 150 C60 20, 140 20,180 150' stroke='white' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-size: contain;
+  background-repeat: no-repeat;
+  opacity: 0.95;
+}
+
+.login-form {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 56px;
+}
+
+.form-area {
+  width: 100%;
+  max-width: 400px; /* Limit form width for better centering on larger screens */
+}
+
+.form-area h2 {
+  margin: 0;
+  font-size: 24px;
+  color: var(--text);
+}
+
+.form-area .muted {
+  color: #f59e0b;
+}
+
+.subtitle {
+  margin: 8px 0 32px; /* Increased bottom margin for better spacing */
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.form-area input {
+  width: 100%;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid #000;
+  background: #fffafc;
+  font-size: 15px;
+  color: #111827;
+  box-shadow: 10px 10px 0 var(--shadow-color);
+  margin-bottom: 24px; /* Increased spacing between inputs */
+  transition: var(--transition);
+}
+
+.form-area input::placeholder {
+  color: var(--muted);
+  letter-spacing: 0.5px; /* Reduced letter-spacing for better readability */
+}
+
+.form-area input:focus {
+  outline: none;
+  box-shadow: 10px 10px 0 var(--shadow-color), 0 0 0 3px rgba(245, 158, 11, 0.5); /* Added focus ring for accessibility */
+}
+
+.form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.forgot-link {
+  font-size: 14px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: var(--transition);
+}
+
+.forgot-link:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.btn-login {
+  padding: 14px 28px;
+  border-radius: 14px;
+  border: 0;
+  background: #fff;
+  color: #111;
+  font-weight: 800;
+  box-shadow: 12px 12px 0 var(--shadow-color);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-login:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 10px 10px 0 var(--shadow-color);
+}
+
+/* --- responsive --- */
+@media (max-width: 980px) {
+  .login-card {
+    max-width: 940px;
+  }
+}
+
+@media (max-width: 780px) {
+  .login-card {
+    flex-direction: column;
+    height: auto;
+  }
+  .illustration {
+    flex-basis: 240px;
+    width: 100%;
+    height: 240px;
+  }
+  .login-form {
+    padding: 32px 24px; /* Adjusted padding for mobile */
+  }
+  .form-area {
+    max-width: none; /* Full width on mobile */
+  }
+  .form-footer {
+    flex-direction: column-reverse; /* Stack button above link on mobile */
+    gap: 16px;
+  }
+  .btn-login {
+    width: 100%;
+  }
+  .forgot-link {
+    text-align: center;
+  }
+}

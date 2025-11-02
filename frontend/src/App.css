@@ -7,28 +7,24 @@ html, body, #root {
   font-family: 'Inter', sans-serif;
 }
 
-/* Contenedor general */
 .app {
   display: flex;
   flex-direction: column;
   height: 100vh;
 }
 
-/* Layout con sidebar + contenido */
 .app-layout {
   display: flex;
   flex: 1;
 }
 
-/* Sidebar fijo a la izquierda */
 .sidebar-box {
   flex-shrink: 0;
 }
 
-/* Contenido principal */
 .app-content {
   flex: 1;
   padding: 20px;
-  margin-left: 270px; /* Ajusta al ancho real de tu sidebar */
+  margin-left: 270px; 
   overflow-y: auto;
 }

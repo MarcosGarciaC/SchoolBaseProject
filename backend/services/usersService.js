@@ -49,7 +49,7 @@ export async function getUserById(id) {
     console.error('Error en getUserById:', err.message);
     throw err;
   }
-}
+} 
 
 
 export async function updateUser(id, updates) {

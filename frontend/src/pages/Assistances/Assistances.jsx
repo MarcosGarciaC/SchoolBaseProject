@@ -13,7 +13,7 @@ const Assistances = () => {
   useEffect(() => {
     const state = location.state || {}
     const cls = state.className || ''
-    const sid = state.studentId || null
+    const sid = state.studentId || Number(localStorage.getItem('student_id')) || null
     setClassName(cls)
     setStudentId(sid)
     if (sid) fetchAssistancesByStudent(sid)

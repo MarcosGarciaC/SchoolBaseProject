@@ -7,6 +7,7 @@ export const SchoolContext = React.createContext(null);
 const SchoolContextProvider = (props) => {
 
   const url = import.meta.env.VITE_LOCAL_HOST_API_URL;
+
   const [studentClasses, setStudentClasses] = useState(null);
   const fetchStudentClasses = async (studentId) => {
     try {
@@ -16,6 +17,22 @@ const SchoolContextProvider = (props) => {
       console.error('Error fetching student classes:', error);
     }
   };
+
+  // Single student state + fetcher
+  const [student, setStudent] = useState(null);
+  const getStudentById = async (studentId) => {
+    if (!studentId) return console.warn('getStudentById: studentId is required')
+    try {
+      const endpoint = `${url}/api/students/${encodeURIComponent(String(studentId).trim())}`
+      const response = await axios.get(endpoint)
+      // controller returns the student object
+      setStudent(response.data)
+      return response.data
+    } catch (error) {
+      console.error('Error fetching student by id:', error)
+      return null
+    }
+  }
 
   const [teachersInfo, setTeachersInfo] = useState(null);
   const fetchTeacherInfo = async (school_levelId) => {
@@ -52,14 +69,34 @@ const SchoolContextProvider = (props) => {
     }
   }
 
-  // Assistances by class name (frontend instance for getAssistancesWithDetailsByClassName)
+  // Assistances by class name / student+class (prefer server-side student+class)
   const [assistancesByClass, setAssistancesByClass] = useState(null)
-  const fetchAssistancesByClassName = async (className) => {
+
+  /**
+   * Fetch assistances for a specific student and class using server-side filter.
+   * This calls backend service getAssistancesWithDetailsByStudentAndClass via
+   * route: GET /api/assistances/report-class-student/:studentid/:class_name
+   */
+  const fetchAssistancesByStudentAndClass = async (studentID, className) => {
+    if (!studentID || !className) return console.warn('fetchAssistancesByStudentAndClass: studentID and className are required')
+    try {
+      const endpoint = `${url}/api/assistances/report-class-student/${encodeURIComponent(String(studentID).trim())}/${encodeURIComponent(String(className).trim())}`
+      const response = await axios.get(endpoint)
+      // controller returns array of processed assistances
+      setAssistancesByClass(response.data)
+    } catch (error) {
+      console.error('Error fetching assistances by student and class:', error)
+    }
+  }
+
+  // Backwards-compatible wrapper: if caller only provides className, fallback to
+  // the older class-only endpoint. Prefer using fetchAssistancesByStudentAndClass.
+  const fetchAssistancesByClassName = async (className, studentID = null) => {
+    if (studentID) return fetchAssistancesByStudentAndClass(studentID, className)
     if (!className) return console.warn('fetchAssistancesByClassName: className is required')
     try {
       const endpoint = `${url}/api/assistances/class/${encodeURIComponent(String(className).trim())}`
       const response = await axios.get(endpoint)
-      // controller returns array of processed assistances
       setAssistancesByClass(response.data)
     } catch (error) {
       console.error('Error fetching assistances by class name:', error)
@@ -79,7 +116,16 @@ const SchoolContextProvider = (props) => {
     }
   }
 
-  
+  const [studentTutors, setStudentTutors] = useState(null);
+  const fetchStudentTutors = async (studentId) => {
+    try {
+      const response = await axios.get(`${url}/api/student-tutors/student/${studentId}/tutors`);
+      setStudentTutors(response.data || []);
+    } catch (error) {
+      console.error('Error fetching tutor info by student:', error)
+       setStudentTutors([]); 
+    }
+  }
 
   const contextValue = {
     studentClasses,
@@ -93,7 +139,11 @@ const SchoolContextProvider = (props) => {
     assistancesByClass,
     fetchAssistancesByClassName,
     assistancesByStudent,
-    fetchAssistancesByStudent
+    fetchAssistancesByStudent,
+    student,
+    getStudentById,
+    studentTutors,
+    fetchStudentTutors
   };
 
   return (
