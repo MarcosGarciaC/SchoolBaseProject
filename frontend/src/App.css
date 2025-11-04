@@ -16,10 +16,12 @@ html, body, #root {
 .app-layout {
   display: flex;
   flex: 1;
+  position: relative; /* Para posicionar el toggle y overlay */
 }
 
 .sidebar-box {
   flex-shrink: 0;
+  transition: left 0.3s ease; /* Animación de deslizamiento */
 }
 
 .app-content {
@@ -27,4 +29,56 @@ html, body, #root {
   padding: 20px;
   margin-left: 270px; 
   overflow-y: auto;
+}
+
+.mobile-toggle {
+  display: none; /* Oculto en desktop */
+}
+
+.overlay {
+  display: none; /* Oculto en desktop */
+}
+
+@media (max-width: 768px) {
+  .app-content {
+    margin-left: 0; /* Sin margen en mobile */
+  }
+
+  .mobile-toggle {
+    display: block;
+    position: absolute;
+    top: 20px; /* Ajusta según la altura de tu Header */
+    left: 20px;
+    z-index: 101;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #000;
+  }
+
+  .sidebar-box {
+    position: fixed;
+    top: 0; /* Comienza desde la parte superior en mobile */
+    bottom: 0;
+    left: -235px; /* Oculto fuera de la pantalla (ancho 220px + bordes/padding) */
+    height: 100vh;
+    border-radius: 0; /* Sin borde redondeado en mobile para look full-screen */
+    z-index: 100;
+  }
+
+  .sidebar-box.open {
+    left: 0; /* Desliza hacia adentro */
+  }
+
+  .overlay {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5); /* Semi-transparente */
+    z-index: 99; /* Detrás del sidebar */
+  }
 }

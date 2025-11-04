@@ -288,5 +288,60 @@ export async function getStudentsWithDiscounts() {
   }
 }
 
+export async function getStudentWithDiscountsById(studentid) {
+  try {
+    // 1️⃣ Obtener un estudiante por ID con sus matrículas y descuentos
+    const { data, error } = await supabase
+      .from("students")
+      .select(`
+        studentid,
+        first_name,
+        middle_name,
+        last_name,
+        second_last_name,
+        gender,
+        photo,
+        status,
+        student_tuitions (
+          student_tuitionid,
+          discountid,
+          discount (
+            discountid,
+            type,
+            percent
+          )
+        )
+      `)
+      .eq("studentid", studentid)
+      .single(); // 🔹 Solo un registro
+
+    if (error) {
+      console.error("Error obteniendo estudiante con descuentos:", error);
+      throw new Error("No se pudo obtener el estudiante con descuentos");
+    }
+
+    // 2️⃣ Procesar los descuentos del estudiante
+    const discounts =
+      data.student_tuitions?.flatMap((tuition) =>
+        tuition.discount ? [tuition.discount] : []
+      ) || [];
+
+    // 3️⃣ Retornar el estudiante con sus descuentos
+    return {
+      studentid: data.studentid,
+      first_name: data.first_name,
+      middle_name: data.middle_name,
+      last_name: data.last_name,
+      second_last_name: data.second_last_name,
+      gender: data.gender,
+      photo: data.photo,
+      status: data.status,
+      discounts,
+    };
+  } catch (error) {
+    console.error("Error en getStudentWithDiscountsById:", error);
+    throw new Error("No se pudo obtener el estudiante con descuentos");
+  }
+}
 
 

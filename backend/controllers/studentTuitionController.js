@@ -7,7 +7,8 @@ import {
   deleteStudentTuition,
   getStudentsWithGrades,
   getStudentsWithAcademicGrades,
-  getStudentsWithDiscounts
+  getStudentsWithDiscounts,
+  getStudentWithDiscountsById
 } from '../services/studentTuitionsService.js'
 
 
@@ -94,3 +95,21 @@ export async function getAllStudentsWithDiscounts(req, res) {
     res.status(500).json({ message: 'Error fetching students with discounts', error: error.message });
   }
 } 
+
+export async function getStudentWithDiscountsByIdController(req, res) {
+  try {
+    const { id } = req.params;
+    const data = await getStudentWithDiscountsById(id);
+
+    if (!data) {
+      return res.status(404).json({ error: 'Student with discounts not found' });
+    }
+
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({
+      message: 'Error fetching student with discounts by ID',
+      error: error.message
+    });
+  }
+}

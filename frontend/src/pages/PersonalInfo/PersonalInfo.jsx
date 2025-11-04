@@ -9,20 +9,25 @@ const PersonalInfo = () => {
     studentClasses,
     fetchStudentClasses,
     studentTutors,
-    fetchStudentTutors
+    fetchStudentTutors,
+    studentDiscounts,
+    fetchStudentDiscounts
   } = useContext(SchoolContext);
+
+  const studentId = localStorage.getItem('studentID');
 
   useEffect(() => {
     const loadData = async () => {
-      await getStudentById('1');
-      await fetchStudentClasses('1');
-      await fetchStudentTutors('1');
+      await getStudentById(studentId);
+      await fetchStudentClasses(studentId);
+      await fetchStudentTutors(studentId);
+      await fetchStudentDiscounts(studentId)
     };
     loadData();
   }, []);
 
 
-  if (!student || !studentClasses || !studentTutors) {
+  if (!student || !studentClasses || !studentTutors || !studentDiscounts) {
     return <div>Cargando...</div>;
   }
 
@@ -35,10 +40,6 @@ const PersonalInfo = () => {
       <div className="general-personal__info">
         <div className="heading-info">
           <h1>{student.code_MINED}</h1>
-          <div className="status">
-            <div className="status-dot" />
-            <p className="active_-inactive">{student.status || 'Activo'}</p>
-          </div>
         </div>
 
         <div className="specific-info">
@@ -50,7 +51,7 @@ const PersonalInfo = () => {
           <div className="specific-info__right">
             <p>Nivel o grado que cursa: {studentClasses.grade}</p>
             <p>Beca: {studentClasses.scholarship ? 'Sí' : 'No'}</p>
-            <p>Descuento: {studentClasses.discount ? 'Sí' : 'No'}</p>
+            <p>Descuento: {studentDiscounts?.discounts?.[0]?.type || 'Ninguno'} ({studentDiscounts?.discounts?.[0]?.percent * 100}%)</p>
           </div>
         </div>
       </div>
@@ -121,7 +122,9 @@ const PersonalInfo = () => {
                       value={tutor.relationship || ''}
                       readOnly
                     />
+                    <hr/>
                   </div>
+                  
                 ))
               ) : (
                 <p>No hay tutores registrados.</p>
@@ -134,4 +137,4 @@ const PersonalInfo = () => {
   );
 };
 
-export default PersonalInfo;
+export default PersonalInfo; 

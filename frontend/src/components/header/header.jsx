@@ -1,12 +1,13 @@
 import React from 'react'
 import './header.css'
 import "https://kit.fontawesome.com/ef73f50f34.js"
-const header = () => {
+
+const Header = ({ onToggleSidebar }) => {
   return (
     <div className='header'>
       <div className='header-left'>
         <div className="flex items-center justify-center min-h-screen bg-white p-8">
-          <svg width="175" height="175" viewBox="0 0 270 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg width="175" height="76px" viewBox="0 0 270 20" fill="none" xmlns="http://www.w3.org/2000/svg">
             {/* Logo */}
             <g id="Logo">
               <g id="Vector 1">
@@ -43,13 +44,13 @@ const header = () => {
       <div className='header-right'>
         <div className="header-action__side">
           <ul className="header-action__list">
-            <li className='header-action'>
+           {/* <li className='header-action desktop-only'>
               <div className="icon-background__list">
                 <button className='header-action__btn'>
                   <i className="fa-regular fa-bell"></i>
                 </button>
               </div>
-            </li>
+            </li>*/}
             <li className='header-action'>
               <div className="icon-background__list">
                 <button className='header-action__btn'>
@@ -57,17 +58,26 @@ const header = () => {
                 </button>
               </div>
             </li>
-            <li className='header-action'>
+            <li className='header-action desktop-only'>
               <div className="icon-background__list">
                 <button className='header-action__btn'>
                   <i className="fa-regular fa-circle-user"></i>
                 </button>
               </div>
             </li>
+            <li className="header-action mobile-only">
+              <div className="icon-background__list">
+                <button className="header-action__btn" onClick={onToggleSidebar}>
+                  <i className="fa-solid fa-bars"></i>
+                </button>
+              </div>
+            </li>
+
           </ul>
         </div>
       </div>
     </div>
   )
 }
-export default header
+
+export default Header

@@ -6,7 +6,7 @@ import axios from 'axios'
 
 const StudentDashboard = () => {
   const { studentClasses, fetchStudentClasses } = useContext(SchoolContext);
-  const STUDENT_ID = 1;
+  const STUDENT_ID = localStorage.getItem('studentID');
   const [classNotes, setClassNotes] = useState({})
   const apiUrl = import.meta.env.VITE_LOCAL_HOST_API_URL;
 
@@ -57,13 +57,13 @@ const StudentDashboard = () => {
       <div className="dashboard">
         <div className="classes-dashboard">
           <div className="search-wrapper">
-            <input className="search-box" placeholder="Busca la clase de tu interés" />
+            <input className="search-box" placeholder="Busca una clase" />
             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" className="bi bi-search" viewBox="0 0 16 16">
               <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
             </svg>
           </div>
           <div className="info-dashboard">
-            <h1>Bienvenido {studentClasses.first_name} {studentClasses.last_name}!</h1>
+            <h1>Bienvenido {studentClasses.first_name}!</h1>
           </div>
           <div className="classes-list">
             {studentClasses.classes.map((classItem) => (

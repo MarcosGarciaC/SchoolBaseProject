@@ -11,6 +11,14 @@
   color: #2b2b2b;
 }
 
+hr {
+  border: none; /* Remove default border */
+  border-top: 2px solid #ccc; /* Add a solid top border */
+  margin: 20px 0; /* Add vertical spacing */
+  border-radius: 50%;
+}
+
+
 .heading-info{
   display:flex;
   gap: 32px;
@@ -50,6 +58,8 @@
 @media (max-width: 780px){
   .form-row{ flex-direction:column }
   .personal-info__box{ padding:16px }
+  .heading-info h1{ font-size:25px; margin:0; font-weight:900; font-family: 'Montserrat', 'Inter', sans-serif;}
+
 }
 
 .tutors-section label{ margin-bottom:10px }

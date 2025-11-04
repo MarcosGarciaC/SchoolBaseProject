@@ -1,15 +1,16 @@
- .header {
+.header {
   display: flex;
   justify-content: space-between; 
   align-items: center;
-  margin: -26px 35px;
- }
+  padding-left: 50px;
+  padding-right: 50px;
+}
 
- .header-action__list {
+.header-action__list {
   list-style: none;
   display: flex;
   gap: 13px;
- }
+}
 
 .icon-background__list {
   margin: 0;
@@ -21,21 +22,69 @@
   border-radius: 50%;
   height: 44px;
   width: 44px;
-  }
+}
 
 .icon-background__list:hover {
   background-color: #D9D8E3;
   cursor: pointer;
- }
+}
 
- .header-action__btn {
+.header-action__btn {
   background: none;
   cursor: pointer;
   border: none;
   display: flex;
- }
+}
 
- .header-action__btn i{
+.header-action__btn i{
   color: #6E6D71;
   font-size: 20px;
- }
+}
+
+
+/* Ocultar los iconos de escritorio en móviles */
+@media (max-width: 768px) {
+  .header {
+    margin: -26px 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 20px 0 20px;
+    max-width: 100%;
+    align-items: center;
+  }
+  
+  .flex svg {
+    width: 120px;
+    height: 120px;
+  }
+  .desktop-only {
+    display: none;
+  }
+
+  .mobile-only {
+    display: block;
+  }
+
+  .header-action__side {
+    display: flex;
+    justify-content: flex-end; /* empuja el toggle a la derecha */
+    align-items: center;
+  }
+
+  .icon-background__list {
+    height: 40px;
+    width: 40px;
+    background: none;
+  }
+
+  .header-action__btn i {
+    font-size: 20px;
+  }
+}
+
+/* En pantallas grandes, ocultar el botón móvil */
+@media (min-width: 769px) {
+  .mobile-only {
+    display: none;
+  }
+}

@@ -290,6 +290,7 @@ export async function getStudentTuitionAndGradesById(studentId) {
       studentid,
       tuition_date,
       school_levelid,
+      scholarship,
       students (
         first_name,
         last_name,
@@ -326,6 +327,7 @@ export async function getStudentTuitionAndGradesById(studentId) {
     last_name: latestTuition.students?.last_name || '',
     code_MINED: latestTuition.students?.code_MINED || '',
     tuition_date: latestTuition.tuition_date || null,
+    scholarship: latestTuition.scholarship || '',
     grade: latestTuition.school_levels?.grade || '',
     school_levelid: latestTuition.school_levelid,
     classes: levelClasses || []

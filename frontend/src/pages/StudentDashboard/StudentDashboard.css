@@ -1,71 +1,121 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
 
 .loading-spinner {
   width: 70px;
   height: 70px;
   border: 9px solid #f3f3f3;
-  /* Light gray border */
   border-top: 9px solid #3498db;
-  /* Blue top border for spinning effect */
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin: 35px auto;
-  /* Center the spinner */
 }
 
 @keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  100% {
-    transform: rotate(360deg);
-  }
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
+/* ---------- Layout principal ---------- */
 .dashboard {
   display: flex;
   gap: 35px;
   box-sizing: border-box;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 20px;
 }
 
+/* ---------- Sección izquierda (clases) ---------- */
 .classes-dashboard {
   background: #FFFFFF;
   padding: 35px;
   border-radius: 44px;
-  box-shadow: 0 4px  rgba(0, 0, 0, 0.22);
+  box-shadow: 0 4px rgba(0, 0, 0, 0.22);
   flex: 3;
-  justify-content: center;
-  align-items: center;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 900px; 
 }
 
+.info-dashboard {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.info-dashboard h1 {
+  width: 100%;
+  text-align: left;
+  font-size: 32px;
+  text-transform: uppercase;
+  font-family: "Inter", sans-serif;
+  margin: 10px;
+  line-height: 1.2;
+}
+
+/* ---------- Cuadro de búsqueda ---------- */
+.search-wrapper {
+  position: relative;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.search-box {
+  background-color: #DFDFDF;
+  width: 100%;
+  padding: 16px 20px 16px 50px;
+  border: none;
+  border-radius: 25px;
+  font-family: "Inter", sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  box-sizing: border-box;
+}
+
+.search-box:focus { 
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(81, 120, 156, 0.3);
+}
+
+.search-wrapper svg {
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #555;
+}
+
+
+/* ---------- Tarjetas de clases ---------- */
 .classes-list {
   display: grid;
-  grid-template-columns: repeat(2, 0fr);
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 26px;
   margin-top: 26px;
+  width: 100%;
 }
 
 .class-card {
   background-color: #FFFFFF;
   border-radius: 18px;
   border: 2px solid #51789C;
-  width: 264px;
-  height: auto;
-  min-height: 79px;
+  min-height: 90px;
   display: flex;
   align-items: flex-start;
   padding: 18px;
-  gap: 35px;
-  box-shadow: 0 4px  rgba(0, 0, 0, 0.22);
+  gap: 25px;
+  box-shadow: 0 4px rgba(0, 0, 0, 0.22);
 }
 
 .class-card .p-name {
   margin: 0;
   font-weight: 900;
-  font-size: 24px;
+  font-size: 20px;
   color: black;
   font-family: "Inter", sans-serif;
 }
@@ -73,7 +123,7 @@
 .class-card .p-signatures {
   margin: 0;
   font-weight: 500;
-  font-size: 18px;
+  font-size: 16px;
   color: gray;
   font-family: "Inter", sans-serif;
 }
@@ -85,51 +135,55 @@
   background: conic-gradient(from 180deg,
       rgba(35, 50, 85, 1) 0%,
       rgba(81, 120, 156, 0.6) 50%,
-      rgba(246, 173, 43, 0.3) 100%
-    );
-  /* spacing between circle and the percentage text when stacked */
+      rgba(246, 173, 43, 0.3) 100%);
   margin-bottom: 6px;
 }
 
-.classes-data{
+.circle-gradient-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 53px;
+}
+
+.classes-data {
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
 
-.circle-gradient-wrapper{
-  /* stack the circle and the small percentage label vertically */
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 53px; /* keep wrapper compact */
-}
-
+/* ---------- Promedio ---------- */
 .avg-grade {
   background: #D7E7FF;
   padding: 35px;
   border-radius: 44px;
-  box-shadow: 0 4px  rgba(0, 0, 0, 0.22);
+  box-shadow: 0 4px rgba(0, 0, 0, 0.22);
   flex: 1.5;
   display: flex;
   flex-direction: column;
   align-items: center;
-  align-content: center;
   min-height: 60vh;
+  width: 100%;
+  max-width: 500px;
 }
 
-.avg-grade__note{
+.avg-grade h2 {
+  font-size: 24px;
+  text-align: center;
+  font-family: "Inter", sans-serif;
+}
+
+.avg-grade__note {
   height: 220px;
   width: 220px;
   border-radius: 50%;
-  background:  conic-gradient(from 0deg,
+  background: conic-gradient(from 0deg,
       rgba(35, 50, 85, 1) 0%,
       rgba(81, 120, 156, 0.6) 50%,
-      rgba(246, 173, 43, 0.3) 100%
-    );
-  align-items: center;
+      rgba(246, 173, 43, 0.3) 100%);
   display: flex;
+  align-items: center;
   justify-content: center;
   padding: 11px;
   font-size: 38px;
@@ -138,44 +192,84 @@
   font-family: "Inter", sans-serif;
 }
 
-.search-wrapper {
-  position: relative;
-  width: 95%;
-}
-
-.search-box {
-  background-color: #DFDFDF;
-  width: 93%;
-  padding: 14px 0px 14px 44px; /* deja espacio a la derecha para el ícono */
-  border: none;
-  border-radius: 23px;
+.avg-grade__details {
+  margin-top: 20px;
+  text-align: center;
   font-family: "Inter", sans-serif;
   font-size: 18px;
-  font-weight: 500;
 }
 
-.search-box:focus {
-  outline: none;
+/* ---------- RESPONSIVE DESIGN ---------- */
+
+/* Tablet */
+@media (max-width: 992px) {
+  .dashboard {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .classes-dashboard, .avg-grade {
+    width: 95%;
+    max-width: none;
+  }
+
+  .classes-list {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+
+  .class-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .info-dashboard h1 {
+    font-size: 23px;
+    text-align: center;
+  }
 }
 
-.search-wrapper svg {
-  position: absolute;
-  left: 18px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none; /* el clic sigue en el input */
-  color: #555; /* color del ícono */
-}
+/* Móviles */
+@media (max-width: 600px) {
+  .classes-dashboard {
+    padding: 25px;
+  }
 
-.info-dashboard {
-  width: 85%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.info-dashboard h1{
-  width: 100%;
-  text-align: left;
-  font-size: 29px;
-  text-transform: uppercase;
+  .avg-grade {
+    padding: 25px;
+    border-radius: 24px;
+  }
+
+  .avg-grade__note {
+    height: 160px;
+    width: 160px;
+    font-size: 28px;
+  }
+
+  .search-box {
+    font-size: 16px;
+    padding: 10px 0px 10px 40px;
+  }
+
+  .info-dashboard h1 {
+    font-size: 20px;
+  }
+
+  .class-card {
+    width: 100%;
+    padding: 14px;
+  }
+
+  .class-card .p-name {
+    font-size: 18px;
+  }
+
+  .class-card .p-signatures {
+    font-size: 14px;
+  }
+
+  .avg-grade__details {
+    font-size: 16px;
+  }
 }

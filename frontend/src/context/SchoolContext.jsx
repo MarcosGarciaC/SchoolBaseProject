@@ -123,7 +123,18 @@ const SchoolContextProvider = (props) => {
       setStudentTutors(response.data || []);
     } catch (error) {
       console.error('Error fetching tutor info by student:', error)
-       setStudentTutors([]); 
+      setStudentTutors([]); 
+    }
+  }
+
+  const [studentDiscounts, setStudentDiscounts] = useState(null);
+  const fetchStudentDiscounts = async (studentId) => {
+    try {
+      const response = await axios.get(`${url}/api/student-tuitions/students-with-discounts/${studentId}`);
+      setStudentDiscounts(response.data || []);
+    } catch(error) {
+      console.error('Error fetching discounts info by student:', error)
+      setStudentDiscounts([]); 
     }
   }
 
@@ -143,7 +154,9 @@ const SchoolContextProvider = (props) => {
     student,
     getStudentById,
     studentTutors,
-    fetchStudentTutors
+    fetchStudentTutors,
+    studentDiscounts,
+    fetchStudentDiscounts
   };
 
   return (

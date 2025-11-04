@@ -1,5 +1,6 @@
 import { Route, Routes, Navigate, useNavigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useContext } from 'react';
+import { AuthContext } from './context/AuthContext'; // Importa el contexto
 import Header from './components/header/header';
 import Sidebar from './components/Sidebar/Sidebar';
 import StudentDashboard from './pages/StudentDashboard/StudentDashboard';
@@ -12,33 +13,41 @@ import ProtectedRoute from './components/ProtectedRoute';
 import './App.css';
 
 function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(
-    localStorage.getItem('isLoggedIn') === 'true'
-  );
-
+  const { user, isAuthenticated } = useContext(AuthContext); // Usa el contexto de autenticación
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const navigate = useNavigate();
 
-  // 👇 Escucha cambios manuales en localStorage (por si se cierra sesión desde otro componente)
-  useEffect(() => {
-    const handleStorageChange = () => {
-      setIsLoggedIn(localStorage.getItem('isLoggedIn') === 'true');
-    };
-    window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
-  }, []);
+  // Usa el estado de autenticación del contexto en lugar de localStorage directamente
+  const isLoggedIn = isAuthenticated || localStorage.getItem('isLoggedIn') === 'true';
 
-  // 👇 Maneja el cierre de sesión
   const handleLogout = () => {
     localStorage.removeItem('isLoggedIn');
-    setIsLoggedIn(false);
+    localStorage.removeItem('studentID');
+    localStorage.removeItem('user');
     navigate('/login');
+  };
+
+  const toggleSidebar = () => {
+    setIsSidebarOpen(!isSidebarOpen);
+  };
+
+  const handleLoginSuccess = () => {
+    // Esta función fuerza un re-render cuando el login es exitoso
+    // No necesitas hacer nada aquí porque el contexto ya actualizó el estado
   };
 
   return (
     <div className="app">
-      {isLoggedIn && <Header onLogout={handleLogout} />}
+      {isLoggedIn && <Header onToggleSidebar={toggleSidebar} onLogout={handleLogout} />}
       <div className="app-layout">
-        {isLoggedIn && <Sidebar />}
+        {isLoggedIn && (
+          <>
+            <Sidebar isOpen={isSidebarOpen} />
+            {isSidebarOpen && (
+              <div className="overlay" onClick={() => setIsSidebarOpen(false)} />
+            )}
+          </>
+        )}
         <main className="app-content">
           <Routes>
             <Route
@@ -47,7 +56,7 @@ function App() {
                 isLoggedIn ? (
                   <Navigate to="/" replace />
                 ) : (
-                  <LoginPage onLoginSuccess={() => setIsLoggedIn(true)} />
+                  <LoginPage onLoginSuccess={handleLoginSuccess} />
                 )
               }
             />

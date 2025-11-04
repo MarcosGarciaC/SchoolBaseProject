@@ -21,13 +21,23 @@ const Assistances = () => {
 
   useEffect(() => {
     if (!assistancesByStudent || !className) return setFiltered([])
-    // find latest tuition date for this student
+
+  
     const dates = assistancesByStudent.map(a => a.tuitionDate).filter(Boolean)
     const latest = dates.length ? dates.sort().reverse()[0] : null
     const clsLower = className.toLowerCase().trim()
+
     const filteredList = (assistancesByStudent || []).filter(a => {
-      return (a.className || '').toLowerCase().trim() === clsLower && (a.tuitionDate === latest)
+      const classMatch = (a.className || '').toLowerCase().trim() === clsLower
+      const isLatest = a.tuitionDate === latest
+
+      const tuitionDate = new Date(a.tuitionDate)
+      const assistanceDate = new Date(a.date)
+      const validDate = tuitionDate <= assistanceDate
+
+      return classMatch && isLatest && validDate
     })
+
     setFiltered(filteredList)
   }, [assistancesByStudent, className])
 
@@ -39,7 +49,12 @@ const Assistances = () => {
         {filtered.length ? (
           <table>
             <thead>
-              <tr><th>Fecha</th><th>Estado</th><th>Alumno</th><th>Tutoría</th></tr>
+              <tr>
+                <th>Fecha</th>
+                <th>Estado</th>
+                <th>Alumno</th>
+                <th>Tutoría</th>
+              </tr>
             </thead>
             <tbody>
               {filtered.map(a => (
@@ -53,7 +68,7 @@ const Assistances = () => {
             </tbody>
           </table>
         ) : (
-          <p>No se encontraron asistencias para la última matrícula de este estudiante en la clase indicada.</p>
+          <p>No se encontraron asistencias válidas para la última matrícula de este estudiante en la clase indicada.</p>
         )}
       </div>
     </div>
@@ -61,4 +76,3 @@ const Assistances = () => {
 }
 
 export default Assistances
-
