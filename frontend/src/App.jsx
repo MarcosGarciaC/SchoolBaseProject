@@ -11,6 +11,7 @@ import PersonalInfo from './pages/PersonalInfo/PersonalInfo';
 import LoginPage from './pages/LoginPage/LoginPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import './App.css';
+import Payments from './pages/Payments/Payments';
 
 function App() {
   const { user, isAuthenticated } = useContext(AuthContext); // Usa el contexto de autenticación
@@ -100,7 +101,16 @@ function App() {
                 </ProtectedRoute>
               }
             />
-          </Routes>
+            <Route
+              path='/payments'
+              element={
+                <ProtectedRoute>
+                  <Payments/>
+                </ProtectedRoute>
+              }
+            />
+           </Routes>
+
         </main>
       </div>
     </div>

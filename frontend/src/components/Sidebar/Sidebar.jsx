@@ -76,14 +76,14 @@ const Sidebar = ({ isOpen = false }) => {
           </li>
           <li className="sidebar-box__item">
             <Link
-              to="/personal-info"
+              to="/payments"
               className={`sidebar-box__link ${
-                activeLink === 'profile' ? 'active' : ''
+                activeLink === 'pagos' ? 'active' : ''
               }`}
-              onClick={() => handleLinkClick('profile')}
+              onClick={() => handleLinkClick('pagos')}
             >
               <ProfileIcon width={13} height={13} color="#000" />
-              <span>Datos Personales</span>
+              <span>Pagos</span>
             </Link>
           </li>
         </ul>
