@@ -392,3 +392,68 @@ export async function getAllStudentsTuitionAndGrades() {
 
   return formattedData;
 }
+
+export async function getLastTuitionAndPaymentsByStudentId(studentid) {
+  try {
+    // Obtener la matrícula más reciente del estudiante
+    const { data: lastTuition, error: tuitionError } = await supabase
+      .from('student_tuitions')
+      .select('student_tuitionid, tuitionid, tuition_date, scholarship')
+      .eq('studentid', studentid)
+      .order('tuition_date', { ascending: false })
+      .limit(1)
+      .single();
+
+    if (tuitionError) throw tuitionError;
+    if (!lastTuition) return { error: 'No se encontró matrícula para el estudiante.' };
+
+    //  Obtener datos del estudiante, la matrícula y sus pagos
+    const { data, error } = await supabase
+      .from('students')
+      .select(`
+        first_name,
+        last_name,
+        code_MINED,
+        status:status,
+        student_tuitions (
+          tuition_date,
+          scholarship,
+          tuitions (
+            tuition_fee,
+            forniture,
+            technology,
+            library,
+            school_ensurance,
+            status
+          ),
+          payments (
+            payment_amount,
+            months,
+            payment_date,
+            status
+          )
+        )
+      `)
+      .eq('studentid', studentid);
+
+    if (error) throw error;
+
+    //  Filtrar solo la matrícula más reciente
+    const result = {
+      student: {
+        first_name: data[0].first_name,
+        last_name: data[0].last_name,
+        code_MINED: data[0].code_MINED,
+        student_status: data[0].status
+      },
+      tuition: data[0].student_tuitions.find(
+        (t) => t.tuition_date === lastTuition.tuition_date
+      )
+    };
+
+    return result;
+  } catch (err) {
+    console.error('Error obteniendo matrícula y pagos:', err.message);
+    return { error: err.message };
+  }
+}

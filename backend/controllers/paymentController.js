@@ -36,6 +36,7 @@ export async function createPayment(req, res) {
   }
 }
 
+
 export async function editPayment(req, res) {
   try {
     const data = await updatePayment(req.params.id, req.body)
@@ -43,7 +44,7 @@ export async function editPayment(req, res) {
   } catch (error) {
     res.status(500).json({ error: error.message })
   }
-}
+} 
 
 export async function removePayment(req, res) {
   try {

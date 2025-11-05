@@ -19,11 +19,14 @@ export async function getPaymentById(id) {
 }
 
 // Agregar un pago
+
 export async function addPayment(payment) {
   const { data, error } = await supabase.from(TABLE).insert([payment]);
   if (error) throw error;
   return data;
 }
+
+
 
 // Actualizar un pago
 export async function updatePayment(id, updates) {
@@ -38,11 +41,8 @@ export async function deletePayment(id) {
   if (error) throw error;
   return data;
 }
-
-/* =====================================================
-    Obtener estudiantes que NO pagaron en un mes y año
-   ===================================================== */
-  export async function getStudentsWhoOweMonth(month, year) {
+//personas que deben mensualidad
+export async function getStudentsWhoOweMonth(month, year) {
   const monthNum = Number(month);
   const yearNum = Number(year);
 
@@ -50,54 +50,50 @@ export async function deletePayment(id) {
     throw new Error("Mes o año inválido");
   }
 
-  // 🔹 Definir rango de fechas del mes solicitado
+  //  Definir rango de fechas del mes solicitado
   const startDate = new Date(yearNum, monthNum - 1, 1, 0, 0, 0).toISOString();
   const endDate = new Date(yearNum, monthNum, 0, 23, 59, 59).toISOString();
 
   console.log("📅 Buscando pagos entre:", startDate, "y", endDate);
 
-  // 1️⃣ Obtener todas las matrículas activas (no importa el año, pero existen)
+  //  Obtener todas las matrículas activas
   const { data: studentTuitions, error: stError } = await supabase
     .from("student_tuitions")
     .select("studentid, student_tuitionid");
 
   if (stError) throw stError;
-  console.log("🎓 Matrículas encontradas:", studentTuitions.length);
 
-  // 2️⃣ Obtener pagos hechos exactamente en ese mes
+  //  Obtener pagos hechos ese mes
   const { data: payments, error: payError } = await supabase
     .from("payments")
-    .select("student_tuitionid, payment_date, payment_amount")
+    .select("student_tuitionid, payment_date, payment_amount, months, status")
     .gte("payment_date", startDate)
     .lte("payment_date", endDate)
-    .not("payment_amount", "is", null) // 👈 asegura que tenga monto
-    .gt("payment_amount", 0); // 👈 solo pagos reales
+    .not("payment_amount", "is", null)
+    .gt("payment_amount", 0)
+    .eq("status", "completo"); // ✅ opcional, solo pagos completados
 
   if (payError) throw payError;
-  console.log("💰 Pagos encontrados:", payments.length);
 
-  // 3️⃣ Obtener los IDs de matrículas que sí tienen pago ese mes
-  const paidTuitionIds = new Set(payments.map(p => p.student_tuitionid));
-  console.log("🧾 Matrículas con pago:", Array.from(paidTuitionIds));
+  // 3️⃣ IDs de matrículas con pago ese mes
+  const paidTuitionIds = new Set(payments.map((p) => p.student_tuitionid));
 
-  // 4️⃣ Obtener los IDs de estudiantes que pagaron
+  //  IDs de estudiantes que sí pagaron
   const paidStudentIds = [
     ...new Set(
       studentTuitions
-        .filter(st => paidTuitionIds.has(st.student_tuitionid))
-        .map(st => st.studentid)
+        .filter((st) => paidTuitionIds.has(st.student_tuitionid))
+        .map((st) => st.studentid)
     ),
   ];
-  console.log("✅ Estudiantes que pagaron:", paidStudentIds);
 
-  // 5️⃣ Filtrar los que no pagaron
-  const allStudentIds = [...new Set(studentTuitions.map(st => st.studentid))];
-  const debtorIds = allStudentIds.filter(id => !paidStudentIds.includes(id));
-  console.log("❌ Estudiantes deudores:", debtorIds);
+  //  IDs de todos los estudiantes con matrícula
+  const allStudentIds = [...new Set(studentTuitions.map((st) => st.studentid))];
+  const debtorIds = allStudentIds.filter((id) => !paidStudentIds.includes(id));
 
   if (debtorIds.length === 0) return [];
 
-  // 6️⃣ Traer información de los deudores
+  //  Traer información de los deudores
   const { data: students, error: studentsError } = await supabase
     .from("students")
     .select(
@@ -108,30 +104,22 @@ export async function deletePayment(id) {
   if (studentsError) throw studentsError;
 
   const monthNames = [
-    "Enero",
-    "Febrero",
-    "Marzo",
-    "Abril",
-    "Mayo",
-    "Junio",
-    "Julio",
-    "Agosto",
-    "Septiembre",
-    "Octubre",
-    "Noviembre",
-    "Diciembre",
+    "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+    "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
   ];
 
   return students.map((s) => ({
-    fullName: `${s.first_name || ""} ${s.middle_name || ""} ${
-      s.last_name || ""
-    } ${s.second_last_name || ""}`.trim(),
+    fullName: `${s.first_name || ""} ${s.middle_name || ""} ${s.last_name || ""} ${
+      s.second_last_name || ""
+    }`.trim(),
     gender: s.gender,
     studentid: s.studentid,
     month: monthNames[monthNum - 1],
     year: yearNum,
+    status: "pendiente", 
   }));
 }
+
 
 /* =====================================================
    Obtener estudiantes que SÍ pagaron en un mes y año

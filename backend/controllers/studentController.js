@@ -7,7 +7,8 @@ import {
   deleteStudent,
   getStudentsWithAcademicDataAndTutor,
  getStudentTuitionAndGradesById,
- getAllStudentsTuitionAndGrades
+ getAllStudentsTuitionAndGrades,
+ getLastTuitionAndPaymentsByStudentId
 } from '../services/studentsService.js'
 //
 
@@ -124,5 +125,22 @@ export async function getAllStudentsTuitionAndGradesController(req, res) {
     res.json(data);
   } catch (error) {
     res.status(500).json({ error: error.message });
+  }
+}
+
+export async function getLastTuitionAndPayments(req, res) {
+  try {
+    const { studentid } = req.params;
+
+    const result = await getLastTuitionAndPaymentsByStudentId(Number(studentid));
+
+    if (result.error) {
+      return res.status(404).json({ message: result.error });
+    }
+
+    res.status(200).json(result);
+  } catch (err) {
+    console.error('Error en el controlador:', err.message);
+    res.status(500).json({ message: 'Error interno del servidor' });
   }
 }

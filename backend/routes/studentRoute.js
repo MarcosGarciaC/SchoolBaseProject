@@ -9,7 +9,8 @@ import {
   removeStudent,
   getAllStudentsReport,
   getStudentTuitionAndGradesByIdController,
-  getAllStudentsTuitionAndGradesController
+  getAllStudentsTuitionAndGradesController,
+  getLastTuitionAndPayments
 } from '../controllers/studentController.js'
 
 const router = express.Router()
@@ -28,6 +29,6 @@ router.get('/:id', getStudent)
 router.post('/', upload.single('photo'), createStudent);
 router.put('/edit/:id', upload.single('photo'), editStudent);
 router.delete('/:id', removeStudent)
-
+router.get('/last/:studentid', getLastTuitionAndPayments);
 
 export default router
