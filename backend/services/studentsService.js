@@ -418,6 +418,10 @@ export async function getLastTuitionAndPaymentsByStudentId(studentid) {
         student_tuitions (
           tuition_date,
           scholarship,
+          discountid(
+          type,
+          percent
+          ),
           tuitions (
             tuition_fee,
             forniture,
@@ -457,3 +461,4 @@ export async function getLastTuitionAndPaymentsByStudentId(studentid) {
     return { error: err.message };
   }
 }
+

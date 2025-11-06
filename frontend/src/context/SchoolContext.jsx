@@ -138,6 +138,23 @@ const SchoolContextProvider = (props) => {
     }
   }
 
+  const [lastTuitionAndPayments, setLastTuitionAndPayments] = useState(null);
+
+  const fetchLastTuitionAndPayments = async (studentId) => {
+    if (!studentId) return console.warn('fetchLastTuitionAndPayments: studentId is required');
+    try {
+      const endpoint = `${url}/api/students/last/${encodeURIComponent(String(studentId).trim())}`;
+      const response = await axios.get(endpoint);
+      setLastTuitionAndPayments(response.data);
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching last tuition and payments:', error);
+      setLastTuitionAndPayments(null);
+      return null;
+    }
+  };
+
+
   const contextValue = {
     studentClasses,
     fetchStudentClasses,
@@ -156,7 +173,9 @@ const SchoolContextProvider = (props) => {
     studentTutors,
     fetchStudentTutors,
     studentDiscounts,
-    fetchStudentDiscounts
+    fetchStudentDiscounts,
+    lastTuitionAndPayments,
+    fetchLastTuitionAndPayments 
   };
 
   return (
