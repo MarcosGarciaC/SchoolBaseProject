@@ -21,7 +21,8 @@ import tuitionsRoutes from './routes/tuitionRoute.js';
 import assistancesRoutes from './routes/assistanceRoute.js';
 import usersRoute from './routes/usersRoute.js';
 import actaRoute from './routes/actaRoute.js';
-import evaluative_cutRoute from './routes/evaluative_cutRoute.js'
+import evaluative_cutRoute from './routes/evaluative_cutRoute.js';
+import debtorsRoutes from './routes/debtorsRoute.js';
 
 dotenv.config();
 
@@ -31,7 +32,7 @@ app.use(cors());
 app.use(express.json());
 
 // rutas
-app.use('/api/tutors', tutorRoutes); // usa tu router
+app.use('/api/tutors', tutorRoutes);
 app.use('/api/academic-data', academicDataRoutes);
 app.use('/api/discounts', discountRoutes);
 app.use('/api/grades', gradeRoutes);
@@ -46,11 +47,11 @@ app.use('/api/teacher-classes', teacherClassesRoutes);
 app.use('/api/teachers', teachersRoutes);
 app.use('/api/tuitions', tuitionsRoutes);
 app.use('/api/assistances', assistancesRoutes);
-app.use('/api/users',usersRoute);
-app.use('/api/acta',actaRoute);
-app.use('/api/evaluative_cut',evaluative_cutRoute);
+app.use('/api/users', usersRoute);
+app.use('/api/acta', actaRoute);
+app.use('/api/evaluative_cut', evaluative_cutRoute);
+app.use('/api/debtors', debtorsRoutes);
 
-// Ruta base
 app.get('/', (req, res) => {
   res.send('Server is working!');
 });

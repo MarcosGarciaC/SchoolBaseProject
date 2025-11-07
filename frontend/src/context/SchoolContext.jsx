@@ -154,6 +154,22 @@ const SchoolContextProvider = (props) => {
     }
   };
 
+    // Debtors with details by student
+  const [studentDebtors, setStudentDebtors] = useState(null);
+
+  const fetchStudentDebtors = async (studentId) => {
+    if (!studentId) return console.warn('fetchStudentDebtors: studentId is required');
+    try {
+      const endpoint = `${url}/api/debtors/details/student/${encodeURIComponent(String(studentId).trim())}`;
+      const response = await axios.get(endpoint);
+      setStudentDebtors(response.data || []);
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching debtor details by student:', error);
+      setStudentDebtors([]);
+      return [];
+    }
+  };
 
   const contextValue = {
     studentClasses,
@@ -175,7 +191,9 @@ const SchoolContextProvider = (props) => {
     studentDiscounts,
     fetchStudentDiscounts,
     lastTuitionAndPayments,
-    fetchLastTuitionAndPayments 
+    fetchLastTuitionAndPayments,
+    studentDebtors,
+    fetchStudentDebtors
   };
 
   return (

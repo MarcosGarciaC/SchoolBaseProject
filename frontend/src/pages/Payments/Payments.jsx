@@ -4,22 +4,24 @@ import { SchoolContext } from '../../context/SchoolContext.jsx';
 
 const Payments = () => {
   const { lastTuitionAndPayments, fetchLastTuitionAndPayments } = useContext(SchoolContext);
-
+  const { studentDebtors, fetchStudentDebtors } = useContext(SchoolContext);
   // Puedes reemplazar este id con el del estudiante logueado
-  const studentId = 1;
+  const studentId = localStorage.getItem('studentID');
 
   useEffect(() => {
     fetchLastTuitionAndPayments(studentId);
+    fetchStudentDebtors(studentId);
   }, [studentId]);
 
   const tuition = lastTuitionAndPayments?.tuition;
   const payments = tuition?.payments || [];
+  const debtor = studentDebtors?.[0] || {};
 
   return (
     <div className='payments-box'>
       {/* --- MATRÍCULA --- */}
       <div className="tuition-info__box">
-        <h1>Matricula del año 2025</h1>
+        <h1>Matricula del año {tuition?.tuition_date || 'No registrada'}</h1>
 
         <div className="tuition-details">
           <div className="tuition-details__left">
@@ -32,7 +34,7 @@ const Payments = () => {
           </div>
         </div>
 
-        {/* --- Tabla de aranceles (SIN CAMBIOS) --- */}
+        {/* --- Tabla de aranceles --- */}
         <div className="tuition-table__wrapper">
           <table>
             <thead>
@@ -46,27 +48,59 @@ const Payments = () => {
             <tbody>
               <tr>
                 <td>Biblioteca</td>
-                <td><span className="status-badge status-present">{tuition?.tuitions?.library ? 'Pagado' : 'Pendiente'}</span></td>
-                <td>$10</td>
-                <td>{tuition?.tuitions?.library ? '$10' : '$0'}</td>
+                <td>
+                  <span
+                    className={`status-badge ${
+                      (debtor.library || 0) === 0 ? 'status-present' : 'status-absent'
+                    }`}
+                  >
+                    {(debtor.library || 0) === 0 ? 'Pagado' : 'Pendiente'}
+                  </span>
+                </td>
+                <td>${tuition?.tuitions?.library || 0}</td>
+                <td>${(tuition?.tuitions?.library || 0) - (debtor.library || 0)}</td>
               </tr>
               <tr>
-                <td>Mobiliario</td>
-                <td><span className="status-badge status-present">{tuition?.tuitions?.forniture ? 'Pagado' : 'Pendiente'}</span></td>
-                <td>$20</td>
-                <td>{tuition?.tuitions?.forniture ? '$20' : '$0'}</td>
+                <td>Infraestructura</td>
+                <td>
+                  <span
+                    className={`status-badge ${
+                      (debtor.forniture || 0) === 0 ? 'status-present' : 'status-absent'
+                    }`}
+                  >
+                    {(debtor.forniture || 0) === 0 ? 'Pagado' : 'Pendiente'}
+                  </span>
+                </td>
+                <td>${tuition?.tuitions?.forniture || 0}</td>
+                <td>${(tuition?.tuitions?.forniture || 0) - (debtor.forniture || 0)}</td>
               </tr>
               <tr>
                 <td>Tecnología</td>
-                <td><span className="status-badge status-present">{tuition?.tuitions?.technology ? 'Pagado' : 'Pendiente'}</span></td>
-                <td>$10</td>
-                <td>{tuition?.tuitions?.technology ? '$10' : '$0'}</td>
+                <td>
+                  <span
+                    className={`status-badge ${
+                      (debtor.technology || 0) === 0 ? 'status-present' : 'status-absent'
+                    }`}
+                  >
+                    {(debtor.technology || 0) === 0 ? 'Pagado' : 'Pendiente'}
+                  </span>
+                </td>
+                <td>${tuition?.tuitions?.technology || 0}</td>
+                <td>${(tuition?.tuitions?.technology || 0) - (debtor.technology || 0)}</td>
               </tr>
               <tr>
                 <td>Seguro Escolar</td>
-                <td><span className="status-badge status-present">{tuition?.tuitions?.school_ensurance ? 'Pagado' : 'Pendiente'}</span></td>
-                <td>$5</td>
-                <td>{tuition?.tuitions?.school_ensurance ? '$5' : '$0'}</td>
+                <td>
+                  <span
+                    className={`status-badge ${
+                      (debtor.ensurance || 0) === 0 ? 'status-present' : 'status-absent'
+                    }`}
+                  >
+                    {(debtor.ensurance || 0) === 0 ? 'Pagado' : 'Pendiente'}
+                  </span>
+                </td>
+                <td>${tuition?.tuitions?.school_ensurance || 0}</td>
+                <td>${(tuition?.tuitions?.school_ensurance || 0) - (debtor.ensurance || 0)}</td>
               </tr>
             </tbody>
           </table>
