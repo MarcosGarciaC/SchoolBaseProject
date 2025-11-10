@@ -168,3 +168,25 @@ export async function getAssistancesByStudentAndClass(req, res) {
     });
   }
 }
+
+import { getAssistancesByClassForCurrentYear } from "../services/assistancesService.js";
+
+export async function getAssistancesByClassCurrentYear(req, res) {
+  try {
+    const { className } = req.params;
+
+    if (!className) {
+      return res.status(400).json({ error: "El parámetro className es obligatorio." });
+    }
+
+    const assistances = await getAssistancesByClassForCurrentYear(className);
+
+    return res.status(200).json(assistances);
+  } catch (error) {
+    console.error("Error en getAssistancesByClassCurrentYear:", error);
+    return res.status(500).json({
+      error: "Error al obtener asistencias por clase y año actual",
+      details: error.message,
+    });
+  }
+}

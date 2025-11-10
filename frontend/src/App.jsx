@@ -51,16 +51,9 @@ function App() {
         )}
         <main className="app-content">
           <Routes>
-            <Route
-              path="/login"
-              element={
-                isLoggedIn ? (
-                  <Navigate to="/" replace />
-                ) : (
-                  <LoginPage onLoginSuccess={handleLoginSuccess} />
-                )
-              }
-            />
+            <Route path="/login" element={ isLoggedIn ? ( <Navigate to="/" replace /> ) : 
+            (<LoginPage onLoginSuccess={handleLoginSuccess} />) }/>
+           
             <Route
               path="/"
               element={

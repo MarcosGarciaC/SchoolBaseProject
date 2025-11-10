@@ -5,9 +5,17 @@ import { SchoolContext } from '../../context/SchoolContext.jsx'
 
 const ClassAssignments = () => {
   const location = useLocation()
-  const { classAssignments, fetchClassAssignments, studentClasses } = useContext(SchoolContext)
+  const { 
+    classAssignments, 
+    fetchClassAssignments, 
+    studentClasses,
+    teachersInfo,
+    fetchTeacherInfo 
+  } = useContext(SchoolContext)
+
   const [className, setClassName] = useState('')
   const [selectedCut, setSelectedCut] = useState('')
+  const [teacherData, setTeacherData] = useState(null)
 
   useEffect(() => {
     const stateName = location.state && location.state.className
@@ -16,14 +24,27 @@ const ClassAssignments = () => {
     const name = stateName || queryName || ''
     setClassName(name)  
 
-    // prefer student id persisted in localStorage (set in StudentDashboard)
     const studentId = Number(localStorage.getItem('student_id')) || studentClasses?.studentid || studentClasses?.id || studentClasses?.student_id || 1;
     if (studentId) {
       fetchClassAssignments(studentId, name)
     }
+
+    const school_levelId = localStorage.getItem('school_level')
+    if (school_levelId && !teachersInfo) {
+      fetchTeacherInfo(school_levelId)
+    }
   }, [location, studentClasses])
 
-  // derived id for links and other uses (falls back to class/context values)
+  useEffect(() => {
+    if (teachersInfo && className) {
+      // Buscar maestro que tenga esta clase asignada
+      const teacher = teachersInfo.find(t =>
+        t.classes?.some(c => c.class_name?.toLowerCase() === className.toLowerCase())
+      )
+      setTeacherData(teacher || null)
+    }
+  }, [teachersInfo, className])
+
   const currentStudentId = Number(localStorage.getItem('student_id')) || studentClasses?.studentid || studentClasses?.id || studentClasses?.student_id || 1;
 
   const normalize = (s) => (s || '').toString().toLowerCase().replace(/\s+/g, '')
@@ -60,7 +81,6 @@ const ClassAssignments = () => {
       displayPercentNumber = avgPercent
     } else {
       noteDisplay = sumMax > 0 ? `${sumGrades}/${100} pts` : `${sumGrades} pts`
-      // compute percent for selected cut when possible
       if (sumMax > 0) displayPercentNumber = Math.round((sumGrades / sumMax) * 100)
       else displayPercentNumber = Math.round(sumGrades / filteredGrades.length)
     }
@@ -70,16 +90,26 @@ const ClassAssignments = () => {
     <div className='assignments-dashboard'>
       <div className="general-info__class">
         <h1>{className || 'Clase'}</h1>
-        {/* Link to Assistances page passing className and studentId via state */}
-        <div style={{marginLeft: 16}}>
-        </div>
+
         <div className="side-info__class">
           <h2 className={displayPercentNumber !== null ? (displayPercentNumber < 60 ? 'note-low' : 'note-high') : ''}>
             Nota: <strong>{noteDisplay}</strong>
           </h2>
-          <h2>Maestro: {classAssignments?.grades && classAssignments.grades[0]?.class?.name ? 'Ver en detalle' : 'N/A'}</h2>
+          {teacherData ? (
+          <div className="teacher-mini">
+            <h2 className="teacher-name">
+              <strong>{teacherData.first_name} {teacherData.last_name}</strong>
+            </h2>
+            {teacherData.email_address && teacherData.email_address.includes('@gmail.com') && (
+              <p className="teacher-email">{teacherData.email_address}</p>
+            )}
+          </div>
+        ) : (
+          <p className="teacher-mini">Maestro: N/A</p>
+        )}
         </div>
       </div>
+
       <div className="evaluation-cut">
         <label htmlFor="cutSelect" style={{marginRight:8, fontWeight:600}}>Filtrar por corte:</label>
         <select id="cutSelect" value={selectedCut} onChange={e => setSelectedCut(e.target.value)}>
@@ -91,11 +121,11 @@ const ClassAssignments = () => {
         </select>
         <Link to="/assistances" state={{ className, studentId: currentStudentId }} className="btn-link">Ver asistencias</Link>
       </div>
+
       <div className='assignments-grid'>
         <div className="important-info__class">
           {(!selectedCut && classAssignments?.grades?.length) ? (
             <ul>
-              {/* Render aggregated rows per partial when viewing 'Todos' */}
               {['I P', 'II P', 'III P', 'IV P'].map(pk => {
                 const gradesFor = (classAssignments.grades || []).filter(g => normalize(g.evaluativeCut || g.evaluative_cut) === normalize(pk))
                 const sum = gradesFor.reduce((s, g) => s + (Number(g.grade) || 0), 0)

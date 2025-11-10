@@ -4,6 +4,14 @@
   align-items: center;
   padding-left: 50px;
   padding-right: 50px;
+  background-color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  position: sticky;
+  z-index: 1000;
+  top: 10px;
+  margin-left: 35px;
+  margin-right: 35px;
+  border-radius: 20px;
 }
 
 .header-action__list {
@@ -18,7 +26,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #ECEBF1;
   border-radius: 50%;
   height: 44px;
   width: 44px;
@@ -51,6 +58,15 @@
     padding: 0 20px 0 20px;
     max-width: 100%;
     align-items: center;
+    background-color: transparent;
+    box-shadow: none;
+    position: inherit;
+    z-index: 0;
+    top: 10px;
+    margin-left: 10px;
+    margin-right: 10px;
+    border-radius: 50px;
+
   }
   
   .flex svg {

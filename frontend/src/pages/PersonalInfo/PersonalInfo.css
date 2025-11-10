@@ -11,48 +11,93 @@
   color: #2b2b2b;
 }
 
-hr {
-  border: none; /* Remove default border */
-  border-top: 2px solid #ccc; /* Add a solid top border */
-  margin: 20px 0; /* Add vertical spacing */
-  border-radius: 50%;
-}
-
-
 .heading-info{
   display:flex;
   gap: 32px;
   align-items:center;
   margin-bottom:12px;
 }
-.heading-info h1{ font-size:32px; margin:0; font-weight:700; font-family: 'Montserrat', 'Inter', sans-serif;}
-.status{ display:flex; align-items:center; gap:10px }
-.status-dot{ width:10px; height:10px; background:#16a34a; border-radius:50% }
-.active_-inactive{ margin:0; font-weight: 500; font-size:24px; color:#6b7280 }
+.heading-info h1{ 
+  font-size:32px; 
+  margin:0; 
+  font-weight:700; 
+  font-family: 'Montserrat', 'Inter', sans-serif;
+}
 
-.specific-info{ display:flex; gap:32px; margin-bottom:18px }
-.specific-info p{ margin:6px 0; color:#4b5563 }
+.status{ 
+  display:flex; 
+  align-items:center; 
+  gap:10px
+}
 
-.information-apart{ padding-top:6px }
+.active_-inactive{ 
+  margin:0; 
+  font-weight: 500; 
+  font-size:24px; 
+  color:#6b7280 
+}
 
-.personal-form{ display:flex; flex-direction:column; gap:18px }
-.form-row{ display:flex; gap:18px }
-.form-group{ flex:1; display:flex; flex-direction:column }
-.form-group.full-width{ flex:1 1 100% }
-.form-group label{ font-size:16px; color:#374151; margin-bottom:8px }
+.specific-info{ 
+  display:flex; 
+  gap:32px; 
+  margin-bottom:18px;
+  background-color: #D7E7FF;
+  box-shadow: 0 5px rgba(0, 0, 0, 0.08);
+  border-radius: 25px;
+  padding-left: 20px;
+  padding-bottom: 5px;
+  padding-top: 5px;
+}
+.specific-info p{ 
+  margin:6px 0; 
+  color:#4b5563 
+}
+
+.information-apart{ 
+  padding-top:6px 
+}
+
+.personal-form{ 
+  display:flex; 
+  flex-direction:column; 
+  gap:18px 
+}
+.form-row{ 
+  display:flex; 
+  gap:18px 
+}
+.form-group{ 
+  flex:1; 
+  display:flex; 
+  flex-direction:column 
+}
+.form-group.full-width{ 
+  flex:1 1 100% 
+}
+.form-group label{ 
+  font-size:16px; 
+  color:#374151; 
+  margin-bottom:8px 
+}
 .form-group input,
 .form-group textarea{
   background:#fff;
   border:1px solid #e6e1e1;
   border-radius:10px;
   padding:12px 16px;
-  box-shadow: 0 6px 10px rgba(0,0,0,0.06);
+  box-shadow: 0 5px rgba(0, 0, 0, 0.08);
   font-size:15px;
   outline:none;
   transition: box-shadow .12s ease, border-color .12s ease;
 }
-.form-group textarea{ resize:vertical; min-height:44px; }
-.form-group input:focus, .form-group textarea:focus{ border-color:#c4b7b8; box-shadow:0 8px 18px rgba(0,0,0,0.08) }
+.form-group textarea{ 
+  resize:vertical; 
+  min-height:44px; 
+}
+.form-group input:focus, .form-group textarea:focus{ 
+  border-color:#c4b7b8; 
+  box-shadow:0 8px 18px rgba(0,0,0,0.08) 
+}
 
 /* small screens: stack fields */
 @media (max-width: 780px){
@@ -66,12 +111,29 @@ hr {
 
 }
 
-.tutors-section label{ margin-bottom:10px }
-.tutor-row{ display:flex; gap:12px; margin-bottom:10px }
-.tutor-row .tutor-name{ flex:2 }
-.tutor-row .tutor-phone{ flex:1 }
-.tutor-name, .tutor-phone{ border-radius:10px; padding:10px 12px; border:1px solid #e6e1e1; box-shadow:0 6px 10px rgba(0,0,0,0.06) }
+.tutors-section label{ 
+  margin-bottom:10px 
+}
+.tutor-row{ 
+  display:flex; 
+  gap:12px; 
+  margin-bottom:10px 
+}
+.tutor-row .tutor-name{ 
+  flex:2 
+}
+.tutor-row .tutor-phone{ 
+  flex:1 
+}
+.tutor-name, .tutor-phone{ 
+  border-radius:10px; 
+  padding:10px 12px; 
+  border:1px solid #e6e1e1; 
+  box-shadow:0 6px 10px rgba(0,0,0,0.06) 
+}
 
 @media (max-width: 780px){
-  .tutor-row{ flex-direction:column }
+  .tutor-row{ 
+    flex-direction:column 
+  }
 }

@@ -1,0 +1,85 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+
+.sidebar-box {
+  background-color: #3E7A7A;
+  border-radius: 13px;
+  position: fixed;
+  top: 15px;
+  bottom: 15px;
+  left: 15px;
+  width: 210px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.sidebar-box__items {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  width: 100%;
+  padding-left: 18px;
+  padding-right: 18px;
+}
+
+/* 🔹 Cambios principales aquí */
+.sidebar-box__list {
+  list-style: none;
+  width: 100%;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; /* <-- alineación a la izquierda */
+}
+
+/* 🔹 Los ítems ya no estarán centrados horizontalmente */
+.sidebar-box__item {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  margin: 6px 0;
+}
+
+.sidebar-box__link {
+  text-decoration: none;
+  color: white;
+  font-size: 14px;
+  font-family: "Inter", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  padding: 9px 18px;
+  width: 100%;
+  text-align: left; 
+}
+
+.sidebar-box__link.active {
+  background-color: white;
+  border-radius: 7px;
+  color: #3E7A7A;
+}
+
+.sidebar-box__logout-button {
+  background-color: #FFFFFF;
+  color: #3E7A7A;
+  border: none;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 14px;
+  font-family: "Inter", sans-serif;
+  font-weight: 500;
+  margin: 0 auto 15px;
+  padding: 9px 18px;
+  cursor: pointer;
+  width: 100%;
+  height: 35px;
+}

@@ -4,12 +4,13 @@ import HomeIcon from '../../assets/HomeIcon.jsx';
 import ProfileIcon from '../../assets/ProfileIcon.jsx';
 import TeachersData from '../../assets/TeachersData.jsx';
 import LogoutIcon from '../../assets/LogoutIcon.jsx';
+import BillIcon from '../../assets/BillIcon.jsx'
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 
 const Sidebar = ({ isOpen = false }) => {
   const [activeLink, setActiveLink] = useState('home');
-  const { logout } = useContext(AuthContext); // Usa el logout del contexto
+  const { logout } = useContext(AuthContext); 
   const navigate = useNavigate();
 
   const handleLinkClick = (linkName) => {
@@ -17,18 +18,14 @@ const Sidebar = ({ isOpen = false }) => {
   };
 
   const handleLogout = () => {
-    // Usa la función logout del contexto que limpia todo
     logout();
     
-    // Limpia todos los datos de localStorage
     localStorage.removeItem('isLoggedIn');
     localStorage.removeItem('studentID');
     localStorage.removeItem('user');
     
-    // Redirige al login
     navigate('/login');
     
-    // Opcional: recargar la página para limpiar completamente el estado
     window.location.reload();
   };
 
@@ -49,7 +46,7 @@ const Sidebar = ({ isOpen = false }) => {
             </Link>
           </li>
 
-          <li className="sidebar-box__item">
+          {/*<li className="sidebar-box__item">
             <Link
               to="/teachers"
               className={`sidebar-box__link ${
@@ -60,7 +57,7 @@ const Sidebar = ({ isOpen = false }) => {
               <TeachersData width={13} height={13} color="#000" />
               <span>Maestros</span>
             </Link>
-          </li>
+          </li>*/}
 
           <li className="sidebar-box__item">
             <Link
@@ -82,7 +79,7 @@ const Sidebar = ({ isOpen = false }) => {
               }`}
               onClick={() => handleLinkClick('pagos')}
             >
-              <ProfileIcon width={13} height={13} color="#000" />
+              <BillIcon width={13} height={13} color="#000" />
               <span>Pagos</span>
             </Link>
           </li>

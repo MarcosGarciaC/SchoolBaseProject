@@ -1,0 +1,237 @@
+.dashboard-box {
+  padding: 30px;
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 25px;
+}
+
+/* Contenedor general */
+.class-info {
+  display: flex;
+  gap: 25px;
+  align-items: flex-start;
+  width: 500px;
+  height: 200px;
+}
+
+/* Caja principal */
+.info-box {
+  background-color: #FBF9FF;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  padding: 25px;
+  flex: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.box-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.box-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #222;
+}
+
+.dots {
+  font-size: 18px;
+  color: #999;
+}
+
+/* Gráficos circulares */
+.gender-info__box {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 30px;
+}
+
+.gender-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.chart-container {
+  width: 100px;
+  height: 100px;
+}
+
+.gender-label {
+  font-size: 14px;
+  color: #666;
+}
+
+.male-color {
+  color: #B9B3FF;
+}
+
+.female-color {
+  color: #FFE083;
+}
+
+/* Tarjetas laterales */
+.quantity-info__box {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.stat-card {
+  border-radius: 16px;
+  padding: 13px;
+  width: 160px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.stat-card.yellow {
+  background-color: #FFE083;
+}
+
+.stat-card.purple {
+  background-color: #D8D1FF;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-header h4 {
+  font-size: 14px;
+  color: #333;
+}
+
+.stat-card h2 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #333;
+  margin-top: 10px;
+}
+
+/* === SECCIÓN DE TABLA DE ASISTENCIAS === */
+
+.attendance-section {
+  margin-top: 40px;
+  background-color: #fff;
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.attendance-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.attendance-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+.attendance-tools {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.date-btn {
+  border: none;
+  background-color: #F5F4F9;
+  padding: 8px 12px;
+  gap:5px;
+  border-radius: 8px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  display: flex;
+  font-size: 14px;
+  color: gray;
+}
+
+.search-wrapper_tb{
+  display: flex;
+  align-items: center;
+  background-color: #F5F4F9;
+  border-radius: 34px;
+  padding: 8px 12px;
+  gap: 8px;
+}
+
+.search-box_tb {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: #333;
+  width: 110px;
+}
+
+/* Tabla */
+.attendance-table {
+  width: 100%;
+  border-collapse: separate; /* Cambia collapse → separate */
+  border-spacing: 0; /* Elimina los espacios entre celdas */
+  font-size: 14px;
+  border: 0.1px solid #D1D1D1;
+  border-radius: 10px;
+  overflow: hidden; /* Asegura que las esquinas redondeadas se apliquen visualmente */
+}
+
+.attendance-table thead {
+  background-color: #EDF9FD;
+}
+
+.attendance-table th{
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  color: black;
+  font-weight: 400;
+}
+
+.attendance-table td {
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  color: #AAADAD;
+  font-weight: 400;
+}
+.student-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+.actions button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: #777;
+  margin-right: 8px;
+}
+
+.actions button:hover {
+  color: #333;
+}

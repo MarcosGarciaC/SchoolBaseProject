@@ -1,13 +1,13 @@
 import React, { useEffect, useContext, useState } from 'react';
 import './StudentDashboard.css';
 import { SchoolContext } from '../../context/SchoolContext.jsx';
-import { Link } from 'react-router-dom'
-import axios from 'axios'
+import { Link } from 'react-router-dom';
+import axios from 'axios';
 
 const StudentDashboard = () => {
-  const { studentClasses, fetchStudentClasses } = useContext(SchoolContext);
+  const { studentClasses, fetchStudentClasses, guiderTeacher, fetchGuiderTeacher } = useContext(SchoolContext);
   const STUDENT_ID = localStorage.getItem('studentID');
-  const [classNotes, setClassNotes] = useState({})
+  const [classNotes, setClassNotes] = useState({});
   const apiUrl = import.meta.env.VITE_LOCAL_HOST_API_URL;
 
   useEffect(() => {
@@ -16,71 +16,113 @@ const StudentDashboard = () => {
   }, []);
 
   useEffect(() => {
-    if (!studentClasses || !studentClasses.classes) return
-    const studentId = STUDENT_ID
-    const classes = studentClasses.classes
+    if (studentClasses?.school_levelid) {
+      localStorage.setItem('school_level', studentClasses.school_levelid);
+      fetchGuiderTeacher(studentClasses.school_levelid);
+    }
+  }, [studentClasses]);
+
+  useEffect(() => {
+    if (!studentClasses || !studentClasses.classes) return;
+    const studentId = STUDENT_ID;
+    const classes = studentClasses.classes;
     const fetchForClass = async (className) => {
       try {
-        const endpoint = `${apiUrl}/api/grade-classes/student/${studentId}/latest?className=${encodeURIComponent(String(className).trim())}`
-        const res = await axios.get(endpoint)
-        const payload = res.data || {}
-        const grades = Array.isArray(payload.grades) ? payload.grades : Array.isArray(payload) ? payload : (payload.data && Array.isArray(payload.data.grades) ? payload.data.grades : [])
-        if (!grades || !grades.length) return { className, note: 'N/A', count: 0 }
-        const sumGrades = grades.reduce((s, g) => s + (Number(g.grade) || 0), 0)
-        const sumMax = grades.reduce((s, g) => s + (Number(g.gradeMax) || Number(g.grade_max) || 0), 0)
-        let percent = 0
-        if (sumMax > 0) percent = Math.round((sumGrades / 100) * 100)
-        else percent = Math.round(sumGrades / grades.length || 0)
-        return { className, note: `${percent}%`, count: grades.length }
+        const endpoint = `${apiUrl}/api/grade-classes/student/${studentId}/latest?className=${encodeURIComponent(String(className).trim())}`;
+        const res = await axios.get(endpoint);
+        const payload = res.data || {};
+        const grades = Array.isArray(payload.grades)
+          ? payload.grades
+          : Array.isArray(payload)
+            ? payload
+            : payload.data?.grades || [];
+        if (!grades || !grades.length) return { className, note: 'N/A', count: 0 };
+        const sumGrades = grades.reduce((s, g) => s + (Number(g.grade) || 0), 0);
+        const sumMax = grades.reduce((s, g) => s + (Number(g.gradeMax) || Number(g.grade_max) || 0), 0);
+        let percent = 0;
+        if (sumMax > 0) percent = Math.round((sumGrades / 100) * 100);
+        else percent = Math.round(sumGrades / grades.length || 0);
+        return { className, note: `${percent}%`, count: grades.length };
       } catch (err) {
-        console.error('Error fetching grades for class', className, err)
-        return { className, note: 'N/A', count: 0 }
+        console.error('Error fetching grades for class', className, err);
+        return { className, note: 'N/A', count: 0 };
       }
-    }
+    };
 
-    Promise.all(classes.map(c => fetchForClass(c.class_name))).then(results => {
-      const map = {}
-      results.forEach(r => { if (r) map[r.className] = r.note })
-      setClassNotes(map)
-    })
-  }, [studentClasses])
+    Promise.all(classes.map((c) => fetchForClass(c.class_name))).then((results) => {
+      const map = {};
+      results.forEach((r) => {
+        if (r) map[r.className] = r.note;
+      });
+      setClassNotes(map);
+    });
+  }, [studentClasses]);
 
   if (!studentClasses) {
     return <div className="loading-spinner"></div>;
   }
 
-  localStorage.setItem('school_level', studentClasses.school_levelid);
-  localStorage.setItem('student_id', String(STUDENT_ID));
-
   return (
     <div>
       <div className="dashboard">
+        {/* 🔹 Maestro Guía con estilo general-info */}
+        <div className="guider-info general-info">
+          <div className="page-title">
+            <h2>MAESTRO GUÍA</h2>
+          </div>
+
+          {guiderTeacher ? (
+            <div className="guider-details">
+              {/*<div className="circle-image-wrapper">
+                <img className='teacher-image' alt={guiderTeacher.photo} src={guiderTeacher.photo} />
+              </div>*/}
+              <div className="details">
+                <p><strong>Nombre:</strong> {guiderTeacher.fullName || 'N/A'}</p>
+                <p><strong>Teléfono:</strong> {guiderTeacher.phoneNumber || 'N/A'}</p>
+                <p><strong>Correo:</strong> {guiderTeacher.email || 'N/A'}</p>
+              </div>
+            </div>
+          ) : (
+            <p className="no-guider">No hay maestro guía asignado</p>
+          )}
+        </div>
+
         <div className="classes-dashboard">
+          {/* Barra de búsqueda */}
           <div className="search-wrapper">
             <input className="search-box" placeholder="Busca una clase" />
             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" className="bi bi-search" viewBox="0 0 16 16">
               <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
             </svg>
           </div>
+
+          {/* Mensaje de bienvenida */}
           <div className="info-dashboard">
             <h1>Bienvenido {studentClasses.first_name}!</h1>
           </div>
+
+
+
+          {/* 🔹 Clases del estudiante */}
           <div className="classes-list">
             {studentClasses.classes.map((classItem) => (
               <div key={classItem.class_id} className="class-card">
                 <div className="circle-gradient-wrapper">
                   <div className="circle-gradient"></div>
-                  <p className='p-signatures'>{classNotes[classItem.class_name] || '—'}</p>
+                  <p className="p-signatures">{classNotes[classItem.class_name] || '—'}</p>
                 </div>
                 <div className="classes-data">
-                  <p className='p-name'>{classItem.class_name}</p>
-                  <Link to="/assignments" state={{ className: classItem.class_name }}>Ver detalles de notas</Link>
+                  <p className="p-name">{classItem.class_name}</p>
+                  <Link to="/assignments" state={{ className: classItem.class_name }}>
+                    Ver detalles de notas
+                  </Link>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
+        {/* 🔹 Promedio general */}
         <div className="avg-grade">
           <h2>Promedio Actual</h2>
           <div className="avg-grade__note">
@@ -89,12 +131,11 @@ const StudentDashboard = () => {
                 const entries = Object.entries(classNotes)
                   .map(([className, note]) => ({
                     className,
-                    value: parseFloat(String(note).replace('%', ''))
+                    value: parseFloat(String(note).replace('%', '')),
                   }))
-                  .filter(n => !isNaN(n.value));
+                  .filter((n) => !isNaN(n.value));
 
                 if (!entries.length) return '—';
-
                 const avg = Math.round(entries.reduce((s, v) => s + v.value, 0) / entries.length);
                 return `${avg}%`;
               })()}
@@ -106,9 +147,9 @@ const StudentDashboard = () => {
               const entries = Object.entries(classNotes)
                 .map(([className, note]) => ({
                   className,
-                  value: parseFloat(String(note).replace('%', ''))
+                  value: parseFloat(String(note).replace('%', '')),
                 }))
-                .filter(n => !isNaN(n.value));
+                .filter((n) => !isNaN(n.value));
 
               if (!entries.length) {
                 return (
@@ -133,8 +174,6 @@ const StudentDashboard = () => {
             })()}
           </div>
         </div>
-
-
       </div>
     </div>
   );

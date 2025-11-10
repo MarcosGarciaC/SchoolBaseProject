@@ -11,6 +11,7 @@ import {
   getAssistancesByStudent,
   getAssistancesByClass,
   getAssistancesByStudentAndClass,
+  getAssistancesByClassCurrentYear,
 } from '../controllers/assistanceController.js'
 
 
@@ -22,6 +23,8 @@ router.get("/report/by-date", getAssistancesReportByDate);
 router.get("/student/:studentID", getAssistancesByStudent);
 router.get("/class/:className", getAssistancesByClass);
 router.get('/report-class-student/:studentid/:class_name',getAssistancesByStudentAndClass)
+router.get("/class/:className/current-year", getAssistancesByClassCurrentYear);
+
 // CRUD de asistencias
 router.get('/', getAssistances)
 router.get('/:id', getAssistance)

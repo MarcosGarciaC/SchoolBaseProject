@@ -107,22 +107,6 @@ const PersonalInfo = () => {
                       value={`${tutor.first_name || ''} ${tutor.middle_name || ''} ${tutor.last_name || ''} ${tutor.second_last_name || ''}`.trim()}
                       readOnly
                     />
-                    <input
-                      className="tutor-phone"
-                      value={tutor.phone_number || ''}
-                      readOnly
-                    />
-                    <input
-                      className="tutor-phone"
-                      value={tutor.email_address || ''}
-                      readOnly
-                    />
-                    <input
-                      className="tutor-phone"
-                      value={tutor.relationship || ''}
-                      readOnly
-                    />
-                    <hr/>
                   </div>
                   
                 ))
