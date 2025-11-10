@@ -446,14 +446,15 @@ export async function getAssistancesWithDetailsByStudentAndClass(studentID, clas
 
 
 //asistencias por clase
-export async function getAssistancesByClassForCurrentYear(className) {
-  console.log("Iniciando getAssistancesByClassForCurrentYear...");
+// services/assistancesService.js
+export async function getAssistancesByLevelClassIdForCurrentYear(levelClassId, startDate = null, endDate = null) {
+  console.log(`Buscando asistencias para level_classesID=${levelClassId}...`);
 
   try {
-    const currentYear = new Date().getFullYear();
+    // Fecha actual (por defecto si no se pasa rango)
     const today = new Date().toISOString().split("T")[0];
 
-    // 1️⃣ Obtener todos los estudiantes matriculados este año en la clase específica
+    // 1️⃣ Obtener todas las matrículas de la clase
     const { data: tuitions, error: tuitionsError } = await supabase
       .from("student_tuitions")
       .select(`
@@ -470,29 +471,33 @@ export async function getAssistancesByClassForCurrentYear(className) {
           grade,
           level,
           level_classes (
+            level_classesid,
             class_name
           )
         )
       `)
-      .eq("school_levels.level_classes.class_name", className);
+      .eq("school_levels.level_classes.level_classesid", levelClassId)
+      .order("tuition_date", { ascending: false });
 
     if (tuitionsError) throw tuitionsError;
-
-    // Filtrar solo matrículas del año actual
-    const currentYearTuitions = (tuitions || []).filter((item) => {
-      const year = new Date(item.tuition_date).getFullYear();
-      return year === currentYear;
-    });
-
-    const studentIds = currentYearTuitions.map((t) => t.studentid);
-
-    if (studentIds.length === 0) {
-      console.warn("No hay estudiantes matriculados este año en esta clase.");
+    if (!tuitions || tuitions.length === 0) {
+      console.warn("No hay matrículas en esta clase.");
       return [];
     }
 
-    // 2️⃣ Obtener asistencias de esos estudiantes, de la clase y año actual
-    const { data: assistances, error: assistancesError } = await supabase
+    // 2️⃣ Filtrar solo la última matrícula por estudiante
+    const latestTuitionsMap = new Map();
+    for (const t of tuitions) {
+      if (!latestTuitionsMap.has(t.studentid)) {
+        latestTuitionsMap.set(t.studentid, t);
+      }
+    }
+
+    const latestTuitions = Array.from(latestTuitionsMap.values());
+    const studentIds = latestTuitions.map((t) => t.studentid);
+
+    // 3️⃣ Obtener asistencias filtradas por clase y fecha
+    let query = supabase
       .from("assistances")
       .select(`
         assistanceid,
@@ -503,67 +508,66 @@ export async function getAssistancesByClassForCurrentYear(className) {
           tuition_date
         ),
         level_classes (
+          level_classesid,
           class_name
         )
       `)
-      .eq("level_classes.class_name", className);
+      .eq("level_classes.level_classesid", levelClassId);
 
+    // 🗓️ Agregar filtro de fecha (si se pasa)
+    if (startDate && endDate) {
+      query = query.gte("assistance_date", startDate).lte("assistance_date", endDate);
+      console.log(`Filtrando asistencias entre ${startDate} y ${endDate}`);
+    } else if (startDate) {
+      query = query.eq("assistance_date", startDate);
+      console.log(`Filtrando asistencias en la fecha exacta: ${startDate}`);
+    }
+
+    const { data: assistances, error: assistancesError } = await query;
     if (assistancesError) throw assistancesError;
 
-    // Filtrar solo asistencias del año actual
-    const currentYearAssistances = (assistances || []).filter((a) => {
-      const year = new Date(a.student_tuitions?.tuition_date).getFullYear();
-      return year === currentYear;
-    });
-
-    // 3️⃣ Combinar datos
-    const result = currentYearTuitions.map((t) => {
+    // 4️⃣ Combinar datos
+    const result = latestTuitions.map((t) => {
       const student = t.students;
       const level = t.school_levels;
-      const assistanceToday = currentYearAssistances.find(
-        (a) =>
-          a.student_tuitions?.studentid === t.studentid &&
-          a.assistance_date === today
-      );
+      const classInfo = level?.level_classes;
+
+      const studentAssistances = (assistances || [])
+        .filter((a) => a.student_tuitions?.studentid === t.studentid)
+        .sort((a, b) => new Date(b.assistance_date) - new Date(a.assistance_date));
+
+      const latestAssistance = studentAssistances[0];
 
       const fullName = [
         student?.first_name,
         student?.middle_name,
         student?.last_name,
         student?.second_last_name,
-      ]
-        .filter(Boolean)
-        .join(" ");
+      ].filter(Boolean).join(" ");
 
       return {
         studentid: t.studentid,
         fullName: fullName || "No registrado",
         grade: level?.grade || "N/A",
         level: level?.level || "N/A",
-        className: className,
+        className: classInfo?.class_name || "N/A",
         tuitionDate: t.tuition_date,
-        assistanceDate: assistanceToday?.assistance_date || today,
-        status: assistanceToday
-          ? assistanceToday.status
+        lastAssistanceDate: latestAssistance?.assistance_date || "Sin registros",
+        status: latestAssistance
+          ? latestAssistance.status
             ? "Presente"
             : "Ausente"
-          : "Sin registrar hoy",
+          : "Sin registrar",
       };
     });
 
-    console.log(
-      `Clase "${className}" — ${result.length} estudiantes matriculados este año (${currentYear}).`
-    );
+    console.log(`✅ Clase ${levelClassId}: ${result.length} estudiantes encontrados (última matrícula).`);
     return result;
   } catch (error) {
-    console.error(
-      "Error general en getAssistancesByClassForCurrentYear:",
-      error
-    );
+    console.error("Error en getAssistancesByLevelClassIdForCurrentYear:", error);
     throw error;
   }
 }
-
 
 
 

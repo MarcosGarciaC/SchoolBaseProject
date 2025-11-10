@@ -9,7 +9,8 @@ import {
   getAssistancesWithDetailsByDate,
   getAssistancesWithDetailsByStudent,
   getAssistancesWithDetailsByClassName,
-  getAssistancesWithDetailsByStudentAndClass
+  getAssistancesWithDetailsByStudentAndClass,
+  getAssistancesByLevelClassIdForCurrentYear
 } from '../services/assistancesService.js'
 
 // Obtener todas las asistencias
@@ -67,7 +68,7 @@ export async function getAllAssistancesReport(req, res) {
   try {
     const data = await getAssistancesWithDetails();
     if (!data || data.length === 0) {
-      return res.status(200).json([]); // o res.status(404).json({ error: 'No assistances found for the report' });
+      return res.status(200).json([]);
     }
     res.json(data);
   } catch (error) {
@@ -75,7 +76,6 @@ export async function getAllAssistancesReport(req, res) {
     res.status(500).json({ message: 'Error fetching assistances report', error: error.message });
   }
 }
-
 
 export const getAssistancesReportByDate = async (req, res) => {
   try {
@@ -94,7 +94,6 @@ export const getAssistancesReportByDate = async (req, res) => {
   }
 };
 
-
 export async function getAssistancesByStudent(req, res) {
   try {
     const { studentID } = req.params;
@@ -106,7 +105,7 @@ export async function getAssistancesByStudent(req, res) {
     const assistances = await getAssistancesWithDetailsByStudent(studentID);
 
     if (!assistances || assistances.length === 0) {
-      return res.status(200).json([]); // Sin resultados, pero sin error
+      return res.status(200).json([]);
     }
 
     return res.status(200).json(assistances);
@@ -128,7 +127,6 @@ export async function getAssistancesByClass(req, res) {
     }
 
     const assistances = await getAssistancesWithDetailsByClassName(className);
-
     return res.status(200).json(assistances);
   } catch (error) {
     console.error("Error en getAssistancesByClass:", error);
@@ -169,23 +167,31 @@ export async function getAssistancesByStudentAndClass(req, res) {
   }
 }
 
-import { getAssistancesByClassForCurrentYear } from "../services/assistancesService.js";
-
-export async function getAssistancesByClassCurrentYear(req, res) {
+/* 🔹 Nuevo método actualizado para filtrar por fecha o rango */
+export async function getAssistancesByLevelClassCurrentYear(req, res) {
   try {
-    const { className } = req.params;
+    const { levelClassId } = req.params;
+    const { startDate, endDate } = req.query; // ✅ se obtienen desde la URL
 
-    if (!className) {
-      return res.status(400).json({ error: "El parámetro className es obligatorio." });
+    if (!levelClassId) {
+      return res.status(400).json({ error: "El parámetro levelClassId es obligatorio." });
     }
 
-    const assistances = await getAssistancesByClassForCurrentYear(className);
+    console.log(
+      `📅 Buscando asistencias para levelClassId=${levelClassId} con rango: ${startDate || 'sin inicio'} - ${endDate || 'sin fin'}`
+    );
+
+    const assistances = await getAssistancesByLevelClassIdForCurrentYear(
+      levelClassId,
+      startDate,
+      endDate
+    );
 
     return res.status(200).json(assistances);
   } catch (error) {
-    console.error("Error en getAssistancesByClassCurrentYear:", error);
+    console.error("Error en getAssistancesByLevelClassCurrentYear:", error);
     return res.status(500).json({
-      error: "Error al obtener asistencias por clase y año actual",
+      error: "Error al obtener asistencias por level_classesID y año actual",
       details: error.message,
     });
   }
