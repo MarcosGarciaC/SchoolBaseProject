@@ -2,10 +2,10 @@ import React, { useContext, useEffect, useState } from "react";
 import "./DashboardPage.css";
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
-import { SchoolContext } from '../../context/SchoolContext.jsx'
+import { SchoolContext } from '../../context/SchoolContext.jsx';
 
 const DashboardPage = () => {
-  const { assistances, fetchAssistances } = useContext(SchoolContext);
+  const { assistances, fetchAssistances, updateAssistanceStatus } = useContext(SchoolContext);
   const [loading, setLoading] = useState(true);
 
   const malePercentage = 53;
@@ -15,7 +15,7 @@ const DashboardPage = () => {
   const totalStudents = 5909;
   const totalTeachers = 60;
 
-  const levelClassId = 1; // Reemplaza con el id de la clase que quieras mostrar
+  const levelClassId = 1; // Cambia según la clase que quieras mostrar
 
   useEffect(() => {
     const loadAssistances = async () => {
@@ -26,11 +26,17 @@ const DashboardPage = () => {
     loadAssistances();
   }, [fetchAssistances, levelClassId]);
 
+  // Cambiar estado Presente/Ausente
+  const handleStatusChange = async (studentId, currentStatus) => {
+    const newStatus = currentStatus === "Presente" ? false : true; // true = Presente
+    await updateAssistanceStatus(levelClassId, studentId, newStatus);
+  };
+
   return (
     <div className="dashboard-box">
       <h2 className="page-title">Ciencias Naturales - Séptimo Grado</h2>
 
-      {/* === SECCIÓN DE ESTADÍSTICAS === */}
+      {/* === ESTADÍSTICAS === */}
       <div className="class-info">
         <div className="info-box students-box">
           <div className="box-header">
@@ -102,29 +108,15 @@ const DashboardPage = () => {
           <h3>Lista de Asistencias</h3>
           <div className="attendance-tools">
             <button className="date-btn">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="13"
-                height="13"
-                fill="currentColor"
-                className="bi bi-calendar3"
-                viewBox="0 0 16 16"
-              >
-                <path d="M14 0H2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2M1 3.857C1 3.384 1.448 3 2 3h12c.552 0 1 .384 1 .857v10.286c0 .473-.448.857-1 .857H2c-.552 0-1-.384-1-.857z" />
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M14 0H2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2M1 3.857C1 3.384 1.448 3 2 3h12c.552 0 1 .384 1 .857v10.286c0 .473-.448.857-1 .857H2c-.552 0 1-.384 1-.857z" />
                 <path d="M6.5 7a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m-9 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m-9 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2" />
               </svg>{" "}
               <span>Today</span>
             </button>
             <div className="search-wrapper_tb">
               <input className="search-box_tb" placeholder="Buscar por nombre o ID" />
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="13"
-                height="13"
-                fill="gray"
-                className="bi bi-search"
-                viewBox="0 0 16 16"
-              >
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="gray" viewBox="0 0 16 16">
                 <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
               </svg>
             </div>
@@ -154,14 +146,26 @@ const DashboardPage = () => {
                   <td>{student.grade}</td>
                   <td>{student.level}</td>
                   <td>{student.className}</td>
-                  <td>{student.status}</td>
-                  <td>{student.lastAssistanceDate?.slice(0, 10).split("-").reverse().join("/")}</td>
+                  <td>
+                    <button
+                      onClick={() => handleStatusChange(student.studentid, student.status)}
+                      className={`status-button ${student.status === "Presente" ? "status-present" : "status-absent"}`}
+                    >
+                      {student.status}
+                    </button>
+                  </td>
+
+                  <td>
+                    {student.lastAssistanceDate
+                      ? new Date(student.lastAssistanceDate).toLocaleDateString('es-ES')
+                      : "Sin registro"}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         ) : (
-          <p>No hay asistencias registradas para esta clase hoy.</p>
+          <p>No hay estudiantes matriculados en esta clase.</p>
         )}
       </div>
     </div>

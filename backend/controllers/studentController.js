@@ -8,7 +8,8 @@ import {
   getStudentsWithAcademicDataAndTutor,
  getStudentTuitionAndGradesById,
  getAllStudentsTuitionAndGrades,
- getLastTuitionAndPaymentsByStudentId
+ getLastTuitionAndPaymentsByStudentId,
+ getStudentsByClassId,
 } from '../services/studentsService.js'
 //
 
@@ -142,5 +143,48 @@ export async function getLastTuitionAndPayments(req, res) {
   } catch (err) {
     console.error('Error en el controlador:', err.message);
     res.status(500).json({ message: 'Error interno del servidor' });
+  }
+}
+
+// ✅ Nuevo controlador para obtener estudiantes por clase
+export async function getStudentsByClassIdController(req, res) {
+  try {
+    const { classid } = req.params;
+
+    // Validar que el ID se haya proporcionado y sea numérico
+    if (!classid || isNaN(Number(classid))) {
+      return res.status(400).json({
+        success: false,
+        message: 'Debe proporcionar un ID de clase válido.'
+      });
+    }
+
+    // Llamar al servicio
+    const classData = await getStudentsByClassId(Number(classid));
+
+    // Si no se encontró la clase o no hay estudiantes
+    if (!classData || classData.error) {
+      return res.status(404).json({
+        success: false,
+        message: classData?.error || 'No se encontraron datos para esta clase.'
+      });
+    }
+
+    // Respuesta exitosa
+    return res.status(200).json({
+      success: true,
+      message: 'Estudiantes obtenidos correctamente.',
+      class: classData.class,
+      total_students: classData.total_students,
+      students: classData.students
+    });
+
+  } catch (error) {
+    console.error('Error en getStudentsByClassIdController:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Ocurrió un error al obtener los estudiantes de la clase.',
+      error: error.message
+    });
   }
 }

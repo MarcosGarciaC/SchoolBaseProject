@@ -55,13 +55,13 @@ const sidebar = () => {
             </Link>
           </li>
           <li className="sidebar-box__item">
-            <Link to='/' onClick={()=> handleLinkClick('students')} className={`sidebar-box__link ${activeLink=='students'?'active':''}`}>
+            <Link to='/students' onClick={()=> handleLinkClick('students')} className={`sidebar-box__link ${activeLink=='students'?'active':''}`}>
               <MortarBoard width={15} height={15} />
               <span>Estudiantes</span>
             </Link>
           </li>
           <li className="sidebar-box__item">
-            <Link to='/' onClick={()=> handleLinkClick('assignments')} className={`sidebar-box__link ${activeLink=='assignments'?'active':''}`}>
+            <Link to='/assignments' onClick={()=> handleLinkClick('assignments')} className={`sidebar-box__link ${activeLink=='assignments'?'active':''}`}>
               <ListIcon width={15} height={15} />
               <span>Asignaciones</span>
             </Link>

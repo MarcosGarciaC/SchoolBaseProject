@@ -2,7 +2,7 @@
 import supabase from '../config/db.js'
 
 const TABLE = 'assistances'
-const PK = 'assistancesid'
+const PK = 'assistanceid'
 
 // Obtener todas las asistencias (básico)
 export async function getAllAssistances() {
@@ -96,7 +96,7 @@ export async function getAssistancesWithDetails() {
         .join(" ");
 
       return {
-        assistanceid: item.assistancesid,
+        assistanceid: item.assistanceid,
         status: item.status ? "Presente" : "Ausente",
         date: item.assistance_date,
         studentName: fullName || "No registrado",
@@ -178,7 +178,7 @@ export async function getAssistancesWithDetailsByDate(date) {
         .join(" ");
 
       return {
-        assistanceID: item.assistancesid,
+        assistanceID: item.assistanceid,
         status: item.status ? "Presente" : "Ausente",
         date: item.assistance_date,
         studentName: fullName || "No registrado",
@@ -267,16 +267,19 @@ export async function getAssistancesWithDetailsByStudent(studentID) {
         tuitionDate: item.student_tuitions?.tuition_date || null
       };
     });
-
-    console.log("Reporte filtrado con", processed.length, "registros del estudiante", studentID);
+    console.log(
+      "Reporte filtrado con",
+      processed.length,
+      "registros del estudiante",
+      studentID
+    );
     return processed;
-
   } catch (error) {
     console.error("Error general en getAssistancesWithDetailsByStudent:", error);
     throw error;
   }
 }
-//asistencias por nombre de la clase 
+
 export async function getAssistancesWithDetailsByClassName(className) {
   console.log("Iniciando getAssistancesWithDetailsByClassName...");
 
@@ -314,13 +317,14 @@ export async function getAssistancesWithDetailsByClassName(className) {
       throw error;
     }
 
-    
+    // Filtrar por class_name (insensible a mayúsculas/minúsculas y espacios)
     const filtered = (data || []).filter(
       (item) =>
         item.level_classes?.class_name?.toLowerCase().trim() ===
         className.toLowerCase().trim()
     );
 
+    // Procesar datos
     const processed = filtered.map((item) => {
       const student = item.student_tuitions?.students;
       const schoolLevel = item.student_tuitions?.school_levels;
@@ -547,6 +551,8 @@ export async function getAssistancesByLevelClassIdForCurrentYear(levelClassId, s
 
       return {
         studentid: t.studentid,
+        student_tuitionid: t.student_tuitionid,
+        assistanceid: latestAssistance?.assistanceid || null,
         fullName: fullName || "No registrado",
         grade: level?.grade || "N/A",
         level: level?.level || "N/A",
@@ -568,6 +574,3 @@ export async function getAssistancesByLevelClassIdForCurrentYear(levelClassId, s
     throw error;
   }
 }
-
-
-

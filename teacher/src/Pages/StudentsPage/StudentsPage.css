@@ -1,0 +1,9 @@
+.student-table__box{
+    padding: 30px;
+}
+.page-title__students {
+  font-size: 22px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 25px;
+}

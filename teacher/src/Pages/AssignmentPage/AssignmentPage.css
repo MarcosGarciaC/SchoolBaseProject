@@ -1,0 +1,161 @@
+.assignments-box {
+  padding: 30px;
+}
+
+.assignments-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 25px;
+}
+
+.assignments-section {
+  margin-top: 40px;
+  background-color: #fff;
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  width: 70%;
+}
+
+.assignments-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.assignments-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+.assignments-tools {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.add-btn {
+  background-color: #eaf4ff;
+  color: #007bff;
+  border: 1px solid #007bff;
+  border-radius: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  justify-items: center;
+  display: flex; 
+  justify-content: center;
+  align-items: center;
+  padding-left: 3px;
+  padding-right: 3px;
+  padding-top: 3px;
+}
+
+.add-btn:hover {
+  background-color: #007bff;
+  color: white;
+}
+
+.add-icon {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.search-wrapper_asg {
+  display: flex;
+  align-items: center;
+  background-color: #F5F4F9;
+  border-radius: 34px;
+  padding: 8px 12px;
+  gap: 8px;
+}
+
+.search-box_asg {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: #333;
+  width: 110px;
+}
+
+/* Tabla */
+.assignments-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  border: 0.1px solid #D1D1D1;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.assignments-table thead {
+  background-color: #EDF9FD;
+}
+
+.assignments-table th {
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  color: black;
+  font-weight: 500;
+}
+
+.assignments-table td {
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  color: #666;
+  font-weight: 400;
+}
+
+/* Fila nueva editable */
+.new-row {
+  background-color: #f9fbff;
+  transition: background-color 0.3s ease;
+}
+
+.input-cell {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 6px 8px;
+  width: 100%;
+  font-size: 13px;
+  outline: none;
+}
+
+.input-cell:focus {
+  border-color: #007bff;
+  background-color: #fff;
+}
+
+/* Botones de acción */
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.actions button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: #777;
+  transition: color 0.2s ease;
+}
+
+.actions button:hover {
+  color: #333;
+}
+
+.edit-btn {
+  color: #4B8BFF;
+}
+
+.delete-btn {
+  color: #FF5A5A;
+}

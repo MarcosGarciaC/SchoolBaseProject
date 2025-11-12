@@ -462,3 +462,83 @@ export async function getLastTuitionAndPaymentsByStudentId(studentid) {
   }
 }
 
+// 📁 studentsService.js
+
+export async function getStudentsByClassId(level_classesid) {
+  try {
+    // 1️⃣ Obtener la clase y su nivel escolar
+    const { data: classData, error: classError } = await supabase
+      .from('level_classes')
+      .select('level_classesid, class_name, class_description, school_levelid, school_levels(grade, level)')
+      .eq('level_classesid', level_classesid)
+      .single();
+
+    if (classError) throw classError;
+    if (!classData) return { error: 'Clase no encontrada' };
+
+    // 2️⃣ Buscar los estudiantes matriculados en ese nivel escolar
+    const { data: tuitions, error: tuitionError } = await supabase
+      .from('student_tuitions')
+      .select(`
+        student_tuitionid,
+        tuition_date,
+        scholarship,
+        students (
+          studentid,
+          first_name,
+          middle_name,
+          last_name,
+          second_last_name,
+          gender,
+          birth_date,
+          home_address,
+          illnesses,
+          photo,
+          phone_number,
+          status,
+          code_MINED
+        ),
+        discountid (
+          type,
+          percent
+        )
+      `)
+      .eq('school_levelid', classData.school_levelid);
+
+    if (tuitionError) throw tuitionError;
+
+    // 3️⃣ Formatear los resultados combinando datos
+    const studentsInfo = tuitions.map(t => ({
+      studentid: t.students?.studentid,
+      full_name: `${t.students?.first_name || ''} ${t.students?.middle_name || ''} ${t.students?.last_name || ''} ${t.students?.second_last_name || ''}`.trim(),
+      gender: t.students?.gender,
+      birth_date: t.students?.birth_date,
+      phone_number: t.students?.phone_number,
+      address: t.students?.home_address,
+      illnesses: t.students?.illnesses,
+      status: t.students?.status,
+      code_MINED: t.students?.code_MINED,
+      scholarship: t.scholarship,
+      discount: t.discountid ? {
+        type: t.discountid.type,
+        percent: t.discountid.percent
+      } : null,
+      tuition_date: t.tuition_date
+    }));
+
+    // 4️⃣ Retornar la estructura completa
+    return {
+      class: {
+        class_name: classData.class_name,
+        class_description: classData.class_description,
+        level: classData.school_levels?.level,
+        grade: classData.school_levels?.grade
+      },
+      total_students: studentsInfo.length,
+      students: studentsInfo
+    };
+  } catch (err) {
+    console.error('Error en getStudentsByClassId:', err.message);
+    throw err;
+  }
+}

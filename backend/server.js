@@ -23,6 +23,7 @@ import usersRoute from './routes/usersRoute.js';
 import actaRoute from './routes/actaRoute.js';
 import evaluative_cutRoute from './routes/evaluative_cutRoute.js';
 import debtorsRoutes from './routes/debtorsRoute.js';
+import assignmentRoute from './routes/assignmentRoute.js';
 
 dotenv.config();
 
@@ -51,6 +52,7 @@ app.use('/api/users', usersRoute);
 app.use('/api/acta', actaRoute);
 app.use('/api/evaluative_cut', evaluative_cutRoute);
 app.use('/api/debtors', debtorsRoutes);
+app.use('/api/assignments', assignmentRoute)
 
 app.get('/', (req, res) => {
   res.send('Server is working!');
