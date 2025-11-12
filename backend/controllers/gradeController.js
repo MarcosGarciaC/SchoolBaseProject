@@ -5,6 +5,7 @@ import {
   addGrade,
   updateGrade,
   deleteGrade,
+  getStudentsWithGradesByAssignment,
 } from '../services/gradesService.js'
 
 
@@ -52,6 +53,16 @@ export async function removeGrade(req, res) {
   try {
     await deleteGrade(req.params.id)
     res.status(204).send()
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+}
+
+export async function getStudentsWithGradesByAssignmentController(req, res) {
+  try {
+    const { classID, assignmentID } = req.params
+    const data = await getStudentsWithGradesByAssignment(classID, assignmentID)
+    res.json(data)
   } catch (error) {
     res.status(500).json({ error: error.message })
   }
