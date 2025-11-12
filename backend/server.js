@@ -28,6 +28,20 @@ import assignmentRoute from './routes/assignmentRoute.js';
 dotenv.config();
 
 const app = express();
+/*
+Usar el cors para poder añadir seguridad extra entre el dominio de vercell y render 
+dentro del server añadir la variable .env de donde tengas almacenado el frontend
+ejemplo: PORT=4000
+CLIENT_URL=https://tu-frontend.vercel.app
+donde dice app.use(cors())
+poner 
+app.use(cors({
+  origin: process.env.CLIENT_URL, // Permitir solo el dominio del frontend
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  credentials: true
+}));
+*/ 
+
 
 app.use(cors());
 app.use(express.json());
