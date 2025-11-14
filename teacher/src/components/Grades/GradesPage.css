@@ -103,6 +103,11 @@
 }
 
 /* Fila nueva editable */
+.new-row {
+  background-color: #f9fbff;
+  transition: background-color 0.3s ease;
+}
+
 .input-cell {
   border: 1px solid #ccc;
   border-radius: 8px;

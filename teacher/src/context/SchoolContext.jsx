@@ -201,6 +201,34 @@ const fetchStudentGrades = useCallback(async (classID, assignmentID) => {
   }
 }, [url]);
 
+  // Nueva función para upsert (crear o actualizar) una nota basada en si existe gradeid
+  const upsertStudentGrade = useCallback(async (classID, assignmentID, studentTuitionId, gradeData) => {
+    try {
+      let response;
+      if (gradeData.gradeid) {
+        // Actualizar si existe
+        response = await axios.put(`${url}/api/grades/${gradeData.gradeid}`, gradeData);
+      } else {
+        // Crear si no existe, agregando campos requeridos
+        gradeData.level_classesid = classID;
+        gradeData.assignmentid = assignmentID;
+        gradeData.student_tuitionid = studentTuitionId;
+        response = await axios.post(`${url}/api/grades`, gradeData);
+      }
+
+      if (response.data && response.data.success) {
+        // Refrescar las notas de estudiantes para la asignación actual
+        await fetchStudentGrades(classID, assignmentID);
+        return response.data;
+      } else {
+        throw new Error('Error al upsert la nota');
+      }
+    } catch (error) {
+      console.error("Error upserting student grade:", error);
+      return { error: "No se pudo upsert la nota" };
+    }
+  }, [url, fetchStudentGrades]);
+
   const contextValue = {
     assistances,
     fetchAssistances,
@@ -218,7 +246,8 @@ const fetchStudentGrades = useCallback(async (classID, assignmentID) => {
     updateGrade,
     deleteGrade,
     studentGrades,
-    fetchStudentGrades
+    fetchStudentGrades,
+    upsertStudentGrade 
   };
 
   return (
