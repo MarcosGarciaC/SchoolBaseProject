@@ -466,6 +466,8 @@ export async function getLastTuitionAndPaymentsByStudentId(studentid) {
 
 export async function getStudentsByClassId(level_classesid) {
   try {
+    const currentYear = new Date().getFullYear();
+
     // 1️⃣ Obtener la clase y su nivel escolar
     const { data: classData, error: classError } = await supabase
       .from('level_classes')
@@ -476,7 +478,10 @@ export async function getStudentsByClassId(level_classesid) {
     if (classError) throw classError;
     if (!classData) return { error: 'Clase no encontrada' };
 
-    // 2️⃣ Buscar los estudiantes matriculados en ese nivel escolar
+    // 2️⃣ Buscar estudiantes matriculados en ese nivel escolar y año actual
+    const startOfYear = `${currentYear}-01-01`;
+    const endOfYear = `${currentYear + 1}-01-01`;
+
     const { data: tuitions, error: tuitionError } = await supabase
       .from('student_tuitions')
       .select(`
@@ -503,11 +508,13 @@ export async function getStudentsByClassId(level_classesid) {
           percent
         )
       `)
-      .eq('school_levelid', classData.school_levelid);
+      .eq('school_levelid', classData.school_levelid)
+      .gte('tuition_date', startOfYear)
+      .lt('tuition_date', endOfYear);
 
     if (tuitionError) throw tuitionError;
 
-    // 3️⃣ Formatear los resultados combinando datos
+    // 3️⃣ Formatear resultados
     const studentsInfo = tuitions.map(t => ({
       studentid: t.students?.studentid,
       full_name: `${t.students?.first_name || ''} ${t.students?.middle_name || ''} ${t.students?.last_name || ''} ${t.students?.second_last_name || ''}`.trim(),
@@ -519,14 +526,16 @@ export async function getStudentsByClassId(level_classesid) {
       status: t.students?.status,
       code_MINED: t.students?.code_MINED,
       scholarship: t.scholarship,
-      discount: t.discountid ? {
-        type: t.discountid.type,
-        percent: t.discountid.percent
-      } : null,
+      discount: t.discountid
+        ? {
+            type: t.discountid.type,
+            percent: t.discountid.percent
+          }
+        : null,
       tuition_date: t.tuition_date
     }));
 
-    // 4️⃣ Retornar la estructura completa
+    // 4️⃣ Retornar respuesta completa
     return {
       class: {
         class_name: classData.class_name,
@@ -534,9 +543,11 @@ export async function getStudentsByClassId(level_classesid) {
         level: classData.school_levels?.level,
         grade: classData.school_levels?.grade
       },
+      year: currentYear,
       total_students: studentsInfo.length,
       students: studentsInfo
     };
+
   } catch (err) {
     console.error('Error en getStudentsByClassId:', err.message);
     throw err;

@@ -1,159 +1,109 @@
-import React, { useState } from 'react' 
-import './GradesPage.css'
+import React, { useContext, useEffect } from 'react';
+import './GradesPage.css';
 import { SchoolContext } from '../../context/SchoolContext';
 
-const GradesPage = () => {
-  const [assignments, setAssignments] = useState([
-    { id: 1, title: "Asignación 1", class: "Ciencias Naturales", type: "Tarea", maxGrade: "15 pts", partial: "I P", room: "7mo" },
-  ])
+const GradesPage = ({ classId, selectedAssignmentId }) => {
+  const { studentGrades, fetchStudentGrades } = useContext(SchoolContext);
 
-  const handleAddRow = () => {
-    const newId = assignments.length + 1
-    const newRow = {
-      id: newId,
-      title: "",
-      class: "",
-      type: "",
-      maxGrade: "",
-      partial: "",
-      room: "",
-      isNew: true
+  // Cargar notas cuando cambie el assignmentId seleccionado
+  useEffect(() => {
+    if (classId && selectedAssignmentId) {
+      fetchStudentGrades(classId, selectedAssignmentId);
     }
-    setAssignments([...assignments, newRow])
-  }
+  }, [fetchStudentGrades, classId, selectedAssignmentId]);
 
-  const handleChange = (index, field, value) => {
-    const updatedAssignments = [...assignments]
-    updatedAssignments[index][field] = value
-    setAssignments(updatedAssignments)
+  // Para depuración: Loguea los datos recibidos
+  useEffect(() => {
+    console.log('Datos de studentGrades:', studentGrades);
+  }, [studentGrades]);
+
+  if (!selectedAssignmentId) {
+    return (
+      <div className='grades-section'>
+        <p>Selecciona una asignación para ver las notas.</p>
+      </div>
+    );
   }
 
   return (
-    <div className='grades-box'>
-      <div className="grades-section">
-        <div className="grades-header">
-          <h3>Lista de notas</h3>
-          <div className="grades-tools">
-            <div className="search-wrapper_asg">
-              <input className="search-box_asg" placeholder="Buscar por nombre" />
-              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="gray" viewBox="0 0 16 16">
-                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
-              </svg>
-            </div>
-           
-          </div>
-        </div>
-        <table className="grades-table">
-          <thead>
+    <div className='grades-section'>
+      <table className="assignments-table">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Estudiante</th>
+            <th>Nota Máxima</th>
+            <th>Nota Percibida</th>
+            <th>Observaciones</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {studentGrades.length === 0 ? (
             <tr>
-              <th>No</th>
-              <th>Asignación</th>
-              <th>Clase</th>
-              <th>Tipo</th>
-              <th>Nota Máxima</th>
-              <th>Parcial</th>
-              <th>Aula</th>
-              <th>Acciones</th>
+              <td colSpan="6">No hay notas disponibles</td>
             </tr>
-          </thead>
-          <tbody>
-            {assignments.map((asg, index) => (
-              <tr key={asg.id} className={asg.isNew ? "new-row" : ""}>
-                <td>{String(index + 1).padStart(2, "0")}</td>
-                <td>
-                  {asg.isNew ? (
-                    <input
-                      type="text"
-                      className="input-cell"
-                      placeholder="Nombre asignación"
-                      value={asg.title}
-                      onChange={(e) => handleChange(index, "title", e.target.value)}
-                    />
-                  ) : (
-                    asg.title
-                  )}
-                </td>
-                <td>
-                  {asg.isNew ? (
-                    <input
-                      type="text"
-                      className="input-cell"
-                      placeholder="Clase"
-                      value={asg.class}
-                      onChange={(e) => handleChange(index, "class", e.target.value)}
-                    />
-                  ) : (
-                    asg.class
-                  )}
-                </td>
-                <td>
-                  {asg.isNew ? (
-                    <input
-                      type="text"
-                      className="input-cell"
-                      placeholder="Tipo"
-                      value={asg.type}
-                      onChange={(e) => handleChange(index, "type", e.target.value)}
-                    />
-                  ) : (
-                    asg.type
-                  )}
-                </td>
-                <td>
-                  {asg.isNew ? (
-                    <input
-                      type="text"
-                      className="input-cell"
-                      placeholder="Nota Máxima"
-                      value={asg.maxGrade}
-                      onChange={(e) => handleChange(index, "maxGrade", e.target.value)}
-                    />
-                  ) : (
-                    asg.maxGrade
-                  )}
-                </td>
-                <td>
-                  {asg.isNew ? (
-                    <input
-                      type="text"
-                      className="input-cell"
-                      placeholder="Parcial"
-                      value={asg.partial}
-                      onChange={(e) => handleChange(index, "partial", e.target.value)}
-                    />
-                  ) : (
-                    asg.partial
-                  )}
-                </td>
-                <td>
-                  {asg.isNew ? (
-                    <input
-                      type="text"
-                      className="input-cell"
-                      placeholder="Aula"
-                      value={asg.room}
-                      onChange={(e) => handleChange(index, "room", e.target.value)}
-                    />
-                  ) : (
-                    asg.room
-                  )}
-                </td>
-                <td className="actions">
-                  <button className="edit-btn"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-pencil-square" viewBox="0 0 16 16">
-                    <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z" />
-                    <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z" />
-                  </svg></button>
-                  <button className="delete-btn"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
-                    <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
-                  </svg></button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  )
-}
+          ) : (
+            studentGrades.flatMap((item, studentIndex) => {
+              const fullName = `${item.student.first_name || ''} ${item.student.middle_name || ''} ${item.student.last_name || ''} ${item.student.second_last_name || ''}`.trim();
 
-export default GradesPage
+              // Si no hay notas, mostrar una fila vacía para el estudiante
+              if (item.grades.length === 0) {
+                return (
+                  <tr key={item.student.studentid}>
+                    <td>{studentIndex + 1}</td>
+                    <td>{fullName}</td>
+                    <td colSpan="4">No hay notas registradas</td>
+                  </tr>
+                );
+              }
+
+              // Iterar sobre todas las notas del estudiante y crear una fila por cada una
+              return item.grades.map((currentGrade, gradeIndex) => (
+                <tr key={`${item.student.studentid}-${currentGrade.gradeid || gradeIndex}`}>
+                  <td>{studentIndex + 1}{gradeIndex > 0 ? `.${gradeIndex + 1}` : ''}</td> {/* Subíndice si hay múltiples */}
+                  <td>{fullName}</td>
+                  <td>{currentGrade.grade_max ? `${currentGrade.grade_max} pts` : 'N/A'}</td>
+                  <td>{currentGrade.grade ? `${currentGrade.grade} pts` : 'N/A'}</td>
+                  <td>{currentGrade.feedback || 'Ninguna'}</td>
+                  <td className='actions'>
+                    <button className="edit-btn">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        fill="currentColor"
+                        className="bi bi-pencil-square"
+                        viewBox="0 0 16 16"
+                      >
+                        <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z" />
+                        <path
+                          fillRule="evenodd"
+                          d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"
+                        />
+                      </svg>
+                    </button>
+                    <button className="delete-btn">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        fill="currentColor"
+                        className="bi bi-trash-fill"
+                        viewBox="0 0 16 16"
+                      >
+                        <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
+                      </svg>
+                    </button>
+                  </td>
+                </tr>
+              ));
+            })
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
+export default GradesPage;

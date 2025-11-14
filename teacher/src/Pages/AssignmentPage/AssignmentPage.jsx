@@ -7,6 +7,7 @@ const AssignmentPage = () => {
   const { assignments, fetchAssignments, addAssignment, updateAssignment, deleteAssignment } = useContext(SchoolContext);
   const [localAssignments, setLocalAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedAssignmentId, setSelectedAssignmentId] = useState(null);
   const levelClassId = 1; // Ajusta según la clase deseada, similar al Dashboard
   const className = 'Ciencias Naturales'; // Nombre de la clase actual, hardcoded por ahora
 
@@ -97,6 +98,14 @@ const AssignmentPage = () => {
     }
   };
 
+  const handleCheckboxChange = (assignmentId, checked) => {
+    if (checked) {
+      setSelectedAssignmentId(assignmentId);
+    } else if (selectedAssignmentId === assignmentId) {
+      setSelectedAssignmentId(null);
+    }
+  };
+
   return (
     <div className="assignments-box">
       <h2 className="assignments-title">Asignaciones</h2>
@@ -140,6 +149,7 @@ const AssignmentPage = () => {
           <table className="assignments-table">
             <thead>
               <tr>
+                <th>Seleccionar</th>
                 <th>No</th>
                 <th>Asignación</th>
                 <th>Clase</th>
@@ -152,7 +162,19 @@ const AssignmentPage = () => {
             </thead>
             <tbody>
               {localAssignments.map((asg, index) => (
-                <tr key={asg.assignmentid} className={asg.isNew ? 'new-row' : ''}>
+                <tr 
+                  key={asg.assignmentid} 
+                  className={`${asg.isNew ? 'new-row' : ''} ${asg.assignmentid === selectedAssignmentId ? 'selected-row' : ''}`}
+                >
+                  <td>
+                    {!asg.isNew && !asg.isEditing ? (
+                      <input className='checkbox-id'
+                        type="checkbox" 
+                        checked={asg.assignmentid === selectedAssignmentId}
+                        onChange={(e) => handleCheckboxChange(asg.assignmentid, e.target.checked)}
+                      />
+                    ) : null}
+                  </td>
                   <td>{String(index + 1).padStart(2, '0')}</td>
                   <td>
                     {asg.isEditing || asg.isNew ? (
@@ -289,7 +311,7 @@ const AssignmentPage = () => {
         )}
       </div>
       <div className="grades-box">
-        <GradesPage></GradesPage>
+        <GradesPage classId={levelClassId} selectedAssignmentId={selectedAssignmentId} />
       </div>
     </div>
   );

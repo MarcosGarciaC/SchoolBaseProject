@@ -15,7 +15,7 @@
   border-radius: 16px;
   padding: 25px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-  width: 70%;
+  width: 80%;
 }
 
 .assignments-header {
@@ -158,4 +158,9 @@
 
 .delete-btn {
   color: #FF5A5A;
+}
+
+.checkbox-id{
+  width: 15px;
+  height: 15px;
 }

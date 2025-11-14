@@ -72,11 +72,7 @@ const SchoolContextProvider = (props) => {
   // Assistances by class name / student+class (prefer server-side student+class)
   const [assistancesByClass, setAssistancesByClass] = useState(null)
 
-  /**
-   * Fetch assistances for a specific student and class using server-side filter.
-   * This calls backend service getAssistancesWithDetailsByStudentAndClass via
-   * route: GET /api/assistances/report-class-student/:studentid/:class_name
-   */
+
   const fetchAssistancesByStudentAndClass = async (studentID, className) => {
     if (!studentID || !className) return console.warn('fetchAssistancesByStudentAndClass: studentID and className are required')
     try {
@@ -170,7 +166,7 @@ const SchoolContextProvider = (props) => {
       return [];
     }
   };
-
+  
   const contextValue = {
     studentClasses,
     fetchStudentClasses,
