@@ -105,3 +105,92 @@ export async function getUserByName(user_name) {
   if (error) throw error;
   return data;
 }
+
+export async function getUserByUsernameAndType(user_name, user_type) {
+  try {
+    const { data, error } = await supabase
+      .from('users')
+      .select(`
+        userid,
+        user_name,
+        password,
+        user_type,
+        studentID,
+        teacherid,
+        teachers (
+          teacherid,
+          first_name,
+          middle_name,
+          last_name,
+          second_last_name,
+          gender,
+          major,
+          email_address,
+          phone_number,
+          photo
+        )
+      `)
+      .eq('user_name', user_name)
+      .eq('user_type', user_type)
+      .single();
+
+    if (error) {
+      if (error.code === 'PGRST116') {
+        return null;
+      }
+      throw error;
+    }
+    return data;
+  } catch (err) {
+    console.error('Error en getUserByUsernameAndType:', err.message);
+    throw err;
+  }
+}
+
+export async function getUserByUsername(user_name) {
+  try {
+    const { data, error } = await supabase
+      .from('users')
+      .select(`
+        userid,
+        user_name,
+        password,
+        user_type,
+        studentID,
+        teacherid,
+        teachers (
+          teacherid,
+          first_name,
+          middle_name,
+          last_name,
+          second_last_name,
+          gender,
+          major,
+          email_address,
+          phone_number,
+          photo
+        ),
+        students (
+          studentid,
+          first_name,
+          middle_name,
+          last_name,
+          second_last_name,
+          gender
+        )
+      `)
+      .eq('user_name', user_name)
+      .single();
+
+    if (error) {
+      if (error.code === 'PGRST116') {
+        return null;
+      }
+      throw error;
+    }
+    return data;
+  } catch (err) {
+    console.error('Error en getUserByUsername:', err.message);
+    throw err;
+  }
+}

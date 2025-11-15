@@ -113,8 +113,6 @@ export async function getTeachersReportById(schoolLevelId) {
   }
 }
 
-
-// --- RESTO DE SERVICIOS QUE YA TENÍAS ---
 export async function getAllTeachers() {
   const { data, error } = await supabase
     .from(TABLE)
@@ -276,8 +274,6 @@ export async function updateTeacher(id, updates, file) {
     throw err;
   }
 }
-
-
 
 export async function deleteTeacher(id) {
   const { data, error } = await supabase.from(TABLE).delete().eq(PK, id)

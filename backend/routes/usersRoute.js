@@ -5,7 +5,9 @@ import {
   getUser,
   editUser,
   removeUser,
- loginByNameAndPassword
+ loginByNameAndPassword,
+ loginTeacher,    
+  loginUser  
 } from '../controllers/usersController.js';
 
 const router = express.Router();
@@ -18,5 +20,7 @@ router.put('/:id', editUser);     // PUT /users/:id
 router.delete('/:id', removeUser);// DELETE /users/:id
 
 router.post('/login', loginByNameAndPassword);
+router.post('/login-user', loginUser);        
+router.post('/teachers/login', loginTeacher);  
 
 export default router;
