@@ -1,6 +1,6 @@
 import React from 'react';
-import { Routes, Route, Navigate } from "react-router-dom";
-import { useAuth } from "./context/AuthContext"; // ← Usar useAuth
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { useAuth } from "./context/AuthContext";
 import LoginPage from "./Pages/LoginPage/LoginPage";
 import DashboardPage from "./Pages/DashboardPage/DashboardPage";
 import StudentsPage from "./Pages/StudentsPage/StudentsPage";
@@ -10,21 +10,48 @@ import MainLayout from "./Pages/MainLayout/MainLayout";
 import Sidebar from "./components/Sidebar/sidebar";
 import './App.css';
 
-function App() {
-  const { isAuthenticated, loading } = useAuth();
+function AppContent() {
+  const { isAuthenticated, loading, teacher } = useAuth();
+  const location = useLocation();
+  const devMode = false;
 
-  const devMode = false; // Cambiar a true para entrar sin loguear
+  // DEBUG: Verificar estado de autenticación
+  console.log('🔐 Estado de autenticación en App:', { 
+    isAuthenticated, 
+    loading, 
+    hasTeacher: !!teacher,
+    teacherData: teacher,
+    pathname: location.pathname 
+  });
 
+  // Mostrar loading solo durante la verificación inicial
   if (loading) {
-    return <div className="loading">Cargando...</div>;
+    return (
+      <div className="loading">
+        <div>Cargando...</div>
+        <small>Verificando sesión...</small>
+      </div>
+    );
   }
+
+  // Determinar si mostrar Sidebar
+  const showSidebar = (isAuthenticated || devMode) && 
+                     !location.pathname.includes('/teacher/subjects') &&
+                     !location.pathname.includes('/teacher/login');
+
+  console.log('📋 Condiciones de renderizado:', {
+    showSidebar,
+    isAuthenticated,
+    isSubjectsPage: location.pathname.includes('/teacher/subjects'),
+    isLoginPage: location.pathname.includes('/teacher/login')
+  });
 
   return (
     <div className="app">
-      {/* Sidebar visible solo cuando hay una asignatura seleccionada */}
-      {(isAuthenticated || devMode) && window.location.pathname !== '/teacher/subjects' && <Sidebar />}
+      {/* Sidebar visible condicionalmente */}
+      {showSidebar && <Sidebar />}
       
-      <div className={`main-area ${(isAuthenticated || devMode) ? 'with-sidebar' : 'without-sidebar'}`}>
+      <div className={`main-area ${showSidebar ? 'with-sidebar' : 'without-sidebar'}`}>
         <div className="content">
           <Routes>
             {/* Ruta de login */}
@@ -70,6 +97,17 @@ function App() {
               } 
             />
             
+            {/* Rutas legacy (redirigen al nuevo sistema) */}
+            <Route 
+              path="/students" 
+              element={<Navigate to="/teacher/students" />} 
+            />
+            
+            <Route 
+              path="/assignments" 
+              element={<Navigate to="/teacher/assignments" />} 
+            />
+            
             {/* Ruta por defecto */}
             <Route 
               path="/" 
@@ -91,6 +129,10 @@ function App() {
       </div>
     </div>
   );
+}
+
+function App() {
+  return <AppContent />;
 }
 
 export default App;

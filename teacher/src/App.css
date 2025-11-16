@@ -1,87 +1,47 @@
-/* Reset básico */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html, body, #root {
-  height: 100%;
-  width: 100%;
-  font-family: 'Inter', sans-serif;
-  background-color: #F5F6FA;
-}
-
-/* ===== ESTRUCTURA PRINCIPAL ===== */
+/* App.css */
 .app {
   display: flex;
-  flex-direction: row;
   min-height: 100vh;
-  width: 100%;
-  background-color: #F5F6FA;
-  position: relative;
+  background-color: #f8f9fa;
 }
 
-/* ===== SIDEBAR ===== */
-.sidebar-box {
-  background-color: #3E7A7A;
-  border-radius: 13px;
-  position: fixed;
-  top: 15px;
-  bottom: 15px;
-  left: 15px;
-  width: 220px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  z-index: 1000;
-  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
-}
-
-/* ===== ÁREA PRINCIPAL ===== */
 .main-area {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  transition: all 0.3s ease;
+  transition: margin-left 0.3s ease;
 }
 
-/* Cuando HAY sidebar */
 .main-area.with-sidebar {
-  margin-left: 250px; /* 220px (sidebar) + 30px (márgenes) */
-  width: calc(100% - 250px);
+  margin-left: 250px; /* Ajusta según el ancho de tu sidebar */
 }
 
-/* Cuando NO hay sidebar (página de login) */
 .main-area.without-sidebar {
   margin-left: 0;
-  width: 100%;
 }
 
-/* ===== CONTENIDO PRINCIPAL ===== */
 .content {
-  flex: 1;
-  padding: 30px;
-  background-color: #F5F6FA;
+  height: 100%;
   overflow-y: auto;
-  min-height: 100vh;
 }
 
-/* ===== ESTILOS PARA LAS PÁGINAS ===== */
-
-/* Dashboard */
-.dashboard-box {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
+.loading {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  font-size: 1.2rem;
+  color: #666;
 }
 
-/* Contenedor común para todas las páginas */
-.page-container {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
+.loading small {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  color: #999;
+}
+
+/* Estilos responsivos */
+@media (max-width: 768px) {
+  .main-area.with-sidebar {
+    margin-left: 0;
+  }
 }

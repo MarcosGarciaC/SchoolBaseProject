@@ -17,24 +17,45 @@ const AuthProvider = ({ children }) => {
   const [teacher, setTeacher] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Mantiene sesión al recargar
+  // Verificar autenticación al inicializar - CORREGIDO
   useEffect(() => {
-    const storedTeacher = localStorage.getItem('teacher');
-    if (storedTeacher) {
+    const initializeAuth = () => {
       try {
-        setTeacher(JSON.parse(storedTeacher));
+        console.log('🔄 Inicializando autenticación...');
+        const storedTeacher = localStorage.getItem('teacher');
+        
+        if (storedTeacher) {
+          const teacherData = JSON.parse(storedTeacher);
+          
+          // Verificación más robusta
+          if (teacherData && teacherData.teacherid && teacherData.userid) {
+            console.log('✅ Profesor cargado desde localStorage:', teacherData);
+            setTeacher(teacherData);
+          } else {
+            console.warn('⚠️ Datos de profesor inválidos, limpiando...');
+            localStorage.removeItem('teacher');
+          }
+        } else {
+          console.log('ℹ️ No hay sesión activa en localStorage');
+        }
       } catch (error) {
-        console.error('Error parsing stored teacher:', error);
+        console.error('💥 Error inicializando autenticación:', error);
         localStorage.removeItem('teacher');
+      } finally {
+        // QUITAR EL setTimeout - esto es crucial
+        setLoading(false);
+        console.log('🏁 Inicialización de autenticación completada');
       }
-    }
-    setLoading(false);
-  }, []);
+    };
+
+    initializeAuth();
+  }, []); // ← Array de dependencias vacío para que solo se ejecute una vez
 
   // Login del profesor
   const loginTeacher = async (user_name, password) => {
     try {
       console.log('🔄 Iniciando login para profesor...', { user_name });
+      setLoading(true);
 
       const response = await axios.post(`${url}/api/users/login`, {
         user_name,
@@ -47,6 +68,7 @@ const AuthProvider = ({ children }) => {
 
       // Verificar que sea un profesor
       if (userData.user_type !== 'teacher') {
+        setLoading(false);
         return {
           success: false,
           error: 'Este portal es exclusivo para profesores'
@@ -61,21 +83,23 @@ const AuthProvider = ({ children }) => {
         name: userData.name,
         email: userData.email,
         major: userData.major,
-        user_type: userData.user_type
+        user_type: userData.user_type,
+        userId: userData.userid,
+        teacherId: userData.teacherid
       };
 
       console.log('📊 Datos del profesor preparados:', teacherData);
 
-      // Guardar sesión
-      setTeacher(teacherData);
+      // Guardar sesión - PRIMERO localStorage, LUEGO estado
       localStorage.setItem('teacher', JSON.stringify(teacherData));
-
+      setTeacher(teacherData);
+      
+      setLoading(false);
       return { success: true, teacher: teacherData };
+      
     } catch (error) {
       console.error('💥 Error en login:', error);
-      console.error('📊 Response data:', error.response?.data);
-      console.error('🔢 Status:', error.response?.status);
-      
+      setLoading(false);
       return {
         success: false,
         error: error.response?.data?.error || 'Error de conexión o credenciales inválidas'
@@ -83,17 +107,31 @@ const AuthProvider = ({ children }) => {
     }
   };
 
+  // Logout
   const logoutTeacher = () => {
+    console.log('🚪 Cerrando sesión...');
+    
+    // Limpiar en orden inverso: primero estado, luego almacenamiento
     setTeacher(null);
     localStorage.removeItem('teacher');
+    
+    console.log('✅ Sesión cerrada correctamente');
   };
 
   const contextValue = {
+    // Estado
     teacher,
+    loading,
+    
+    // Autenticación
     loginTeacher,
     logoutTeacher,
-    loading,
     isAuthenticated: !!teacher,
+    
+    // Compatibilidad
+    user: teacher,
+    userId: teacher?.userid,
+    teacherId: teacher?.teacherid
   };
 
   return (
