@@ -35,15 +35,12 @@ const DashboardPage = () => {
   return (
     <div className="dashboard-box">
       <h2 className="page-title">Ciencias Naturales - Séptimo Grado</h2>
-
-      {/* === ESTADÍSTICAS === */}
       <div className="class-info">
         <div className="info-box students-box">
           <div className="box-header">
             <h3>Estudiantes</h3>
             <span className="dots">•••</span>
           </div>
-
           <div className="gender-info__box">
             <div className="gender-item">
               <div className="chart-container">
@@ -90,14 +87,6 @@ const DashboardPage = () => {
               <span className="dots">•••</span>
             </div>
             <h2>{totalStudents.toLocaleString()}</h2>
-          </div>
-
-          <div className="stat-card purple">
-            <div className="card-header">
-              <h4>Maestros</h4>
-              <span className="dots">•••</span>
-            </div>
-            <h2>{totalTeachers}</h2>
           </div>
         </div>
       </div>

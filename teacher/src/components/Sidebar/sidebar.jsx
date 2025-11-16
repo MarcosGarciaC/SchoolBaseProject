@@ -28,8 +28,6 @@ const Sidebar = () => {
     <aside className="sidebar-box">
       <div className="sidebar-box__items">
         <ul className="sidebar-box__list">
-
-          {/* LOGO */}
           <li className="sidebar-box__item">
             <svg width="175" height="76px" viewBox="0 0 270 20" fill="#3E7A7A" xmlns="http://www.w3.org/2000/svg">
               <rect x="5" y="-4" width="48px" height="48px" rx="15" fill="white" />
@@ -38,7 +36,6 @@ const Sidebar = () => {
                   <path d="M51 30.2603C39.1714 21.5069 15.2514 4 14.2 4C13.5358 4 23.1464 11.0756 16.1714 20.138L51 30.2603Z" fill="#3E7A7A"/>
                   <path d="M10.9143 31.7414L29.3143 26.245L17.4857 24.4129L10.9143 31.7414Z" fill="#3E7A7A"/>
                 </g>
-                <path d="M9.45453 5.79168C9.15151 5.93056..." fill="#3E7A7A" id="Vector 2"/>
               </g>
 
               <text
@@ -54,7 +51,6 @@ const Sidebar = () => {
             </svg>
           </li>
 
-          {/* PÁGINA PRINCIPAL */}
           <li className="sidebar-box__item">
             <Link
               to="/teacher/dashboard"
@@ -66,7 +62,6 @@ const Sidebar = () => {
             </Link>
           </li>
 
-          {/* ESTUDIANTES */}
           <li className="sidebar-box__item">
             <Link
               to="/students"
@@ -78,7 +73,6 @@ const Sidebar = () => {
             </Link>
           </li>
 
-          {/* ASIGNACIONES */}
           <li className="sidebar-box__item">
             <Link
               to="/assignments"
@@ -91,7 +85,6 @@ const Sidebar = () => {
           </li>
         </ul>
 
-        {/* BOTÓN DE CERRAR SESIÓN */}
         <button
           className="sidebar-box__logout-button"
           onClick={handleLogout}
