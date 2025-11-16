@@ -280,3 +280,39 @@ export async function deleteTeacher(id) {
   if (error) throw error
   return data
 }
+
+export async function getTeacherClasses(teacherId) {
+  try {
+    const { data, error } = await supabase
+      .from('teacher_classes')
+      .select(`
+        level_classesid,
+        level_classes (
+          level_classesid,
+          class_name,
+          class_description,
+          school_levels (
+            grade,
+            level
+          )
+        )
+      `)
+      .eq('teacherid', teacherId)
+      .order('level_classesid', { ascending: true });
+
+    if (error) throw error;
+
+    // Transformar la data para que sea más fácil de usar en el frontend
+    const classes = data.map(item => ({
+      id: item.level_classes.level_classesid,
+      name: item.level_classes.class_name,
+      description: item.level_classes.class_description,
+      grade: item.level_classes.school_levels?.grade || 'N/A',
+      level: item.level_classes.school_levels?.level || 'N/A'
+    }));
+
+    return classes;
+  } catch (error) {
+    throw new Error(`Error fetching teacher classes: ${error.message}`);
+  }
+}

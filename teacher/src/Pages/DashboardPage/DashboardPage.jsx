@@ -5,7 +5,7 @@ import "react-circular-progressbar/dist/styles.css";
 import { SchoolContext } from '../../context/SchoolContext.jsx';
 
 const DashboardPage = () => {
-  const { assistances, fetchAssistances, updateAssistanceStatus } = useContext(SchoolContext);
+  const { selectedSubject, assistances, fetchAssistances, updateAssistanceStatus } = useContext(SchoolContext);
   const [loading, setLoading] = useState(true);
 
   const malePercentage = 53;
@@ -15,26 +15,38 @@ const DashboardPage = () => {
   const totalStudents = 5909;
   const totalTeachers = 60;
 
-  const levelClassId = 1; // Cambia según la clase que quieras mostrar
+  const levelClassId = selectedSubject ? selectedSubject.id : 1;
 
   useEffect(() => {
     const loadAssistances = async () => {
+      if (!selectedSubject) return;
+      
       setLoading(true);
       await fetchAssistances(levelClassId);
       setLoading(false);
     };
     loadAssistances();
-  }, [fetchAssistances, levelClassId]);
+  }, [fetchAssistances, levelClassId, selectedSubject]);
 
-  // Cambiar estado Presente/Ausente
   const handleStatusChange = async (studentId, currentStatus) => {
-    const newStatus = currentStatus === "Presente" ? false : true; // true = Presente
+    const newStatus = currentStatus === "Presente" ? false : true;
     await updateAssistanceStatus(levelClassId, studentId, newStatus);
   };
 
+  if (!selectedSubject) {
+    return (
+      <div className="dashboard-box">
+        <div className="no-subject-selected">
+          <h2>Selecciona una asignatura para ver el dashboard</h2>
+          <p>Por favor, elige una asignatura de la lista para comenzar.</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="dashboard-box">
-      <h2 className="page-title">Ciencias Naturales - Séptimo Grado</h2>
+      <h2 className="page-title">{selectedSubject.name} - {selectedSubject.grade}</h2>
       <div className="class-info">
         <div className="info-box students-box">
           <div className="box-header">

@@ -1,4 +1,3 @@
-
 import {
   getAllTeachers,
   getTeacherById,
@@ -6,8 +5,12 @@ import {
   updateTeacher,
   deleteTeacher,
   getTeachersReport,
-  getTeachersReportById
+  getTeachersReportById, 
+  getTeacherClasses 
 } from '../services/teachersServices.js'
+
+// Importar supabase para usar en getTeacherClassesByUserId
+import supabase from '../config/db.js'
 
 export async function getTeachers(req, res) {
   try {
@@ -81,5 +84,40 @@ export async function getReportTeacherById(req, res) {
     res.json(data)
   } catch (error) {
     res.status(500).json({ error: error.message })
+  }
+}
+
+export async function getTeacherClassesByUserId(req, res) {
+  try {
+    const { userId } = req.params;
+    
+    if (!userId) {
+      return res.status(400).json({ error: 'User ID is required' });
+    }
+
+    // Primero, obtener el teacherId desde el userId
+    const { data: userData, error: userError } = await supabase
+      .from('users')
+      .select('teacherid')
+      .eq('userid', userId)
+      .single();
+
+    if (userError || !userData) {
+      return res.status(404).json({ error: 'User not found or not a teacher' });
+    }
+
+    const teacherId = userData.teacherid;
+    
+    if (!teacherId) {
+      return res.status(400).json({ error: 'User is not associated with a teacher' });
+    }
+
+    // Obtener las clases del profesor - usar la función del servicio
+    const classes = await getTeacherClasses(teacherId);
+    res.json({ classes });
+    
+  } catch (error) {
+    console.error('Error in getTeacherClassesByUserId:', error);
+    res.status(500).json({ error: error.message });
   }
 }

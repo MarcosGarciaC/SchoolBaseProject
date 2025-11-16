@@ -1,11 +1,9 @@
-// src/components/Sidebar/sidebar.jsx
 import React, { useState } from 'react';
 import './Sidebar.css';
-import { Link, useNavigate } from 'react-router-dom';
-// CORRECCIÓN: Usa la ruta correcta para llegar al context
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
-// Importa tus íconos - verifica también estas rutas
+// Importa tus íconos
 import HomeIcon from '../../assets/HomeIcon.jsx';
 import MortarBoard from '../../assets/MortarBoard.jsx';
 import ListIcon from '../../assets/ListIcon.jsx';
@@ -14,6 +12,15 @@ const Sidebar = () => {
   const [activeLink, setActiveLink] = useState('home');
   const { logoutTeacher } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation(); 
+
+  // Sincronizar activeLink con la ruta actual
+  React.useEffect(() => {
+    const path = location.pathname;
+    if (path.includes('/dashboard')) setActiveLink('home');
+    else if (path.includes('/students')) setActiveLink('students');
+    else if (path.includes('/assignments')) setActiveLink('assignments');
+  }, [location]);
 
   const handleLinkClick = (linkName) => {
     setActiveLink(linkName);
@@ -53,7 +60,7 @@ const Sidebar = () => {
 
           <li className="sidebar-box__item">
             <Link
-              to="/teacher/dashboard"
+              to="/teacher/dashboard" // ← Ruta corregida
               onClick={() => handleLinkClick('home')}
               className={`sidebar-box__link ${activeLink === 'home' ? 'active' : ''}`}
             >
@@ -64,7 +71,7 @@ const Sidebar = () => {
 
           <li className="sidebar-box__item">
             <Link
-              to="/students"
+              to="/teacher/students" // ← CAMBIADO: /teacher/students
               onClick={() => handleLinkClick('students')}
               className={`sidebar-box__link ${activeLink === 'students' ? 'active' : ''}`}
             >
@@ -75,7 +82,7 @@ const Sidebar = () => {
 
           <li className="sidebar-box__item">
             <Link
-              to="/assignments"
+              to="/teacher/assignments" // ← CAMBIADO: /teacher/assignments
               onClick={() => handleLinkClick('assignments')}
               className={`sidebar-box__link ${activeLink === 'assignments' ? 'active' : ''}`}
             >

@@ -3,23 +3,36 @@ import { SchoolContext } from '../../context/SchoolContext.jsx';
 import './StudentsPage.css'
 
 const StudentsPage = () => {
-  const { students, fetchStudentsByClass } = useContext(SchoolContext);
+  const { selectedSubject, students, fetchStudentsByClass } = useContext(SchoolContext);
   const [loading, setLoading] = useState(true);
 
-  const levelClassId = 1; // Cambia según la clase que quieras mostrar (mismo que en Dashboard)
+  const levelClassId = selectedSubject ? selectedSubject.id : 1;
 
   useEffect(() => {
     const loadStudents = async () => {
+      if (!selectedSubject) return;
+      
       setLoading(true);
       await fetchStudentsByClass(levelClassId);
       setLoading(false);
     };
     loadStudents();
-  }, [fetchStudentsByClass, levelClassId]);
+  }, [fetchStudentsByClass, levelClassId, selectedSubject]);
+
+  if (!selectedSubject) {
+    return (
+      <div className='student-table__box'>
+        <div className="no-subject-selected">
+          <h2>Selecciona una asignatura para ver los estudiantes</h2>
+          <p>Por favor, elige una asignatura de la lista para comenzar.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className='student-table__box'>
-      <h2 className="page-title__students">Estudiantes</h2>
+      <h2 className="page-title__students">Estudiantes - {selectedSubject.name}</h2>
       <div className="attendance-section">
         <div className="attendance-header">
           <h3>Lista de Estudiantes</h3>
@@ -84,4 +97,4 @@ const StudentsPage = () => {
   )
 }
 
-export default StudentsPage
+export default StudentsPage;
