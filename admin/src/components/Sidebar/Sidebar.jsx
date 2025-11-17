@@ -45,7 +45,7 @@ const Sidebar = () => {
 
           <li className="sidebar-box__item">
             <Link
-              to="/"
+              to="/dashboard"
               onClick={() => handleLinkClick('home')}
               className={`sidebar-box__link ${activeLink === 'home' ? 'active' : ''}`}
             >
@@ -56,7 +56,7 @@ const Sidebar = () => {
 
           <li className="sidebar-box__item">
             <Link
-              to="/"
+              to="#"
               onClick={() => handleLinkClick('students')}
               className={`sidebar-box__link ${activeLink === 'students' ? 'active' : ''}`}
             >
@@ -67,7 +67,7 @@ const Sidebar = () => {
 
           <li className="sidebar-box__item">
             <Link
-              to="/"
+              to="#"
               onClick={() => handleLinkClick('assignments')}
               className={`sidebar-box__link ${activeLink === 'assignments' ? 'active' : ''}`}
             >

@@ -1,84 +1,86 @@
-html, body, #root {
+/* Reset básico */
+* {
   margin: 0;
   padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
   height: 100%;
   width: 100%;
-  background-color: #fbf3f6;
   font-family: 'Inter', sans-serif;
+  background-color: #F5F6FA;
 }
 
+/* ===== ESTRUCTURA PRINCIPAL ===== */
 .app {
   display: flex;
-  flex-direction: column;
-  height: 100vh;
+  flex-direction: row;
+  min-height: 100vh;
+  width: 100%;
+  background-color: #F5F6FA;
+  position: relative;
 }
 
-.app-layout {
-  display: flex;
-  flex: 1;
-  position: relative; /* Para posicionar el toggle y overlay */
-}
-
+/* ===== SIDEBAR ===== */
 .sidebar-box {
-  flex-shrink: 0;
-  transition: left 0.3s ease; /* Animación de deslizamiento */
+  background-color: #3E7A7A;
+  border-radius: 13px;
+  position: fixed;
+  top: 15px;
+  bottom: 15px;
+  left: 15px;
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 1000;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
 }
 
-.app-content {
+/* ===== ÁREA PRINCIPAL ===== */
+.main-area {
   flex: 1;
-  padding: 20px;
-  margin-left: 270px; 
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  transition: all 0.3s ease;
+}
+
+/* Cuando HAY sidebar */
+.main-area.with-sidebar {
+  margin-left: 200px; /* 220px (sidebar) + 30px (márgenes) */
+  width: calc(100% - 250px);
+}
+
+/* Cuando NO hay sidebar (página de login) */
+.main-area.without-sidebar {
+  margin-left: 0;
+  width: 100%;
+}
+
+/* ===== CONTENIDO PRINCIPAL ===== */
+.content {
+  flex: 1;
+  background-color: #F5F6FA;
   overflow-y: auto;
+  min-height: 100vh;
 }
 
-.mobile-toggle {
-  display: none; /* Oculto en desktop */
+/* ===== ESTILOS PARA LAS PÁGINAS ===== */
+
+/* Dashboard */
+.dashboard-box {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
 }
 
-.overlay {
-  display: none; /* Oculto en desktop */
-}
-
-@media (max-width: 768px) {
-  .app-content {
-    margin-left: 0; /* Sin margen en mobile */
-  }
-
-  .mobile-toggle {
-    display: block;
-    position: absolute;
-    top: 20px; /* Ajusta según la altura de tu Header */
-    left: 20px;
-    z-index: 101;
-    background: none;
-    border: none;
-    font-size: 24px;
-    cursor: pointer;
-    color: #000;
-  }
-
-  .sidebar-box {
-    position: fixed;
-    top: 0; /* Comienza desde la parte superior en mobile */
-    bottom: 0;
-    left: -235px; /* Oculto fuera de la pantalla (ancho 220px + bordes/padding) */
-    height: 100vh;
-    border-radius: 0; /* Sin borde redondeado en mobile para look full-screen */
-    z-index: 100;
-  }
-
-  .sidebar-box.open {
-    left: 0; /* Desliza hacia adentro */
-  }
-
-  .overlay {
-    display: block;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.5); /* Semi-transparente */
-    z-index: 99; /* Detrás del sidebar */
-  }
+/* Contenedor común para todas las páginas */
+.page-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
 }

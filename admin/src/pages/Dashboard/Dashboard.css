@@ -1,0 +1,139 @@
+.class-info {
+  display: flex;
+  gap: 25px;
+  align-items: flex-start;
+  width: 500px;
+  height: 200px;
+}
+
+/* Caja principal */
+.info-box {
+  background-color: #FBF9FF;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  padding: 25px;
+  flex: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.box-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.box-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #222;
+}
+
+.dots {
+  font-size: 18px;
+  color: #999;
+}
+
+/* Gráficos circulares */
+.gender-info__box {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 30px;
+}
+
+.gender-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.chart-container {
+  width: 100px;
+  height: 100px;
+}
+
+.gender-label {
+  font-size: 14px;
+  color: #666;
+}
+
+.male-color {
+  color: #B9B3FF;
+}
+
+.female-color {
+  color: #FFE083;
+}
+
+/* Tarjetas laterales */
+.quantity-info__box {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.stat-card {
+  border-radius: 16px;
+  padding: 13px;
+  width: 160px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.stat-card.yellow {
+  background-color: #FFE083;
+}
+
+.stat-card.purple {
+  background-color: #D8D1FF;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-header h4 {
+  font-size: 14px;
+  color: #333;
+}
+
+.stat-card h2 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #333;
+  margin-top: 10px;
+}
+
+.report-box{
+  width: 500px;
+}
+.report-card{
+  border-radius: 16px;
+  padding: 13px;
+  width: 500px;
+  height: 150px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.report-options{
+  padding: 10px;
+  gap: 10px;
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+.report-option__card{
+  background-color: #C3EBFA;
+  height: 88px;
+  width: 100%;
+  border-radius: 25px;
+  align-items: center;
+  display: flex;
+}
+
+.Report{
+  padding-left: 10px;
+}
