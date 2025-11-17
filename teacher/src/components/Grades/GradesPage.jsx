@@ -3,7 +3,7 @@ import './GradesPage.css';
 import { SchoolContext } from '../../context/SchoolContext';
 
 const GradesPage = ({ classId, selectedAssignmentId }) => {
-  const { studentGrades, fetchStudentGrades, upsertStudentGrade, deleteGrade } = useContext(SchoolContext);
+  const { studentGrades, fetchStudentGrades, upsertStudentGrade, deleteGrade, assignments } = useContext(SchoolContext);  // Add 'assignments'
 
   const [editingGrade, setEditingGrade] = useState(null); // { type: 'edit'|'add', studentTuitionId, gradeid? }
   const [formData, setFormData] = useState({ grade_max: '', grade: '', feedback: '' });
@@ -20,6 +20,8 @@ const GradesPage = ({ classId, selectedAssignmentId }) => {
     console.log('Datos de studentGrades:', studentGrades);
   }, [studentGrades]);
 
+  const getAssignment = () => assignments.find(asg => asg.assignmentid === selectedAssignmentId);
+
   const startEdit = (tuitionId, grade) => {
     setEditingGrade({ type: 'edit', studentTuitionId: tuitionId, gradeid: grade.gradeid });
     setFormData({
@@ -30,8 +32,13 @@ const GradesPage = ({ classId, selectedAssignmentId }) => {
   };
 
   const startAdd = (tuitionId) => {
+    const assignment = getAssignment();
     setEditingGrade({ type: 'add', studentTuitionId: tuitionId });
-    setFormData({ grade_max: '', grade: '', feedback: '' });
+    setFormData({ 
+      grade_max: assignment?.max_score || '',  // Prefill from assignment
+      grade: '', 
+      feedback: '' 
+    });
   };
 
   const handleInputChange = (e) => {

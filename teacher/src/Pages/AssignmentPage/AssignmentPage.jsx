@@ -153,7 +153,7 @@ const AssignmentPage = () => {
                 <th>No</th>
                 <th>Asignación</th>
                 <th>Clase</th>
-                <th>Descripción</th>
+                <th>TIpo</th>
                 <th>Nota Máxima</th>
                 <th>Parcial</th>
                 <th>Fecha Entrega</th>

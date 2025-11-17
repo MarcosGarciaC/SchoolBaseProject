@@ -201,33 +201,50 @@ const fetchStudentGrades = useCallback(async (classID, assignmentID) => {
   }
 }, [url]);
 
-  // Nueva función para upsert (crear o actualizar) una nota basada en si existe gradeid
-  const upsertStudentGrade = useCallback(async (classID, assignmentID, studentTuitionId, gradeData) => {
-    try {
-      let response;
-      if (gradeData.gradeid) {
-        // Actualizar si existe
-        response = await axios.put(`${url}/api/grades/${gradeData.gradeid}`, gradeData);
-      } else {
-        // Crear si no existe, agregando campos requeridos
-        gradeData.level_classesid = classID;
-        gradeData.assignmentid = assignmentID;
-        gradeData.student_tuitionid = studentTuitionId;
-        response = await axios.post(`${url}/api/grades`, gradeData);
-      }
+const upsertStudentGrade = useCallback(async (classID, assignmentID, studentTuitionId, formData) => {
+  try {
+    const gradeData = {
+      grade_max: formData.grade_max ? Number(formData.grade_max) : null,
+      grade: formData.grade ? Number(formData.grade) : null,
+      feedback: formData.feedback || null,
+    };
 
-      if (response.data && response.data.success) {
-        // Refrescar las notas de estudiantes para la asignación actual
-        await fetchStudentGrades(classID, assignmentID);
-        return response.data;
-      } else {
-        throw new Error('Error al upsert la nota');
+    let response;
+    if (formData.gradeid) {
+      gradeData.gradeid = formData.gradeid;
+      console.log(`Updating grade ID ${formData.gradeid}`);
+      response = await axios.put(`${url}/api/grades/${formData.gradeid}`, gradeData);
+    } else {
+      const assignment = assignments.find(a => a.assignmentid === assignmentID);
+      if (!assignment) {
+        throw new Error('Assignment not found');
       }
-    } catch (error) {
-      console.error("Error upserting student grade:", error);
-      return { error: "No se pudo upsert la nota" };
+      gradeData.evaluation_type = assignment.description || 'N/A';
+      gradeData.evaluative_cut = assignment.semester_cut || 'I P';
+      gradeData.grade_max = gradeData.grade_max ?? assignment.max_score;
+      gradeData.level_classesid = classID;
+      gradeData.assignmentid = assignmentID;
+      gradeData.student_tuitionid = studentTuitionId;
+      console.log('Sending gradeData for insert:', gradeData);  // For debugging
+      response = await axios.post(`${url}/api/grades`, gradeData);
     }
-  }, [url, fetchStudentGrades]);
+
+    // Updated check: Use HTTP status instead of response.data.success
+    if (response.status >= 200 && response.status < 300) {
+      await fetchStudentGrades(classID, assignmentID);
+      return response.data;
+    } else {
+      throw new Error(`Error al upsert la nota: Server returned status ${response.status}`);
+    }
+  } catch (error) {
+    console.error("Error upserting student grade:", error);
+    if (error.response) {
+      console.error('Server response:', error.response.data);  // Log backend details
+    }
+    return { error: "No se pudo upsert la nota" };
+  }
+}, [url, fetchStudentGrades, assignments]);
+
 
   const contextValue = {
     assistances,
