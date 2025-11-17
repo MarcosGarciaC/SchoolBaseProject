@@ -1,47 +1,62 @@
-/* App.css */
+/* Reset básico */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Estructura principal */
 .app {
   display: flex;
-  min-height: 100vh;
-  background-color: #f8f9fa;
+  flex-direction: row;
+  height: 100vh;
+  width: 100%;
+  background-color: #F5F6FA;
 }
 
-.main-area {
-  flex: 1;
-  transition: margin-left 0.3s ease;
-}
-
-.main-area.with-sidebar {
-  margin-left: 250px; /* Ajusta según el ancho de tu sidebar */
-}
-
-.main-area.without-sidebar {
-  margin-left: 0;
-}
-
-.content {
-  height: 100%;
-  overflow-y: auto;
-}
-
-.loading {
+/* 🔹 Sidebar fijo a la izquierda */
+.sidebar-box {
+  background-color: #3E7A7A;
+  border-radius: 13px;
+  position: fixed;
+  top: 15px;
+  bottom: 15px;
+  left: 15px;
+  width: 220px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
+  justify-content: space-between;
+  z-index: 100;
+}
+
+/* 🔹 Área principal a la derecha del sidebar */
+.main-area {
+  margin-left: 250px; /* deja espacio para el sidebar */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   height: 100vh;
-  font-size: 1.2rem;
-  color: #666;
+  overflow: hidden;
 }
 
-.loading small {
-  margin-top: 0.5rem;
-  font-size: 0.9rem;
-  color: #999;
+/* 🔹 Header (encima del contenido) */
+header {
+  height: 70px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
 }
 
-/* Estilos responsivos */
-@media (max-width: 768px) {
-  .main-area.with-sidebar {
-    margin-left: 0;
-  }
+/* 🔹 Contenido debajo del header */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  background-color: #F5F6FA;
+  height: calc(100vh - 70px);
 }

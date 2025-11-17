@@ -4,23 +4,21 @@ import { SchoolContext } from '../../context/SchoolContext';
 import GradesPage from '../../components/Grades/GradesPage';
 
 const AssignmentPage = () => {
-  const { selectedSubject, assignments, fetchAssignments, addAssignment, updateAssignment, deleteAssignment } = useContext(SchoolContext);
+  const { assignments, fetchAssignments, addAssignment, updateAssignment, deleteAssignment } = useContext(SchoolContext);
   const [localAssignments, setLocalAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedAssignmentId, setSelectedAssignmentId] = useState(null);
-  const levelClassId = selectedSubject ? selectedSubject.id : 1;
-  const className = selectedSubject ? selectedSubject.name : 'Ciencias Naturales';
+  const levelClassId = 1; // Ajusta según la clase deseada, similar al Dashboard
+  const className = 'Ciencias Naturales'; // Nombre de la clase actual, hardcoded por ahora
 
   useEffect(() => {
     const loadAssignments = async () => {
-      if (!selectedSubject) return;
-      
       setLoading(true);
       await fetchAssignments(levelClassId);
       setLoading(false);
     };
     loadAssignments();
-  }, [fetchAssignments, levelClassId, selectedSubject]);
+  }, [fetchAssignments, levelClassId]);
 
   useEffect(() => {
     setLocalAssignments(assignments.map(asg => ({ ...asg, isEditing: false, isNew: false })));
@@ -29,7 +27,7 @@ const AssignmentPage = () => {
   const handleAddRow = () => {
     const newId = localAssignments.length + 1;
     const newRow = {
-      assignmentid: -newId,
+      assignmentid: -newId, // ID negativo para identificar nuevos registros
       title: '',
       description: '',
       due_date: '',
@@ -108,20 +106,9 @@ const AssignmentPage = () => {
     }
   };
 
-  if (!selectedSubject) {
-    return (
-      <div className="assignments-box">
-        <div className="no-subject-selected">
-          <h2>Selecciona una asignatura para ver las asignaciones</h2>
-          <p>Por favor, elige una asignatura de la lista para comenzar.</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="assignments-box">
-      <h2 className="assignments-title">Asignaciones - {selectedSubject.name}</h2>
+      <h2 className="assignments-title">Asignaciones</h2>
       <div className="assignments-section">
         <div className="assignments-header">
           <h3>Lista de Asignaciones</h3>

@@ -5,7 +5,7 @@ import "react-circular-progressbar/dist/styles.css";
 import { SchoolContext } from '../../context/SchoolContext.jsx';
 
 const DashboardPage = () => {
-  const { selectedSubject, assistances, fetchAssistances, updateAssistanceStatus } = useContext(SchoolContext);
+  const { assistances, fetchAssistances, updateAssistanceStatus } = useContext(SchoolContext);
   const [loading, setLoading] = useState(true);
 
   const malePercentage = 53;
@@ -15,44 +15,35 @@ const DashboardPage = () => {
   const totalStudents = 5909;
   const totalTeachers = 60;
 
-  const levelClassId = selectedSubject ? selectedSubject.id : 1;
+  const levelClassId = 1; // Cambia según la clase que quieras mostrar
 
   useEffect(() => {
     const loadAssistances = async () => {
-      if (!selectedSubject) return;
-      
       setLoading(true);
       await fetchAssistances(levelClassId);
       setLoading(false);
     };
     loadAssistances();
-  }, [fetchAssistances, levelClassId, selectedSubject]);
+  }, [fetchAssistances, levelClassId]);
 
+  // Cambiar estado Presente/Ausente
   const handleStatusChange = async (studentId, currentStatus) => {
-    const newStatus = currentStatus === "Presente" ? false : true;
+    const newStatus = currentStatus === "Presente" ? false : true; // true = Presente
     await updateAssistanceStatus(levelClassId, studentId, newStatus);
   };
 
-  if (!selectedSubject) {
-    return (
-      <div className="dashboard-box">
-        <div className="no-subject-selected">
-          <h2>Selecciona una asignatura para ver el dashboard</h2>
-          <p>Por favor, elige una asignatura de la lista para comenzar.</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="dashboard-box">
-      <h2 className="page-title">{selectedSubject.name} - {selectedSubject.grade}</h2>
+      <h2 className="page-title">Ciencias Naturales - Séptimo Grado</h2>
+
+      {/* === ESTADÍSTICAS === */}
       <div className="class-info">
         <div className="info-box students-box">
           <div className="box-header">
             <h3>Estudiantes</h3>
             <span className="dots">•••</span>
           </div>
+
           <div className="gender-info__box">
             <div className="gender-item">
               <div className="chart-container">
@@ -99,6 +90,14 @@ const DashboardPage = () => {
               <span className="dots">•••</span>
             </div>
             <h2>{totalStudents.toLocaleString()}</h2>
+          </div>
+
+          <div className="stat-card purple">
+            <div className="card-header">
+              <h4>Maestros</h4>
+              <span className="dots">•••</span>
+            </div>
+            <h2>{totalTeachers}</h2>
           </div>
         </div>
       </div>

@@ -8,11 +8,6 @@ const SchoolContextProvider = (props) => {
   const url = import.meta.env.VITE_LOCAL_HOST_API_URL;
 
   const [assistances, setAssistances] = useState([]);
-  const [students, setStudents] = useState(null);
-  const [assignments, setAssignments] = useState([]);
-  const [grades, setGrades] = useState([]);
-  const [studentGrades, setStudentGrades] = useState([]);
-  const [selectedSubject, setSelectedSubject] = useState(null);
 
   const fetchAssistances = useCallback(async (classID) => {
     try {
@@ -60,6 +55,8 @@ const SchoolContextProvider = (props) => {
     }
   }, [url, fetchAssistances, assistances]);
 
+
+  const [students, setStudents] = useState(null);
   const fetchStudentsByClass = useCallback(async (classID) => {
     try {
       const response = await axios.get(`${url}/api/students/class/${classID}`);
@@ -73,6 +70,8 @@ const SchoolContextProvider = (props) => {
     }
   }, [url]);
 
+
+  const [assignments, setAssignments] = useState([]);
   const fetchAssignments = useCallback(async (classID) => {
     try {
       const response = await axios.get(`${url}/api/assignments/class/${classID}`)
@@ -89,6 +88,7 @@ const SchoolContextProvider = (props) => {
     try {
       const response = await axios.post(`${url}/api/assignments`, assignmentData);
       if (response.data && response.data.success) {
+        // Refetch assignments for the class after adding
         await fetchAssignments(classID);
         return response.data;
       } else {
@@ -104,6 +104,7 @@ const SchoolContextProvider = (props) => {
     try {
       const response = await axios.put(`${url}/api/assignments/edit/${assignmentId}`, assignmentData);
       if (response.data && response.data.success) {
+        // Refetch assignments for the class after updating
         await fetchAssignments(classID);
         return response.data;
       } else {
@@ -119,6 +120,7 @@ const SchoolContextProvider = (props) => {
     try {
       const response = await axios.delete(`${url}/api/assignments/${assignmentId}`);
       if (response.status === 204) {
+        // Refetch assignments for the class after deleting
         await fetchAssignments(classID);
         return { success: true };
       } else {
@@ -130,6 +132,7 @@ const SchoolContextProvider = (props) => {
     }
   }, [url, fetchAssignments]);
 
+  const [grades, setGrades] = useState([]);
   const fetchGrades = useCallback(async (classID) => {
     try {
       const response = await axios.get(`${url}/api/grades/class/${classID}`);
@@ -187,21 +190,26 @@ const SchoolContextProvider = (props) => {
     }
   }, [url, fetchGrades]);
 
-  const fetchStudentGrades = useCallback(async (classID, assignmentID) => {
-    try {
-      const response = await axios.get(`${url}/api/grades/class/${classID}/assignment/${assignmentID}`);
-      setStudentGrades(response.data || []);
-    } catch (error) {
-      console.error('Error fetching student grades:', error);
-    }
-  }, [url]);
 
+const [studentGrades, setStudentGrades] = useState([]);
+const fetchStudentGrades = useCallback(async (classID, assignmentID) => {
+  try {
+    const response = await axios.get(`${url}/api/grades/class/${classID}/assignment/${assignmentID}`);
+    setStudentGrades(response.data || []);
+  } catch (error) {
+    console.error('Error fetching student grades:', error);
+  }
+}, [url]);
+
+  // Nueva función para upsert (crear o actualizar) una nota basada en si existe gradeid
   const upsertStudentGrade = useCallback(async (classID, assignmentID, studentTuitionId, gradeData) => {
     try {
       let response;
       if (gradeData.gradeid) {
+        // Actualizar si existe
         response = await axios.put(`${url}/api/grades/${gradeData.gradeid}`, gradeData);
       } else {
+        // Crear si no existe, agregando campos requeridos
         gradeData.level_classesid = classID;
         gradeData.assignmentid = assignmentID;
         gradeData.student_tuitionid = studentTuitionId;
@@ -209,6 +217,7 @@ const SchoolContextProvider = (props) => {
       }
 
       if (response.data && response.data.success) {
+        // Refrescar las notas de estudiantes para la asignación actual
         await fetchStudentGrades(classID, assignmentID);
         return response.data;
       } else {
@@ -219,14 +228,6 @@ const SchoolContextProvider = (props) => {
       return { error: "No se pudo upsert la nota" };
     }
   }, [url, fetchStudentGrades]);
-
-  const clearSubjectData = useCallback(() => {
-    setAssistances([]);
-    setStudents(null);
-    setAssignments([]);
-    setGrades([]);
-    setStudentGrades([]);
-  }, []);
 
   const contextValue = {
     assistances,
@@ -246,10 +247,7 @@ const SchoolContextProvider = (props) => {
     deleteGrade,
     studentGrades,
     fetchStudentGrades,
-    upsertStudentGrade,
-    selectedSubject,
-    setSelectedSubject,
-    clearSubjectData
+    upsertStudentGrade 
   };
 
   return (
