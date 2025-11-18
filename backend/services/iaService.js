@@ -1,6 +1,6 @@
 export async function sendMessageToAssistant(message) {
   const apiKey = process.env.GM_TOKEN;
-
+///entrenamiento
   const systemPrompt = `
     Eres un asistente virtual oficial de SchoolEasy, ubicado en Managua, Nicaragua. 
 Tu trabajo es responder preguntas de alumnos, profesores o personal del colegio de manera clara, respetuosa y precisa.
