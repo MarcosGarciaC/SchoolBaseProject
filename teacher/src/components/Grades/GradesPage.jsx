@@ -15,10 +15,6 @@ const GradesPage = ({ classId, selectedAssignmentId }) => {
     }
   }, [fetchStudentGrades, classId, selectedAssignmentId]);
 
-  // Para depuración: Loguea los datos recibidos
-  useEffect(() => {
-    console.log('Datos de studentGrades:', studentGrades);
-  }, [studentGrades]);
 
   const getAssignment = () => assignments.find(asg => asg.assignmentid === selectedAssignmentId);
 

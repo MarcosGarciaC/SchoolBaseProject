@@ -44,7 +44,6 @@ const Assistances = () => {
   return (
     <div className='assistances-page'>
       <h1>Asistencias — {className || 'Clase'}</h1>
-      <p>Estudiante ID: {studentId || 'N/A'}</p>
       <div className='assistances-list'>
         {filtered.length ? (
           <table>

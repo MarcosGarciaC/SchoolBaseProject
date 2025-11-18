@@ -212,7 +212,6 @@ const upsertStudentGrade = useCallback(async (classID, assignmentID, studentTuit
     let response;
     if (formData.gradeid) {
       gradeData.gradeid = formData.gradeid;
-      console.log(`Updating grade ID ${formData.gradeid}`);
       response = await axios.put(`${url}/api/grades/${formData.gradeid}`, gradeData);
     } else {
       const assignment = assignments.find(a => a.assignmentid === assignmentID);
