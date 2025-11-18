@@ -1,8 +1,16 @@
-import { Route, Routes, Navigate, useNavigate } from 'react-router-dom';
+import {
+  Route,
+  Routes,
+  Navigate,
+  useNavigate,
+  useLocation
+} from 'react-router-dom';
 import { useEffect, useState, useContext } from 'react';
-import { AuthContext } from './context/AuthContext'; // Importa el contexto
+import { AuthContext } from './context/AuthContext';
+
 import Header from './components/header/header';
 import Sidebar from './components/Sidebar/Sidebar';
+
 import StudentDashboard from './pages/StudentDashboard/StudentDashboard';
 import TeachersPage from './pages/TeachersPage/TeachersPage';
 import ClassAssignments from './pages/ClassAssignments/ClassAssignments';
@@ -10,16 +18,23 @@ import Assistances from './pages/Assistances/Assistances';
 import PersonalInfo from './pages/PersonalInfo/PersonalInfo';
 import LoginPage from './pages/LoginPage/LoginPage';
 import ProtectedRoute from './components/ProtectedRoute';
-import './App.css';
 import Payments from './pages/Payments/Payments';
 
-function App() {
-  const { user, isAuthenticated } = useContext(AuthContext); // Usa el contexto de autenticación
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const navigate = useNavigate();
+import './App.css';
 
-  // Usa el estado de autenticación del contexto en lugar de localStorage directamente
-  const isLoggedIn = isAuthenticated || localStorage.getItem('isLoggedIn') === 'true';
+function App() {
+  const { isAuthenticated } = useContext(AuthContext);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Estado de login desde contexto + fallback con localStorage
+  const isLoggedIn =
+    isAuthenticated || localStorage.getItem('isLoggedIn') === 'true';
+
+  // Detecta si estás en la página de login
+  const isLoginPage = location.pathname === '/login';
 
   const handleLogout = () => {
     localStorage.removeItem('isLoggedIn');
@@ -32,28 +47,49 @@ function App() {
     setIsSidebarOpen(!isSidebarOpen);
   };
 
-  const handleLoginSuccess = () => {
-    // Esta función fuerza un re-render cuando el login es exitoso
-    // No necesitas hacer nada aquí porque el contexto ya actualizó el estado
-  };
+  const handleLoginSuccess = () => {};
 
   return (
     <div className="app">
-      {isLoggedIn && <Header onToggleSidebar={toggleSidebar} onLogout={handleLogout} />}
+
+      {/* Header solo si no estás en login */}
+      {isLoggedIn && !isLoginPage && (
+        <Header onToggleSidebar={toggleSidebar} onLogout={handleLogout} />
+      )}
+
       <div className="app-layout">
-        {isLoggedIn && (
+
+        {/* Sidebar solo si no estás en login */}
+        {isLoggedIn && !isLoginPage && (
           <>
             <Sidebar isOpen={isSidebarOpen} />
+
             {isSidebarOpen && (
-              <div className="overlay" onClick={() => setIsSidebarOpen(false)} />
+              <div
+                className="overlay"
+                onClick={() => setIsSidebarOpen(false)}
+              />
             )}
           </>
         )}
-        <main className="app-content">
+
+        {/* Contenido principal */}
+        <main className={`app-content ${isLoginPage ? 'no-sidebar' : ''}`}>
           <Routes>
-            <Route path="/login" element={ isLoggedIn ? ( <Navigate to="/" replace /> ) : 
-            (<LoginPage onLoginSuccess={handleLoginSuccess} />) }/>
-           
+
+            {/* LOGIN */}
+            <Route
+              path="/login"
+              element={
+                isLoggedIn ? (
+                  <Navigate to="/" replace />
+                ) : (
+                  <LoginPage onLoginSuccess={handleLoginSuccess} />
+                )
+              }
+            />
+
+            {/* RUTAS PROTEGIDAS */}
             <Route
               path="/"
               element={
@@ -62,6 +98,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
+
             <Route
               path="/teachers"
               element={
@@ -70,6 +107,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
+
             <Route
               path="/assignments"
               element={
@@ -78,6 +116,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
+
             <Route
               path="/assistances"
               element={
@@ -86,6 +125,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
+
             <Route
               path="/personal-info"
               element={
@@ -94,16 +134,17 @@ function App() {
                 </ProtectedRoute>
               }
             />
+
             <Route
-              path='/payments'
+              path="/payments"
               element={
                 <ProtectedRoute>
-                  <Payments/>
+                  <Payments />
                 </ProtectedRoute>
               }
             />
-           </Routes>
 
+          </Routes>
         </main>
       </div>
     </div>

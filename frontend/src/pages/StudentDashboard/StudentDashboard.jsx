@@ -65,7 +65,6 @@ const StudentDashboard = () => {
   return (
     <div>
       <div className="dashboard">
-        {/* 🔹 Maestro Guía con estilo general-info */}
         <div className="guider-info general-info">
           <div className="page-title">
             <h2>MAESTRO GUÍA</h2>
@@ -88,22 +87,12 @@ const StudentDashboard = () => {
         </div>
 
         <div className="classes-dashboard">
-          {/* Barra de búsqueda */}
           <div className="search-wrapper">
             <input className="search-box" placeholder="Busca una clase" />
             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" className="bi bi-search" viewBox="0 0 16 16">
               <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
             </svg>
           </div>
-
-          {/* Mensaje de bienvenida */}
-          <div className="info-dashboard">
-            <h1>Bienvenido {studentClasses.first_name}!</h1>
-          </div>
-
-
-
-          {/* 🔹 Clases del estudiante */}
           <div className="classes-list">
             {studentClasses.classes.map((classItem) => (
               <div key={classItem.class_id} className="class-card">

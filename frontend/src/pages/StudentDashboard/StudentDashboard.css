@@ -20,7 +20,7 @@
   gap: 35px;
   box-sizing: border-box;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: start;
   padding: 20px;
 }
 

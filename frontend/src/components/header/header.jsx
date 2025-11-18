@@ -29,10 +29,10 @@ const Header = ({ onToggleSidebar }) => {
 
             {/* Text "SchoolEasy" */}
             <text
-              x="58"
-              y="35"
+              x="65"
+              y="30"
               fontFamily="Instrument Serif, serif"
-              fontSize="44"
+              fontSize="30"
               fill="black"
             >
               SchoolEasy

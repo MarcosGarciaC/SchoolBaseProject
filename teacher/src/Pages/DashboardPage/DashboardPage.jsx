@@ -28,7 +28,7 @@ const DashboardPage = () => {
 
   // Cambiar estado Presente/Ausente
   const handleStatusChange = async (studentId, currentStatus) => {
-    const newStatus = currentStatus === "Presente" ? false : true; // true = Presente
+    const newStatus = currentStatus === "Presente" ? false : true; 
     await updateAssistanceStatus(levelClassId, studentId, newStatus);
   };
 
@@ -132,7 +132,6 @@ const DashboardPage = () => {
                 <th>No</th>
                 <th>Estudiante</th>
                 <th>Grado</th>
-                <th>Nivel</th>
                 <th>Clase</th>
                 <th>Asistencia</th>
                 <th>Fecha</th>
@@ -144,7 +143,6 @@ const DashboardPage = () => {
                   <td>{String(index + 1).padStart(2, "0")}</td>
                   <td>{student.fullName}</td>
                   <td>{student.grade}</td>
-                  <td>{student.level}</td>
                   <td>{student.className}</td>
                   <td>
                     <button
