@@ -224,7 +224,6 @@ const upsertStudentGrade = useCallback(async (classID, assignmentID, studentTuit
       gradeData.level_classesid = classID;
       gradeData.assignmentid = assignmentID;
       gradeData.student_tuitionid = studentTuitionId;
-      console.log('Sending gradeData for insert:', gradeData);  // For debugging
       response = await axios.post(`${url}/api/grades`, gradeData);
     }
 
