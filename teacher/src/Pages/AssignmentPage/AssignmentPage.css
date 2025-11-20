@@ -164,3 +164,134 @@
   width: 15px;
   height: 15px;
 }
+
+/* === ESTILOS DE SKELETON LOADING === */
+
+/* Animación de skeleton */
+@keyframes skeleton-pulse {
+  0% {
+    background-color: #f0f0f0;
+  }
+  50% {
+    background-color: #e0e0e0;
+  }
+  100% {
+    background-color: #f0f0f0;
+  }
+}
+
+.skeleton-base {
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  border-radius: 4px;
+}
+
+/* Skeleton para tabla de asignaciones */
+.table-skeleton {
+  background-color: #fff;
+  border-radius: 16px;
+}
+
+.skeleton-table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.skeleton-line {
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  border-radius: 4px;
+}
+
+.skeleton-line.large {
+  width: 180px;
+  height: 24px;
+}
+
+.skeleton-tools {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.skeleton-search {
+  width: 140px;
+  height: 36px;
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  border-radius: 34px;
+}
+
+.skeleton-button {
+  width: 36px;
+  height: 36px;
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  border-radius: 10px;
+}
+
+.skeleton-table {
+  width: 100%;
+  border: 0.1px solid #D1D1D1;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: #fff;
+}
+
+.skeleton-row {
+  display: flex;
+  gap: 10px;
+  padding: 12px 10px;
+  align-items: center;
+  border-bottom: 1px solid #eee;
+}
+
+.skeleton-row:last-child {
+  border-bottom: none;
+}
+
+.skeleton-cell {
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  border-radius: 6px;
+  height: 20px;
+}
+
+.skeleton-cell.small {
+  flex: 0.5;
+}
+
+.skeleton-cell.medium {
+  flex: 1;
+}
+
+.skeleton-cell.large {
+  flex: 2;
+}
+
+.skeleton-cell.actions {
+  flex: 0.8;
+  height: 30px;
+}
+
+/* Ajustes específicos para las columnas de la tabla de asignaciones */
+.skeleton-row .skeleton-cell:nth-child(1) { flex: 0.3; } /* Seleccionar */
+.skeleton-row .skeleton-cell:nth-child(2) { flex: 0.3; } /* No */
+.skeleton-row .skeleton-cell:nth-child(3) { flex: 1.2; } /* Asignación */
+.skeleton-row .skeleton-cell:nth-child(4) { flex: 0.8; } /* Clase */
+.skeleton-row .skeleton-cell:nth-child(5) { flex: 0.8; } /* Tipo */
+.skeleton-row .skeleton-cell:nth-child(6) { flex: 0.6; } /* Nota Máxima */
+.skeleton-row .skeleton-cell:nth-child(7) { flex: 0.6; } /* Parcial */
+.skeleton-row .skeleton-cell:nth-child(8) { flex: 0.8; } /* Fecha Entrega */
+.skeleton-row .skeleton-cell:nth-child(9) { flex: 0.6; } /* Acciones */
+
+/* Header del skeleton table */
+.skeleton-table::before {
+  content: '';
+  display: block;
+  height: 48px;
+  background-color: #EDF9FD;
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  border-bottom: 1px solid #eee;
+}
+
+.grades-box {
+  margin-top: 30px;
+}

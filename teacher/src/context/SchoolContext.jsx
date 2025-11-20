@@ -1,3 +1,4 @@
+// SchoolContext.jsx
 import React from 'react';
 import axios from 'axios';
 import { useState, useCallback } from "react";
@@ -9,32 +10,56 @@ const SchoolContextProvider = (props) => {
 
   const [assistances, setAssistances] = useState([]);
 
-  const fetchAssistances = useCallback(async (classID) => {
-    try {
-      const response = await axios.get(`${url}/api/assistances/level-class/${classID}/current-year`);
-      setAssistances(response.data);
-    } catch (error) {
-      console.error('Error fetching class assistances', error);
-      setAssistances([]);
-    }
-  }, [url]);
+  const fetchAssistances = useCallback(
+    async (classID, schoolLevelID, selectedDate = null) => {
+      try {
+        const query = new URLSearchParams();
+
+        // Parámetros obligatorios
+        query.append("schoolLevelId", schoolLevelID);
+
+        // Usar startDate y endDate como espera el endpoint
+        if (selectedDate) {
+          query.append("startDate", selectedDate);
+          query.append("endDate", selectedDate);
+        } else {
+          const today = new Date().toISOString().split('T')[0];
+          query.append("startDate", today);
+          query.append("endDate", today);
+        }
+
+        console.log("🔍 Fetching assistances with params:", query.toString());
+
+        const response = await axios.get(
+          `${url}/api/assistances/level-class/${classID}/current-year?${query.toString()}`
+        );
+
+        setAssistances(response.data);
+      } catch (error) {
+        console.error("Error fetching class assistances", error);
+        setAssistances([]);
+      }
+    },
+    [url]
+  );
 
   const updateAssistanceStatus = useCallback(async (levelClassId, studentId, newStatus) => {
     try {
       const today = new Date().toISOString().split('T')[0];
 
-      const { data: todayAssistances } = await axios.get(
-        `${url}/api/assistances/level-class/${levelClassId}/current-year?startDate=${today}&endDate=${today}`
+      // Buscar si ya existe una asistencia para hoy
+      const existingRecord = assistances.find(
+        record => record.studentid === studentId && record.lastAssistanceDate === today
       );
 
-      const record = todayAssistances.find(r => r.studentid === studentId);
-
-      if (record && record.assistanceid) {
-        await axios.put(`${url}/api/assistances/${record.assistanceid}`, {
+      if (existingRecord && existingRecord.assistanceid) {
+        // Actualizar asistencia existente
+        await axios.put(`${url}/api/assistances/${existingRecord.assistanceid}`, {
           status: newStatus,
           assistance_date: today
         });
       } else {
+        // Crear nueva asistencia
         const studentData = assistances.find(s => s.studentid === studentId);
         if (!studentData || !studentData.student_tuitionid) {
           throw new Error('Matrícula no encontrada');
@@ -48,13 +73,14 @@ const SchoolContextProvider = (props) => {
         });
       }
 
-      await fetchAssistances(levelClassId);
+      // Recargar las asistencias
+      await fetchAssistances(levelClassId, 1, today);
+
     } catch (error) {
       console.error('Error actualizando asistencia', error);
-      alert('No se pudo actualizar la asistencia: ' + error.message);
+      alert('No se pudo actualizar la asistencia: ' + (error.response?.data?.message || error.message));
     }
   }, [url, fetchAssistances, assistances]);
-
 
   const [students, setStudents] = useState(null);
   const fetchStudentsByClass = useCallback(async (classID) => {
@@ -69,7 +95,6 @@ const SchoolContextProvider = (props) => {
       return { error: "No se pudieron cargar los estudiantes" };
     }
   }, [url]);
-
 
   const [assignments, setAssignments] = useState([]);
   const fetchAssignments = useCallback(async (classID) => {
@@ -190,59 +215,74 @@ const SchoolContextProvider = (props) => {
     }
   }, [url, fetchGrades]);
 
+  const [studentGrades, setStudentGrades] = useState([]);
+  const fetchStudentGrades = useCallback(async (classID, assignmentID) => {
+    try {
+      const response = await axios.get(`${url}/api/grades/class/${classID}/assignment/${assignmentID}`);
+      setStudentGrades(response.data || []);
+    } catch (error) {
+      console.error('Error fetching student grades:', error);
+    }
+  }, [url]);
 
-const [studentGrades, setStudentGrades] = useState([]);
-const fetchStudentGrades = useCallback(async (classID, assignmentID) => {
-  try {
-    const response = await axios.get(`${url}/api/grades/class/${classID}/assignment/${assignmentID}`);
-    setStudentGrades(response.data || []);
-  } catch (error) {
-    console.error('Error fetching student grades:', error);
-  }
-}, [url]);
+  const upsertStudentGrade = useCallback(async (classID, assignmentID, studentTuitionId, formData) => {
+    try {
+      const gradeData = {
+        grade_max: formData.grade_max ? Number(formData.grade_max) : null,
+        grade: formData.grade ? Number(formData.grade) : null,
+        feedback: formData.feedback || null,
+      };
 
-const upsertStudentGrade = useCallback(async (classID, assignmentID, studentTuitionId, formData) => {
-  try {
-    const gradeData = {
-      grade_max: formData.grade_max ? Number(formData.grade_max) : null,
-      grade: formData.grade ? Number(formData.grade) : null,
-      feedback: formData.feedback || null,
-    };
-
-    let response;
-    if (formData.gradeid) {
-      gradeData.gradeid = formData.gradeid;
-      response = await axios.put(`${url}/api/grades/${formData.gradeid}`, gradeData);
-    } else {
-      const assignment = assignments.find(a => a.assignmentid === assignmentID);
-      if (!assignment) {
-        throw new Error('Assignment not found');
+      let response;
+      if (formData.gradeid) {
+        gradeData.gradeid = formData.gradeid;
+        response = await axios.put(`${url}/api/grades/${formData.gradeid}`, gradeData);
+      } else {
+        const assignment = assignments.find(a => a.assignmentid === assignmentID);
+        if (!assignment) {
+          throw new Error('Assignment not found');
+        }
+        gradeData.evaluation_type = assignment.description || 'N/A';
+        gradeData.evaluative_cut = assignment.semester_cut || 'I P';
+        gradeData.grade_max = gradeData.grade_max ?? assignment.max_score;
+        gradeData.level_classesid = classID;
+        gradeData.assignmentid = assignmentID;
+        gradeData.student_tuitionid = studentTuitionId;
+        response = await axios.post(`${url}/api/grades`, gradeData);
       }
-      gradeData.evaluation_type = assignment.description || 'N/A';
-      gradeData.evaluative_cut = assignment.semester_cut || 'I P';
-      gradeData.grade_max = gradeData.grade_max ?? assignment.max_score;
-      gradeData.level_classesid = classID;
-      gradeData.assignmentid = assignmentID;
-      gradeData.student_tuitionid = studentTuitionId;
-      response = await axios.post(`${url}/api/grades`, gradeData);
-    }
 
-    // Updated check: Use HTTP status instead of response.data.success
-    if (response.status >= 200 && response.status < 300) {
-      await fetchStudentGrades(classID, assignmentID);
-      return response.data;
-    } else {
-      throw new Error(`Error al upsert la nota: Server returned status ${response.status}`);
+      // Updated check: Use HTTP status instead of response.data.success
+      if (response.status >= 200 && response.status < 300) {
+        await fetchStudentGrades(classID, assignmentID);
+        return response.data;
+      } else {
+        throw new Error(`Error al upsert la nota: Server returned status ${response.status}`);
+      }
+    } catch (error) {
+      console.error("Error upserting student grade:", error);
+      if (error.response) {
+        console.error('Server response:', error.response.data);
+      }
+      return { error: "No se pudo upsert la nota" };
     }
-  } catch (error) {
-    console.error("Error upserting student grade:", error);
-    if (error.response) {
-      console.error('Server response:', error.response.data);  // Log backend details
-    }
-    return { error: "No se pudo upsert la nota" };
-  }
-}, [url, fetchStudentGrades, assignments]);
+  }, [url, fetchStudentGrades, assignments]);
 
+  const [genders, setGenders] = useState(null);
+  const fetchGenders = useCallback(async (levelClassId) => {
+    try {
+      const response = await axios.get(`${url}/api/students/gender-count/${levelClassId}`);
+
+      // Ajusta según lo que realmente devuelve tu backend
+      const genderData = response.data.gender_count || response.data;
+
+      setGenders(genderData);
+      console.log("Géneros cargados:", genderData);
+
+    } catch (error) {
+      console.error("Error fetching genders:", error.response?.data || error);
+      setGenders({ male: 0, female: 0, total: 0 });
+    }
+  }, [url]);
 
   const contextValue = {
     assistances,
@@ -262,7 +302,13 @@ const upsertStudentGrade = useCallback(async (classID, assignmentID, studentTuit
     deleteGrade,
     studentGrades,
     fetchStudentGrades,
-    upsertStudentGrade 
+    upsertStudentGrade,
+    debugInfo: {
+      lastFetch: new Date().toISOString(),
+      currentAssistancesCount: assistances.length
+    },
+    genders,
+    fetchGenders
   };
 
   return (

@@ -10,8 +10,8 @@ import {
  getAllStudentsTuitionAndGrades,
  getLastTuitionAndPaymentsByStudentId,
  getStudentsByClassId,
+ getGenderCountByClassId
 } from '../services/studentsService.js'
-//
 
 export async function getStudents(req, res) {
   try {
@@ -184,6 +184,48 @@ export async function getStudentsByClassIdController(req, res) {
     return res.status(500).json({
       success: false,
       message: 'Ocurrió un error al obtener los estudiantes de la clase.',
+      error: error.message
+    });
+  }
+}
+
+// 📌 Obtener cantidad de estudiantes por género e información de clase
+export async function getGenderCountByClassIdController(req, res) {
+  try {
+    const { classid } = req.params;
+
+    // Validar ID recibido
+    if (!classid || isNaN(Number(classid))) {
+      return res.status(400).json({
+        success: false,
+        message: 'Debe proporcionar un ID de clase válido.'
+      });
+    }
+
+    // Llamar al servicio
+    const result = await getGenderCountByClassId(Number(classid));
+
+    // Si el servicio devuelve error
+    if (!result || result.error) {
+      return res.status(404).json({
+        success: false,
+        message: result?.error || 'No se encontró información para esta clase.'
+      });
+    }
+
+    // Respuesta OK
+    return res.status(200).json({
+      success: true,
+      message: 'Datos obtenidos correctamente.',
+      class: result.class,
+      gender_count: result.counts
+    });
+
+  } catch (error) {
+    console.error('Error en getGenderCountByClassIdController:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Ocurrió un error al obtener los datos de la clase.',
       error: error.message
     });
   }

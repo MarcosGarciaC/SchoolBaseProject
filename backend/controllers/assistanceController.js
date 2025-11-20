@@ -167,31 +167,35 @@ export async function getAssistancesByStudentAndClass(req, res) {
   }
 }
 
-/* 🔹 Nuevo método actualizado para filtrar por fecha o rango */
+/* 🔹 Método actualizado para filtrar por nivel y fecha */
 export async function getAssistancesByLevelClassCurrentYear(req, res) {
   try {
     const { levelClassId } = req.params;
-    const { startDate, endDate } = req.query; // ✅ se obtienen desde la URL
+    const { schoolLevelId, date } = req.query;
 
     if (!levelClassId) {
       return res.status(400).json({ error: "El parámetro levelClassId es obligatorio." });
     }
 
+    if (!schoolLevelId) {
+      return res.status(400).json({ error: "El parámetro schoolLevelId es obligatorio." });
+    }
+
     console.log(
-      `📅 Buscando asistencias para levelClassId=${levelClassId} con rango: ${startDate || 'sin inicio'} - ${endDate || 'sin fin'}`
+      `📅 Buscando asistencias para levelClassId=${levelClassId}, schoolLevelId=${schoolLevelId}, fecha=${date || "HOY"}`
     );
 
     const assistances = await getAssistancesByLevelClassIdForCurrentYear(
       levelClassId,
-      startDate,
-      endDate
+      schoolLevelId,
+      date || null
     );
 
     return res.status(200).json(assistances);
   } catch (error) {
     console.error("Error en getAssistancesByLevelClassCurrentYear:", error);
     return res.status(500).json({
-      error: "Error al obtener asistencias por level_classesID y año actual",
+      error: "Error al obtener asistencias",
       details: error.message,
     });
   }

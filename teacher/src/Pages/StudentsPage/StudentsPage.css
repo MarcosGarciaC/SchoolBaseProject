@@ -7,3 +7,196 @@
   color: #333;
   margin-bottom: 25px;
 }
+
+/* === SECCIÓN DE TABLA DE ASISTENCIAS === */
+.attendance-section {
+  margin-top: 40px;
+  background-color: #fff;
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.attendance-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.attendance-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+.attendance-tools {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.search-wrapper_tb{
+  display: flex;
+  align-items: center;
+  background-color: #F5F4F9;
+  border-radius: 34px;
+  padding: 8px 12px;
+  gap: 8px;
+}
+
+.search-box_tb {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: #333;
+  width: 110px;
+}
+
+/* Tabla */
+.attendance-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  border: 0.1px solid #D1D1D1;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.attendance-table thead {
+  background-color: #EDF9FD;
+}
+
+.attendance-table th{
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  color: black;
+  font-weight: 400;
+}
+
+.attendance-table td {
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  color: #AAADAD;
+  font-weight: 400;
+}
+
+/* === ESTILOS DE SKELETON LOADING === */
+
+/* Animación de skeleton */
+@keyframes skeleton-pulse {
+  0% {
+    background-color: #f0f0f0;
+  }
+  50% {
+    background-color: #e0e0e0;
+  }
+  100% {
+    background-color: #f0f0f0;
+  }
+}
+
+.skeleton-base {
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  border-radius: 4px;
+}
+
+/* Skeleton para tabla de estudiantes */
+.table-skeleton {
+  background-color: #fff;
+  border-radius: 16px;
+}
+
+.skeleton-table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.skeleton-line {
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  border-radius: 4px;
+}
+
+.skeleton-line.large {
+  width: 180px;
+  height: 24px;
+}
+
+.skeleton-tools {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.skeleton-search {
+  width: 140px;
+  height: 36px;
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  border-radius: 34px;
+}
+
+.skeleton-table {
+  width: 100%;
+  border: 0.1px solid #D1D1D1;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: #fff;
+}
+
+.skeleton-row {
+  display: flex;
+  gap: 10px;
+  padding: 12px 10px;
+  align-items: center;
+  border-bottom: 1px solid #eee;
+}
+
+.skeleton-row:last-child {
+  border-bottom: none;
+}
+
+.skeleton-cell {
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  border-radius: 6px;
+  height: 20px;
+}
+
+.skeleton-cell.small {
+  flex: 0.5;
+}
+
+.skeleton-cell.medium {
+  flex: 1;
+}
+
+.skeleton-cell.large {
+  flex: 2;
+}
+
+/* Ajustes específicos para las columnas de la tabla de estudiantes */
+.skeleton-row .skeleton-cell:nth-child(1) { flex: 0.3; } /* No */
+.skeleton-row .skeleton-cell:nth-child(2) { flex: 1.2; } /* Estudiante */
+.skeleton-row .skeleton-cell:nth-child(3) { flex: 0.5; } /* Grado */
+.skeleton-row .skeleton-cell:nth-child(4) { flex: 0.5; } /* Nivel */
+.skeleton-row .skeleton-cell:nth-child(5) { flex: 0.5; } /* Género */
+.skeleton-row .skeleton-cell:nth-child(6) { flex: 0.8; } /* Fecha de Nacimiento */
+.skeleton-row .skeleton-cell:nth-child(7) { flex: 0.8; } /* Teléfono */
+.skeleton-row .skeleton-cell:nth-child(8) { flex: 0.8; } /* Enfermedades */
+.skeleton-row .skeleton-cell:nth-child(9) { flex: 0.6; } /* Código MINED */
+.skeleton-row .skeleton-cell:nth-child(10) { flex: 0.8; } /* Fecha de Matrícula */
+
+/* Header del skeleton table */
+.skeleton-table::before {
+  content: '';
+  display: block;
+  height: 48px;
+  background-color: #EDF9FD;
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  border-bottom: 1px solid #eee;
+}

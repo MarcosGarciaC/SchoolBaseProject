@@ -553,3 +553,72 @@ export async function getStudentsByClassId(level_classesid) {
     throw err;
   }
 }
+
+
+export async function getGenderCountByClassId(level_classesid) {
+  try {
+    // 1️⃣ Obtener datos de la clase (class_name, description y nivel escolar)
+    const { data: classData, error: classError } = await supabase
+      .from('level_classes')
+      .select(`
+        level_classesid,
+        class_name,
+        class_description,
+        school_levelid,
+        school_levels (
+          grade,
+          level
+        )
+      `)
+      .eq('level_classesid', level_classesid)
+      .single();
+
+    if (classError) throw classError;
+    if (!classData) return { error: 'Clase no encontrada' };
+
+    // 2️⃣ Obtener estudiantes de esa clase
+    const { data: studentsData, error: studentsError } = await supabase
+      .from('student_tuitions')
+      .select(`
+        studentid,
+        students (
+          gender
+        )
+      `)
+      .eq('school_levelid', classData.school_levelid);
+
+    if (studentsError) throw studentsError;
+
+    // 3️⃣ Contar por género
+    let male = 0;
+    let female = 0;
+
+    studentsData.forEach(row => {
+      const gender = row.students?.gender;
+      if (gender === 'M') male++;
+      if (gender === 'F') female++;
+    });
+
+    const total = male + female;
+
+    // 4️⃣ Formar respuesta completa
+    return {
+      class: {
+        level_classesid: classData.level_classesid,
+        class_name: classData.class_name,
+        class_description: classData.class_description,
+        grade: classData.school_levels?.grade,
+        level: classData.school_levels?.level
+      },
+      counts: {
+        male,
+        female,
+        total
+      }
+    };
+
+  } catch (err) {
+    console.error('❌ Error en getGenderCountByClassId:', err.message);
+    throw err;
+  }
+}

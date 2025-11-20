@@ -10,29 +10,29 @@ import {
   getStudentTuitionAndGradesByIdController,
   getAllStudentsTuitionAndGradesController,
   getLastTuitionAndPayments,
-  getStudentsByClassIdController   // ✅ Importar el nuevo controlador
+  getStudentsByClassIdController,
+  getGenderCountByClassIdController 
 } from '../controllers/studentController.js'
 
 const router = express.Router()
 const upload = multer({ storage: multer.memoryStorage() }); 
 
-// ✅ Nueva ruta para obtener estudiantes por clase
-// GET /api/students/class/:classid
 router.get('/class/:classid', getStudentsByClassIdController);
 
-// 📋 Rutas de reportes
 router.get('/report', getAllStudentsReport);
 router.get('/tuition-grades/:id', getStudentTuitionAndGradesByIdController);
 router.get('/students/report', getAllStudentsTuitionAndGradesController);
 
-// 📦 Rutas CRUD
 router.get('/', getStudents);
 router.get('/:id', getStudent);
 router.post('/', upload.single('photo'), createStudent);
 router.put('/edit/:id', upload.single('photo'), editStudent);
 router.delete('/:id', removeStudent);
 
-// 💰 Última matrícula y pagos
 router.get('/last/:studentid', getLastTuitionAndPayments);
+
+// 👉 Nueva ruta correcta:
+router.get('/gender-count/:classid', getGenderCountByClassIdController);
+
 
 export default router;
