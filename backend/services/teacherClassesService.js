@@ -129,16 +129,21 @@ export async function getTeacherWithClassesById(id) {
           level_classes (
             level_classesid,
             class_name,
-            class_description
+            class_description,
+            school_levels (
+              school_levelid,
+              grade,
+              level
+            )
           )
         )
       `)
       .eq('teacherid', id)
-      .single(); // obtiene solo un registro
+      .single();
 
     if (error) throw error;
 
-    // Estructuramos el resultado
+    // Estructuramos el resultado con los datos del aula/grado
     const teacher = {
       teacherID: data.teacherid,
       first_name: data.first_name?.trim() || '',
@@ -151,20 +156,32 @@ export async function getTeacherWithClassesById(id) {
       email_address: data.email_address?.trim() || '',
       phone_number: data.phone_number?.trim() || '',
       photo: data.photo || null,
-      classes: (data.teacher_classes || []).map(tc => ({
-        level_classesID: tc.level_classes?.level_classesid,
-        class_name: tc.level_classes?.class_name?.trim() || '',
-        class_description: tc.level_classes?.class_description?.trim() || ''
-      }))
+      classes: (data.teacher_classes || []).map(tc => {
+        const levelClass = tc.level_classes;
+        const schoolLevel = levelClass?.school_levels;
+
+        return {
+          teacher_classesID: tc.teacher_classesid,
+          level_classesID: tc.level_classesid,
+          class_name: levelClass?.class_name?.trim() || '',
+          class_description: levelClass?.class_description?.trim() || '',
+          school_levelID: schoolLevel?.school_levelid || null,
+          grade: schoolLevel?.grade?.trim() || '',        // Ej: "7mo Grado"
+          level: schoolLevel?.level?.trim() || '',        // Ej: "Secundaria" o "Primaria"
+          full_class_name: schoolLevel 
+            ? `${schoolLevel.grade} ${levelClass?.class_name || ''}`.trim()
+            : levelClass?.class_name || ''
+          // Ejemplo de salida: "7mo Grado A"
+        };
+      })
     };
 
     return teacher;
   } catch (err) {
     console.error('Error en getTeacherWithClassesById:', err);
-    throw new Error('No se pudo obtener el profesor con sus clases o algun dato erroneo');
+    throw new Error('No se pudo obtener el profesor con sus clases o algún dato erróneo');
   }
 }
-
 
 
 export async function getTeachersWithClassesBySchoolLevel(school_levelid) {

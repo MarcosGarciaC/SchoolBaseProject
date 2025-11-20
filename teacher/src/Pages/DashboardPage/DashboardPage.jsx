@@ -341,7 +341,7 @@ const DashboardPage = () => {
               <h3>Lista de Asistencias</h3>
               <div className="attendance-tools">
 
-                {/* SELECTOR DE FECHA FUNCIONAL */}
+                {/* SELECTOR DE FECHA FUNCIONAL
                 <div className="date-picker-wrapper">
                   <input
                     type="date"
@@ -370,7 +370,7 @@ const DashboardPage = () => {
                       <path d="M0 3l5 4 5-4z" />
                     </svg>
                   </button>
-                </div>
+                </div> */}
 
                 {/* Buscador */}
                 <div className="search-wrapper_tb">

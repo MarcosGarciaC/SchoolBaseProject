@@ -28,7 +28,7 @@
   width: 35px;
   height: 35px;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   display: flex;
   box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
   border-radius: 10px;
@@ -36,11 +36,42 @@
   border: none;
   cursor: pointer;
   color: black;
-  transition: 0.2s;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  position: relative;
+  white-space: nowrap;
 }
 
 .back-btn:hover {
   color: gray;
+  width: 160px; /* Ancho expandido */
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.btn-text {
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: all 0.3s ease;
+  font-size: 14px;
+  color: #333;
+  pointer-events: none;
+}
+
+.back-btn:hover .btn-text {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: 0.1s;
+}
+
+/* Asegurar que el SVG siempre sea visible */
+.back-btn svg {
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+
+.back-btn:hover svg {
+  transform: scale(1.1);
 }
 
 .search-wrapper {

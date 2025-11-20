@@ -250,8 +250,6 @@ const SchoolContextProvider = (props) => {
         gradeData.student_tuitionid = studentTuitionId;
         response = await axios.post(`${url}/api/grades`, gradeData);
       }
-
-      // Updated check: Use HTTP status instead of response.data.success
       if (response.status >= 200 && response.status < 300) {
         await fetchStudentGrades(classID, assignmentID);
         return response.data;
@@ -284,6 +282,17 @@ const SchoolContextProvider = (props) => {
     }
   }, [url]);
 
+
+  const [teacherClasses, setTeacherClasses] = useState(null);
+  const fetchTeacherClasses = useCallback(async (teacherId) => {
+    try {
+      const response = await axios.get(`${url}/api/teacher-classes/teachers-with-classes/${teacherId}`)
+      setTeacherClasses(response);
+    } catch (error) {
+      console.error('Error fetching teacher Classes: ', error);
+    }
+  }, [url])
+
   const contextValue = {
     assistances,
     fetchAssistances,
@@ -308,7 +317,9 @@ const SchoolContextProvider = (props) => {
       currentAssistancesCount: assistances.length
     },
     genders,
-    fetchGenders
+    fetchGenders,
+    teacherClasses,
+    fetchTeacherClasses
   };
 
   return (
