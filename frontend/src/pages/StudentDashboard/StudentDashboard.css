@@ -193,6 +193,119 @@
   font-family: "Inter", sans-serif;
   font-size: 18px;
 }
+/* ---------------------------------
+   BOTÓN FLOTANTE IA
+--------------------------------- */
+.ia-floating-btn {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  background: #4f46e5;
+  color: white;
+  font-size: 30px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0px 4px 15px rgba(0,0,0,0.3);
+  transition: transform .2s ease;
+  z-index: 2000;
+}
+
+.ia-floating-btn:hover {
+  transform: scale(1.1);
+}
+
+/* ---------------------------------
+   VENTANA DEL CHAT
+--------------------------------- */
+.ia-chat-window {
+  position: fixed;
+  bottom: 100px;
+  right: 25px;
+  width: 320px;
+  height: 420px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 2000;
+  animation: fadeInChat .25s ease;
+}
+
+@keyframes fadeInChat {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.ia-chat-header {
+  background: #4f46e5;
+  color: white;
+  padding: 12px;
+  font-size: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ia-close-btn {
+  border: none;
+  background: transparent;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.ia-chat-body {
+  flex: 1;
+  padding: 10px;
+  overflow-y: auto;
+  font-family: "Inter", sans-serif;
+}
+
+.ia-message {
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  max-width: 90%;
+  font-size: 14px;
+}
+
+.ia-message.user {
+  background: #4f46e5;
+  color: white;
+  align-self: flex-end;
+  text-align: right;
+}
+
+.ia-message.assistant {
+  background: #f2f2f2;
+  color: #333;
+  align-self: flex-start;
+}
+
+.ia-chat-input {
+  display: flex;
+  border-top: 1px solid #ddd;
+}
+
+.ia-chat-input input {
+  flex: 1;
+  border: none;
+  padding: 10px;
+  outline: none;
+}
+
+.ia-chat-input button {
+  background: #4f46e5;
+  color: white;
+  border: none;
+  padding: 0 15px;
+  cursor: pointer;
+}
 
 
 @media (max-width: 992px) {

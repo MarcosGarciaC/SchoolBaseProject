@@ -164,8 +164,85 @@ const StudentDashboard = () => {
           </div>
         </div>
       </div>
+      <ChatBot />
     </div>
   );
 };
+
+function ChatBot() {
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState([]);
+  const [input, setInput] = useState("");
+  const apiUrl = import.meta.env.VITE_LOCAL_HOST_API_URL;
+
+  const toggleChat = () => setOpen(!open);
+
+  const sendMessage = async () => {
+    if (!input.trim()) return;
+
+    const userMessage = input;
+    setMessages((prev) => [...prev, { sender: "user", text: userMessage }]);
+    setInput("");
+
+    try {
+      const res = await axios.post(`${apiUrl}/api/ia/chat`, {
+        message: userMessage,
+      });
+
+      setMessages((prev) => [
+        ...prev,
+        { sender: "assistant", text: res.data.reply },
+      ]);
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        { sender: "assistant", text: "El Asistente no esta disponible por favor espera unos minutos." },
+      ]);
+    }
+  };
+
+  return (
+    <>
+      {/* BOTÓN FLOTANTE */}
+      <button className="ia-floating-btn" onClick={toggleChat}>IA</button>
+
+      {/* CHAT WINDOW */}
+      {open && (
+        <div className="ia-chat-window">
+          <div className="ia-chat-header">
+            <strong>Asistente virtual </strong>
+            <button className="ia-close-btn" onClick={toggleChat}>×</button>
+          </div>
+
+          <div className="ia-chat-body">
+            {messages.map((msg, i) => (
+              <div
+                key={i}
+                className={`ia-message ${
+                  msg.sender === "user" ? "user" : "assistant"
+                }`}
+              >
+                {msg.text}
+              </div>
+            ))}
+          </div>
+
+          <div className="ia-chat-input">
+            <input
+              type="text"
+              placeholder="Escribe algo..."
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && sendMessage()}
+            />
+            <button onClick={sendMessage}>Enviar</button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
+}
+ 
 
 export default StudentDashboard;
