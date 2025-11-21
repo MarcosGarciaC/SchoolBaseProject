@@ -37,7 +37,7 @@ function App() {
         {!isClassSelection && isAuthenticated && <Header />}
         <div className="content">
           <Routes>
-            <Route path='/select-class' element={<ProtectedRouteLogin><ClassSelectionPage /></ProtectedRouteLogin>} />
+            <Route path='/select-class' element={<ClassSelectionPage />} />
             <Route path='/login' element={isAuthenticated ? <Navigate to='/' replace /> : <LoginPage />} />
             <Route
               path='/'
