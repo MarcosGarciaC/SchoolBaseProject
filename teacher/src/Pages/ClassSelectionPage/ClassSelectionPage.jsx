@@ -9,7 +9,7 @@ const ClassSelectionPage = () => {
 
   const { teacherClasses, fetchTeacherClasses } = useContext(SchoolContext);
 
-  const teacherID = 5; 
+  const teacherID = localStorage.getItem('teacherID'); 
   // Asegúrate que guardas esto en localStorage al logear
 
   // 🔹 Cargar clases del maestro al entrar a la página

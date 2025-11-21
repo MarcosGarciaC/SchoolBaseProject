@@ -109,7 +109,8 @@ export async function loginByNameAndPassword(req, res) {
       user_name: user.user_name,
       user_type: user.user_type,
       studentID: user.studentID,
-      teacherid: user.teacherid
+      teacherid: user.teacherid,
+      user_type: user.user_type
     });
 
     

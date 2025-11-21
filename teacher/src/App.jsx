@@ -1,5 +1,5 @@
-import { Routes, Route, useNavigate, useLocation } from 'react-router-dom'
-import { useEffect } from 'react'
+import { Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom'
+import { useEffect, useContext } from 'react'
 import './App.css'
 
 // Components
@@ -10,10 +10,14 @@ import StudentsPage from './Pages/StudentsPage/StudentsPage.jsx'
 import AssignmentPage from './Pages/AssignmentPage/AssignmentPage.jsx'
 import ClassSelectionPage from './Pages/ClassSelectionPage/ClassSelectionPage.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
+import ProtectedRouteLogin from './components/ProtectedRouteLogin.jsx'
+import LoginPage from './Pages/LoginPage/LoginPage.jsx'
+import { AuthContext } from './context/AuthContext.jsx'
 
 function App() {
   const navigate = useNavigate();
   const location = useLocation(); // <--- detecta la ruta actual
+  const { isAuthenticated, loading } = useContext(AuthContext);
 
   useEffect(() => {
     const selectedClass = localStorage.getItem('selectedClass');
@@ -22,17 +26,19 @@ function App() {
     }
   }, [navigate, location]);
 
-  // Verifica si estamos en la página de selección de clase
+  // Verifica si estamos en la página de selección de clase or login
   const isClassSelection = location.pathname === '/select-class';
+  const isLoginPage = location.pathname === '/login';
 
   return (
     <div className="app">
-      {!isClassSelection && <Sidebar />}
+      {!isClassSelection && isAuthenticated && <Sidebar />}
       <div className="main-area">
-        {!isClassSelection && <Header />}
+        {!isClassSelection && isAuthenticated && <Header />}
         <div className="content">
           <Routes>
-            <Route path='/select-class' element={<ClassSelectionPage />} />
+            <Route path='/select-class' element={<ProtectedRouteLogin><ClassSelectionPage /></ProtectedRouteLogin>} />
+            <Route path='/login' element={isAuthenticated ? <Navigate to='/' replace /> : <LoginPage />} />
             <Route
               path='/'
               element={
