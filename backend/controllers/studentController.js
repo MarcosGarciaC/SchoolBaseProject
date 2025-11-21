@@ -10,7 +10,8 @@ import {
  getAllStudentsTuitionAndGrades,
  getLastTuitionAndPaymentsByStudentId,
  getStudentsByClassId,
- getGenderCountByClassId
+ getGenderCountByClassId,
+ getStudentsGenderCount
 } from '../services/studentsService.js'
 
 export async function getStudents(req, res) {
@@ -226,6 +227,25 @@ export async function getGenderCountByClassIdController(req, res) {
     return res.status(500).json({
       success: false,
       message: 'Ocurrió un error al obtener los datos de la clase.',
+      error: error.message
+    });
+  }
+}
+
+export async function getStudentsGenderCountController(req, res) {
+  try {
+    const result = await getStudentsGenderCount();
+
+    return res.status(200).json({
+      success: true,
+      message: "Conteo de estudiantes por género obtenido correctamente.",
+      data: result
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Error al obtener el conteo de estudiantes por género.",
       error: error.message
     });
   }

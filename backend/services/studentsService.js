@@ -618,7 +618,42 @@ export async function getGenderCountByClassId(level_classesid) {
     };
 
   } catch (err) {
-    console.error('❌ Error en getGenderCountByClassId:', err.message);
+    console.error('Error en getGenderCountByClassId:', err.message);
     throw err;
+  }
+}
+
+export async function getStudentsGenderCount() {
+  try {
+    const { data, error } = await supabase
+      .from('students')
+      .select(`
+        gender,
+        studentid,
+        student_tuitions ( studentid )
+      `);
+
+    if (error) throw error;
+
+    let male = 0;
+    let female = 0;
+
+    data.forEach(row => {
+      // Si el estudiante tiene matrículas en student_tuitions
+      if (row.student_tuitions && row.student_tuitions.length > 0) {
+        if (row.gender === 'M') male++;
+        if (row.gender === 'F') female++;
+      }
+    });
+
+    return {
+      male,
+      female,
+      total: male + female
+    };
+
+  } catch (error) {
+    console.error('Error en getStudentsGenderCount:', error);
+    throw error;
   }
 }

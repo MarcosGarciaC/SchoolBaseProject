@@ -11,7 +11,8 @@ import {
   getAllStudentsTuitionAndGradesController,
   getLastTuitionAndPayments,
   getStudentsByClassIdController,
-  getGenderCountByClassIdController 
+  getGenderCountByClassIdController ,
+  getStudentsGenderCountController
 } from '../controllers/studentController.js'
 
 const router = express.Router()
@@ -22,6 +23,8 @@ router.get('/class/:classid', getStudentsByClassIdController);
 router.get('/report', getAllStudentsReport);
 router.get('/tuition-grades/:id', getStudentTuitionAndGradesByIdController);
 router.get('/students/report', getAllStudentsTuitionAndGradesController);
+router.get('/gender-count', getStudentsGenderCountController);
+
 
 router.get('/', getStudents);
 router.get('/:id', getStudent);
@@ -29,7 +32,7 @@ router.post('/', upload.single('photo'), createStudent);
 router.put('/edit/:id', upload.single('photo'), editStudent);
 router.delete('/:id', removeStudent);
 
-router.get('/last/:studentid', getLastTuitionAndPayments);
+router.get('/last/:sxtudentid', getLastTuitionAndPayments);
 
 // 👉 Nueva ruta correcta:
 router.get('/gender-count/:classid', getGenderCountByClassIdController);

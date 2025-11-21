@@ -1,4 +1,3 @@
-// SchoolContext.jsx
 import React from 'react';
 import axios from 'axios';
 import { useState, useCallback } from "react";
@@ -14,11 +13,7 @@ const SchoolContextProvider = (props) => {
     async (classID, schoolLevelID, selectedDate = null) => {
       try {
         const query = new URLSearchParams();
-
-        // Parámetros obligatorios
         query.append("schoolLevelId", schoolLevelID);
-
-        // Usar startDate y endDate como espera el endpoint
         if (selectedDate) {
           query.append("startDate", selectedDate);
           query.append("endDate", selectedDate);
@@ -47,19 +42,16 @@ const SchoolContextProvider = (props) => {
     try {
       const today = new Date().toISOString().split('T')[0];
 
-      // Buscar si ya existe una asistencia para hoy
       const existingRecord = assistances.find(
         record => record.studentid === studentId && record.lastAssistanceDate === today
       );
 
       if (existingRecord && existingRecord.assistanceid) {
-        // Actualizar asistencia existente
         await axios.put(`${url}/api/assistances/${existingRecord.assistanceid}`, {
           status: newStatus,
           assistance_date: today
         });
       } else {
-        // Crear nueva asistencia
         const studentData = assistances.find(s => s.studentid === studentId);
         if (!studentData || !studentData.student_tuitionid) {
           throw new Error('Matrícula no encontrada');
@@ -73,7 +65,6 @@ const SchoolContextProvider = (props) => {
         });
       }
 
-      // Recargar las asistencias
       await fetchAssistances(levelClassId, 1, today);
 
     } catch (error) {
@@ -113,7 +104,6 @@ const SchoolContextProvider = (props) => {
     try {
       const response = await axios.post(`${url}/api/assignments`, assignmentData);
       if (response.data && response.data.success) {
-        // Refetch assignments for the class after adding
         await fetchAssignments(classID);
         return response.data;
       } else {
@@ -129,7 +119,6 @@ const SchoolContextProvider = (props) => {
     try {
       const response = await axios.put(`${url}/api/assignments/edit/${assignmentId}`, assignmentData);
       if (response.data && response.data.success) {
-        // Refetch assignments for the class after updating
         await fetchAssignments(classID);
         return response.data;
       } else {
@@ -145,7 +134,6 @@ const SchoolContextProvider = (props) => {
     try {
       const response = await axios.delete(`${url}/api/assignments/${assignmentId}`);
       if (response.status === 204) {
-        // Refetch assignments for the class after deleting
         await fetchAssignments(classID);
         return { success: true };
       } else {
@@ -270,7 +258,6 @@ const SchoolContextProvider = (props) => {
     try {
       const response = await axios.get(`${url}/api/students/gender-count/${levelClassId}`);
 
-      // Ajusta según lo que realmente devuelve tu backend
       const genderData = response.data.gender_count || response.data;
 
       setGenders(genderData);
