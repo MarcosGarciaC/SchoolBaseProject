@@ -24,8 +24,9 @@ const DashboardPage = () => {
 
   const [selectedDate, setSelectedDate] = useState(getTodayAtMidnight());
 
-  const levelClassId = 1;
-  const schoolLevelId = 1;
+  const levelClassId = localStorage.getItem('selectedClass');
+  const schoolLevelId = localStorage.getItem('schoolLevelID');
+  const class_name = localStorage.getItem('selectedClassName')
 
   useEffect(() => {
     const loadAssistances = async () => {
@@ -176,7 +177,7 @@ const DashboardPage = () => {
 
   return (
     <div className="dashboard-box">
-      <h2 className="page-title">Ciencias Naturales - Séptimo Grado</h2>
+      <h2 className="page-title">{class_name}</h2>
 
       <div className="class-info">
         {/* Estudiantes con gráficos circulares */}

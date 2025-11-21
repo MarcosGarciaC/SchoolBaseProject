@@ -8,8 +8,7 @@ const AssignmentPage = () => {
   const [localAssignments, setLocalAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedAssignmentId, setSelectedAssignmentId] = useState(null);
-  const levelClassId = 1; // Ajusta según la clase deseada, similar al Dashboard
-  const className = 'Ciencias Naturales'; // Nombre de la clase actual, hardcoded por ahora
+  const levelClassId = localStorage.getItem('selectedClass');
 
   useEffect(() => {
     const loadAssignments = async () => {
@@ -219,7 +218,7 @@ const AssignmentPage = () => {
                           asg.title
                         )}
                       </td>
-                      <td>{asg.level_classes?.class_name || className}</td>
+                      <td>{asg.level_classes?.class_name}</td>
                       <td>
                         {asg.isEditing || asg.isNew ? (
                           <input

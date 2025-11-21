@@ -1,26 +1,40 @@
-import { useState } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './ClassSelectionPage.css';
+import { SchoolContext } from '../../context/SchoolContext.jsx';
 
 const ClassSelectionPage = () => {
   const [selectedClass, setSelectedClass] = useState('');
   const navigate = useNavigate();
 
-  const classes = [
-    { id: '1', name: 'Matemáticas Avanzadas', teacher: 'Prof. García' },
-    { id: '2', name: 'Física I', teacher: 'Prof. Martínez' },
-    { id: '3', name: 'Programación', teacher: 'Prof. López' },
-    { id: '4', name: 'Historia Universal', teacher: 'Prof. Rodríguez' },
-    { id: '5', name: 'Química Orgánica', teacher: 'Prof. Hernández' },
-  ];
+  const { teacherClasses, fetchTeacherClasses } = useContext(SchoolContext);
+
+  const teacherID = 5; 
+  // Asegúrate que guardas esto en localStorage al logear
+
+  // 🔹 Cargar clases del maestro al entrar a la página
+  useEffect(() => {
+    if (teacherID) {
+      fetchTeacherClasses(teacherID);
+    }
+  }, [teacherID, fetchTeacherClasses]);
+
 
   const handleClassSelect = (classItem) => {
-    setSelectedClass(classItem.id);
-    localStorage.setItem('selectedClass', classItem.id);
-    localStorage.setItem('selectedClassName', classItem.name);
-    
+    setSelectedClass(classItem.level_classesID);
+
+    localStorage.setItem('selectedClass', classItem.level_classesID);
+    localStorage.setItem('selectedClassName', classItem.full_class_name);
+    localStorage.setItem('schoolLevelID', classItem.school_levelID);
+
     navigate('/');
   };
+
+  // 🔹 Esperar que cargue la data
+  if (!teacherClasses) return <div>Cargando clases...</div>;
+
+  // 🔹 Si guardaste response entero, los datos están en teacherClasses.data
+  const classes = teacherClasses.data?.classes || [];
 
   return (
     <div className="class-selection-overlay">
@@ -29,25 +43,30 @@ const ClassSelectionPage = () => {
           <h1>Selecciona una clase</h1>
           <p>Elige la clase a la que deseas acceder</p>
         </div>
-        
+
         <div className="classes-grid">
-          {classes.map((classItem) => (
-            <div
-              key={classItem.id}
-              className={`class-card ${selectedClass === classItem.id ? 'selected' : ''}`}
-              onClick={() => handleClassSelect(classItem)}
-            >
-              <div className="class-icon">
+          {classes.length === 0 ? (
+            <p>No tienes clases asignadas.</p>
+          ) : (
+            classes.map((classItem) => (
+              <div
+                key={classItem.level_classesID}
+                className={`class-card ${
+                  selectedClass === classItem.level_classesID ? 'selected' : ''
+                }`}
+                onClick={() => handleClassSelect(classItem)}
+              >
+                <div className="class-info">
+                  <h3>{classItem.class_name}</h3>
+                  <p>{classItem.grade} - {classItem.level}</p>
+                </div>
+
+                {selectedClass === classItem.level_classesID && (
+                  <div className="selected-indicator">✓</div>
+                )}
               </div>
-              <div className="class-info">
-                <h3>{classItem.name}</h3>
-                <p>{classItem.teacher}</p>
-              </div>
-              {selectedClass === classItem.id && (
-                <div className="selected-indicator">✓</div>
-              )}
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
     </div>

@@ -6,7 +6,7 @@ const StudentsPage = () => {
   const { students, fetchStudentsByClass } = useContext(SchoolContext);
   const [loading, setLoading] = useState(true);
 
-  const levelClassId = 1; // Cambia según la clase que quieras mostrar (mismo que en Dashboard)
+  const levelClassId = localStorage.getItem('selectedClass');
 
   useEffect(() => {
     const loadStudents = async () => {
