@@ -8,32 +8,35 @@ const ClassSelectionPage = () => {
   const navigate = useNavigate();
 
   const { teacherClasses, fetchTeacherClasses } = useContext(SchoolContext);
+  const teacherID = localStorage.getItem('teacherID');
 
-  const teacherID = localStorage.getItem('teacherID'); 
-  // Asegúrate que guardas esto en localStorage al logear
-
-  // 🔹 Cargar clases del maestro al entrar a la página
   useEffect(() => {
     if (teacherID) {
       fetchTeacherClasses(teacherID);
     }
   }, [teacherID, fetchTeacherClasses]);
 
-
   const handleClassSelect = (classItem) => {
     setSelectedClass(classItem.level_classesID);
 
+    // Enviar datos mediante state de React Router Y guardar en localStorage
+    const classData = {
+      selectedClass: classItem.level_classesID,
+      selectedClassName: classItem.full_class_name,
+      schoolLevelID: classItem.school_levelID
+    };
+
+    // Guardar en localStorage para persistencia
     localStorage.setItem('selectedClass', classItem.level_classesID);
     localStorage.setItem('selectedClassName', classItem.full_class_name);
     localStorage.setItem('schoolLevelID', classItem.school_levelID);
 
-    navigate('/');
+    // Navegar con state
+    navigate('/', { state: classData });
   };
 
-  // 🔹 Esperar que cargue la data
   if (!teacherClasses) return <div>Cargando clases...</div>;
 
-  // 🔹 Si guardaste response entero, los datos están en teacherClasses.data
   const classes = teacherClasses.data?.classes || [];
 
   return (

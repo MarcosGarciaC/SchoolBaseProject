@@ -26,6 +26,9 @@ const sidebar = () => {
     localStorage.removeItem('teacherID');
     localStorage.removeItem('isLoggedIn');
     localStorage.removeItem('selectedClass');
+    localStorage.removeItem('selectedClassName');
+    localStorage.removeItem('schoolLevelID');
+    localStorage.removeItem('authToken');
     // navigate to login
     navigate('/login');
   }

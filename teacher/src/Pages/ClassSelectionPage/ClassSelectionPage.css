@@ -63,11 +63,6 @@
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
 }
 
-.class-card.selected {
-  border-color: #667eea;
-  background-color: #f8f9ff;
-}
-
 .class-icon {
   font-size: 2rem;
   flex-shrink: 0;
@@ -89,7 +84,6 @@
   position: absolute;
   top: 10px;
   right: 10px;
-  background: #667eea;
   color: white;
   width: 24px;
   height: 24px;
@@ -104,21 +98,6 @@
   text-align: center;
 }
 
-.continue-button {
-  background: #667eea;
-  color: white;
-  border: none;
-  padding: 15px 40px;
-  border-radius: 10px;
-  font-size: 1.1rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.continue-button:hover:not(:disabled) {
-  background: #5a6fd8;
-  transform: translateY(-2px);
-}
 
 .continue-button:disabled {
   background: #ccc;

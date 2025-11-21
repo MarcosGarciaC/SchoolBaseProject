@@ -17,6 +17,7 @@ const AuthContextProvider = ({ children }) => {
     setLoading(false);
   }, []);
 
+  
   // Función para iniciar sesión
   const login = async (user_name, password) => {
     try {
@@ -38,6 +39,15 @@ const AuthContextProvider = ({ children }) => {
   const logout = () => {
     setUser(null);
     localStorage.removeItem('user');
+    localStorage.removeItem('token');
+    localStorage.removeItem('teacherID');
+    localStorage.removeItem('selectedClass');
+    localStorage.removeItem('selectedClassName');
+    localStorage.removeItem('schoolLevelID');
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('isLoggedIn');
+    setIsAuthenticated(false);
+    setUser(null);
   };
 
   // Crear usuario (registro opcional)

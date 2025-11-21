@@ -16,29 +16,59 @@ import { AuthContext } from './context/AuthContext.jsx'
 
 function App() {
   const navigate = useNavigate();
-  const location = useLocation(); // <--- detecta la ruta actual
+  const location = useLocation();
   const { isAuthenticated, loading } = useContext(AuthContext);
 
+  
   useEffect(() => {
-    const selectedClass = localStorage.getItem('selectedClass');
-    if (!selectedClass && location.pathname !== '/select-class') {
-      navigate('/select-class', { replace: true });
+    // Solo redirigir si el usuario está autenticado pero no tiene clase seleccionada
+    if (isAuthenticated) {
+      const selectedClass = localStorage.getItem('selectedClass');
+      if (!selectedClass && location.pathname !== '/select-class') {
+        navigate('/select-class', { replace: true });
+      }
     }
-  }, [navigate, location]);
+  }, [navigate, location, isAuthenticated]);
 
-  // Verifica si estamos en la página de selección de clase or login
+  // Verifica si estamos en la página de selección de clase o login
   const isClassSelection = location.pathname === '/select-class';
   const isLoginPage = location.pathname === '/login';
+  
+
+  // Si está cargando, mostrar loading
+  if (loading) {
+    return (
+      <div className="app-loading">
+        <div className="loading-spinner">Cargando...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="app">
-      {!isClassSelection && isAuthenticated && <Sidebar />}
+      {/* Mostrar Sidebar y Header solo si está autenticado y NO está en login/select-class */}
+      {isAuthenticated && !isClassSelection && !isLoginPage && <Sidebar />}
       <div className="main-area">
-        {!isClassSelection && isAuthenticated && <Header />}
+        {isAuthenticated && !isClassSelection && !isLoginPage && <Header />}
         <div className="content">
           <Routes>
-            <Route path='/select-class' element={<ClassSelectionPage />} />
-            <Route path='/login' element={isAuthenticated ? <Navigate to='/' replace /> : <LoginPage />} />
+            {/* Ruta de login - redirige al dashboard si ya está autenticado */}
+            <Route 
+              path='/login' 
+              element={
+                isAuthenticated ? <Navigate to='/' replace /> : <LoginPage />
+              } 
+            />
+            
+            {/* Ruta de selección de clase - solo accesible si está autenticado */}
+            <Route 
+              path='/select-class' 
+              element={
+                isAuthenticated ? <ClassSelectionPage /> : <Navigate to='/login' replace />
+              } 
+            />
+            
+            {/* Rutas protegidas */}
             <Route
               path='/'
               element={
@@ -62,6 +92,14 @@ function App() {
                   <AssignmentPage />
                 </ProtectedRoute>
               }
+            />
+            
+            {/* Ruta por defecto - redirige según autenticación */}
+            <Route 
+              path='*' 
+              element={
+                isAuthenticated ? <Navigate to='/' replace /> : <Navigate to='/login' replace />
+              } 
             />
           </Routes>
         </div>

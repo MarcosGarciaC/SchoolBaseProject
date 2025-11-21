@@ -1,5 +1,5 @@
-// DashboardPage.jsx
 import React, { useContext, useEffect, useState, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import "./DashboardPage.css";
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
@@ -9,14 +9,16 @@ const DashboardPage = () => {
   const { assistances, fetchAssistances, updateAssistanceStatus, genders, fetchGenders } = useContext(SchoolContext);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [openMenu, setOpenMenu] = useState(null); // 'students', 'quantity', 'reports'
+  const [openMenu, setOpenMenu] = useState(null);
+  
+  // Obtener datos de la navegación y para redirección
+  const location = useLocation();
+  const navigate = useNavigate();
 
-  // Referencias para los menús desplegables
   const studentsMenuRef = useRef(null);
   const quantityMenuRef = useRef(null);
   const reportsMenuRef = useRef(null);
 
-  // === FECHA CORREGIDA: siempre hoy a medianoche en la zona horaria del usuario ===
   const getTodayAtMidnight = () => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -24,12 +26,36 @@ const DashboardPage = () => {
 
   const [selectedDate, setSelectedDate] = useState(getTodayAtMidnight());
 
-  const levelClassId = localStorage.getItem('selectedClass');
-  const schoolLevelId = localStorage.getItem('schoolLevelID');
-  const class_name = localStorage.getItem('selectedClassName')
+  // Obtener datos del state O del localStorage como fallback
+  const { selectedClass: stateClass, selectedClassName: stateClassName, schoolLevelID: stateSchoolLevelID } = location.state || {};
+
+  // Usar state si existe, sino usar localStorage
+  const levelClassId = stateClass || localStorage.getItem('selectedClass');
+  const schoolLevelId = stateSchoolLevelID || localStorage.getItem('schoolLevelID');
+  const class_name = stateClassName || localStorage.getItem('selectedClassName');
+
+  // Guardar en localStorage si vinieron por state (para persistencia al recargar)
+  useEffect(() => {
+    if (stateClass && stateClassName && stateSchoolLevelID) {
+      localStorage.setItem('selectedClass', stateClass);
+      localStorage.setItem('selectedClassName', stateClassName);
+      localStorage.setItem('schoolLevelID', stateSchoolLevelID);
+    }
+  }, [stateClass, stateClassName, stateSchoolLevelID]);
+
+  // Redirigir si no hay datos de clase
+  useEffect(() => {
+    if (!levelClassId || !schoolLevelId) {
+      console.log('No hay datos de clase, redirigiendo...');
+      navigate('/class-selection');
+      return;
+    }
+  }, [levelClassId, schoolLevelId, navigate]);
 
   useEffect(() => {
     const loadAssistances = async () => {
+      if (!levelClassId || !schoolLevelId) return;
+      
       setLoading(true);
       const formattedDate = selectedDate.toISOString().split("T")[0];
       await fetchAssistances(
@@ -64,6 +90,7 @@ const DashboardPage = () => {
   }, []);
 
   const handleStatusChange = async (studentId, currentStatus) => {
+    if (!levelClassId) return;
     const newStatus = currentStatus === "Presente" ? false : true;
     await updateAssistanceStatus(levelClassId, studentId, newStatus);
   };
@@ -174,6 +201,17 @@ const DashboardPage = () => {
       </div>
     </div>
   );
+
+  // Si no hay datos de clase, mostrar loading o redireccionar
+  if (!levelClassId || !schoolLevelId) {
+    return (
+      <div className="dashboard-box">
+        <div className="loading-container">
+          <p>Cargando datos de la clase...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="dashboard-box">
@@ -342,7 +380,7 @@ const DashboardPage = () => {
               <h3>Lista de Asistencias</h3>
               <div className="attendance-tools">
 
-                {/* SELECTOR DE FECHA FUNCIONAL
+                {/* SELECTOR DE FECHA FUNCIONAL */}
                 <div className="date-picker-wrapper">
                   <input
                     type="date"
@@ -371,7 +409,7 @@ const DashboardPage = () => {
                       <path d="M0 3l5 4 5-4z" />
                     </svg>
                   </button>
-                </div> */}
+                </div>
 
                 {/* Buscador */}
                 <div className="search-wrapper_tb">
