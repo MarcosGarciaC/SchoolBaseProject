@@ -3,7 +3,7 @@ import './StudentDashboard.css';
 import { SchoolContext } from '../../context/SchoolContext.jsx';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
-
+import { GrRobot } from "react-icons/gr"; 
 const StudentDashboard = () => {
   const { studentClasses, fetchStudentClasses, guiderTeacher, fetchGuiderTeacher } = useContext(SchoolContext);
   const STUDENT_ID = localStorage.getItem('studentID');
@@ -204,11 +204,14 @@ function ChatBot() {
   return (
     <>
       {/* BOTÓN FLOTANTE */}
-      <button className="ia-floating-btn" onClick={toggleChat}>IA</button>
+      <button className="ia-floating-btn" onClick={toggleChat}>
+       <GrRobot size={28} color="#ffffff" />
+      </button>
 
       {/* CHAT WINDOW */}
       {open && (
-        <div className="ia-chat-window">
+        <div className="ia-chat-window"  onDragOver={(e) => e.preventDefault()}
+       onDrop={(e) => e.preventDefault()}>
           <div className="ia-chat-header">
             <strong>Asistente virtual </strong>
             <button className="ia-close-btn" onClick={toggleChat}>×</button>

@@ -1,5 +1,24 @@
 export async function sendMessageToAssistant(message) {
   const apiKey = process.env.GM_TOKEN;
+//no permite archivos en el chat 
+  if (/data:.*;base64,/i.test(message)) {
+    return "No se permiten archivos en el chat.";
+  }
+
+  // 2. Bloquear archivos pegados como texto binario
+  // (detecta cadenas MUY largas llenas de caracteres típicos de binario/base64)
+  if (message.length > 1500 && /[A-Za-z0-9+/=]{200,}/.test(message)) {
+    return "No se permite enviar archivos ni datos binarios.";
+  }
+
+  // 3. Bloquear extensiones de archivos comunes
+  const forbiddenExtensions = /\.(pdf|jpg|jpeg|png|gif|zip|rar|doc|docx|xls|xlsx|csv|mp3|mp4|avi|mkv)$/i;
+  if (forbiddenExtensions.test(message)) {
+    return "El envío de archivos no está permitido en este chat.";
+  }
+
+
+
 ///entrenamiento
   const systemPrompt = `
     Eres un asistente virtual oficial de SchoolEasy, ubicado en Managua, Nicaragua. 
@@ -61,8 +80,21 @@ Recuerda: nunca inventes información. Si no está en los datos que tienes, di q
   }
 
   // Aquí validamos que exista la respuesta real
-  const reply = data?.choices?.[0]?.message?.content;
+   const reply = data?.choices?.[0]?.message?.content;
   if (!reply) return "No se pudo obtener respuesta";
 
-  return reply.replace(/\\n/g, "\n"); // limpia los saltos de línea
+  const cleanText = cleanMarkdown(reply.replace(/\\n/g, "\n"));
+
+  return cleanText;
+}
+
+
+function cleanMarkdown(text) {
+  return text
+    .replace(/\*\*/g, "")   // elimina **negritas**
+    .replace(/\*/g, "")     // elimina *asteriscos*
+    .replace(/_/g, "")      // elimina _
+    .replace(/#+/g, "")     // elimina # títulos
+    .replace(/-\s?/g, "")   // elimina guiones de listas
+    .trim();
 }
