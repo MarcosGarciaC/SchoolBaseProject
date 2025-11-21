@@ -12,18 +12,18 @@ import { processPassword } from '../services/cryptoService.js';
 
 export async function createUser(req, res) {
   try {
-    const { user_name, password, user_type } = req.body;
+    const { user_name, password, user_type, studentID, teacherid } = req.body;
 
     if (!user_name || !password || !user_type) {
       return res.status(400).json({ error: "Faltan campos requeridos" });
     }
 
-    const { final_encrypted } = processPassword(password);
-
     const newUser = await addUser({
       user_name,
-      password: final_encrypted,
-      user_type
+      password,
+      user_type,
+      studentID: studentID || null,
+      teacherid: teacherid || null
     });
 
     res.status(201).json(newUser);
@@ -98,7 +98,6 @@ export async function loginByNameAndPassword(req, res) {
       return res.status(401).json({ error: "Credenciales inválidas" });
     }
 
-    // Solo compara la contraseña plana con el hash guardado
     const match = await bcrypt.compare(password, user.password);
 
     if (!match) {
@@ -109,7 +108,11 @@ export async function loginByNameAndPassword(req, res) {
       userid: user.userid,
       user_name: user.user_name,
       user_type: user.user_type,
+      studentID: user.studentID,
+      teacherid: user.teacherid
     });
+
+    
 
   } catch (err) {
     console.error("loginByNameAndPassword error:", err.message);

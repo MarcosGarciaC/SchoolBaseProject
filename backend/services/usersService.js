@@ -1,5 +1,4 @@
 import supabase from '../config/db.js'
-import { processPassword } from '../services/cryptoService.js';
 
 const TABLE = 'users'
 const PK = 'userid'
@@ -7,13 +6,13 @@ const PK = 'userid'
 
 export async function addUser(userData) {
   try {
-    // 1. Transformar contraseña
-    const secure = processPassword(userData.password);
 
     const toInsert = {
       user_name: userData.user_name,
       user_type: userData.user_type,
-      password: secure.final_encrypted         
+      password: userData.password,
+      studentID: userData.studentID || null,
+      teacherid: userData.teacherid || null
     };
 
     const { data, error } = await supabase
@@ -23,12 +22,12 @@ export async function addUser(userData) {
 
     if (error) throw error;
     return data[0];
+
   } catch (err) {
     console.error('Error en addUser:', err.message);
     throw err;
   }
 }
-
 
 export async function getAllUsers() {
   try {
