@@ -8,6 +8,7 @@ const ClassSelectionPage = () => {
   const navigate = useNavigate();
 
   const { teacherClasses, fetchTeacherClasses } = useContext(SchoolContext);
+  // Aquí Mateo no sea ciego >:v
   const teacherID = 5;
 
   useEffect(() => {
