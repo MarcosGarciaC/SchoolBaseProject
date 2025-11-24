@@ -8,7 +8,7 @@ const ClassSelectionPage = () => {
   const navigate = useNavigate();
 
   const { teacherClasses, fetchTeacherClasses } = useContext(SchoolContext);
-  const teacherID = localStorage.getItem('teacherID');
+  const teacherID = 5;
 
   useEffect(() => {
     if (teacherID) {
