@@ -23,7 +23,7 @@ function App() {
   useEffect(() => {
     // Solo redirigir si el usuario está autenticado pero no tiene clase seleccionada
     if (isAuthenticated) {
-      const selectedClass = localStorage.getItem('selectedClass');
+      const selectedClass = sessionStorage.getItem('selectedClass');
       if (!selectedClass && location.pathname !== '/select-class') {
         navigate('/select-class', { replace: true });
       }

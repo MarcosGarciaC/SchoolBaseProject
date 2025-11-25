@@ -32,7 +32,7 @@ router.post('/', upload.single('photo'), createStudent);
 router.put('/edit/:id', upload.single('photo'), editStudent);
 router.delete('/:id', removeStudent);
 
-router.get('/last/:sxtudentid', getLastTuitionAndPayments);
+router.get('/last/:studentid', getLastTuitionAndPayments);
 
 // 👉 Nueva ruta correcta:
 router.get('/gender-count/:classid', getGenderCountByClassIdController);

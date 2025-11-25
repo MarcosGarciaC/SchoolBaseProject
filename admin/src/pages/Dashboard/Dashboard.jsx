@@ -1,15 +1,35 @@
-import React from 'react'
+import React, { useContext, useEffect } from 'react'
 import './Dashboard.css'
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
+import { SchoolContext } from '../../context/SchoolContext';
 
 const Dashboard = () => {
-  const malePercentage = 53;
-  const femalePercentage = 47;
-  const maleCount = 3178;
-  const femaleCount = 2731;
-  const totalStudents = 5909;
-  const totalTeachers = 60;
+
+  const {
+    genders, fetchGenders,
+    teachersGenders, fetchTeachersGenders
+  } = useContext(SchoolContext);
+
+  useEffect(() => {
+    fetchGenders();
+    fetchTeachersGenders();
+  }, [fetchGenders]);
+
+  const maleCount = genders?.data?.male ?? 0;
+  const femaleCount = genders?.data?.female ?? 0;
+  const totalStudents = genders?.data?.total ?? (maleCount + femaleCount);
+
+  // Porcentajes calculados DESPUÉS de tener el total
+  const malePercentage = totalStudents > 0
+    ? Math.round((maleCount / totalStudents) * 100)
+    : 0;
+
+  const femalePercentage = totalStudents > 0
+    ? Math.round((femaleCount / totalStudents) * 100)
+    : 0;
+
+  const totalTeachers = teachersGenders?.totalTeachers ?? 0;
   return (
     <div className='dashboard-box'>
       <div className="class-info">

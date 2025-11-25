@@ -316,3 +316,31 @@ export async function getTeacherClasses(teacherId) {
     throw new Error(`Error fetching teacher classes: ${error.message}`);
   }
 }
+
+export async function countTeacher() {
+  try {
+    const { data, error } = await supabase
+      .from(TABLE)
+      .select('gender');
+
+    if (error) throw error;
+
+    let maleCount = 0;
+    let femaleCount = 0;
+
+    data.forEach(row => {
+      if (row.gender === 'M') maleCount++;
+      else if (row.gender === 'F') femaleCount++;
+    });
+
+    return {
+      maleCount,
+      femaleCount,
+      totalTeachers: maleCount + femaleCount
+    };
+
+  } catch (error) {
+    console.error('Error en countTeacher:', error);
+    throw error;
+  }
+}

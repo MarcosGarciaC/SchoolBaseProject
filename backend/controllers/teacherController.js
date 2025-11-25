@@ -6,7 +6,8 @@ import {
   deleteTeacher,
   getTeachersReport,
   getTeachersReportById, 
-  getTeacherClasses 
+  getTeacherClasses, 
+  countTeacher
 } from '../services/teachersServices.js'
 
 // Importar supabase para usar en getTeacherClassesByUserId
@@ -119,5 +120,24 @@ export async function getTeacherClassesByUserId(req, res) {
   } catch (error) {
     console.error('Error in getTeacherClassesByUserId:', error);
     res.status(500).json({ error: error.message });
+  }
+}
+
+export async function countTeacherController(req, res) {
+  try {
+    const result = await countTeacher();
+
+    return res.status(200).json({
+      success: true,
+      message: "Conteo de maestros por género obtenido correctamente.",
+      data: result
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Error al obtener el conteo de maestros por género.",
+      error: error.message
+    });
   }
 }

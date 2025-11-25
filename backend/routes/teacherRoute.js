@@ -8,7 +8,8 @@ import {
   removeTeacher,
   getReportTeachers,
   getReportTeacherById,
-  getTeacherClassesByUserId 
+  getTeacherClassesByUserId ,
+  countTeacherController
 } from '../controllers/teacherController.js'
 
 const router = express.Router()
@@ -16,6 +17,8 @@ const upload = multer({ storage: multer.memoryStorage() });
 
 // --- REPORTES ---
 router.get('/report/all', getReportTeachers);
+router.get('/gender-count', countTeacherController);
+
 router.get('/report/:schoolLevelId', getReportTeacherById);
 
 // --- CLASES DEL PROFESOR POR USER ID ---

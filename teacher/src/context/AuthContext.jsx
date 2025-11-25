@@ -12,7 +12,7 @@ const AuthContextProvider = ({ children }) => {
 
   // Mantiene la sesión al recargar la página
   useEffect(() => {
-    const storedUser = localStorage.getItem('user');
+    const storedUser = sessionStorage.getItem('user');
     if (storedUser) setUser(JSON.parse(storedUser));
     setLoading(false);
   }, []);
@@ -26,7 +26,7 @@ const AuthContextProvider = ({ children }) => {
 
       // Guarda en estado y en localStorage
       setUser(userData);
-      localStorage.setItem('user', JSON.stringify(userData));
+      sessionStorage.setItem('user', JSON.stringify(userData));
 
       return { success: true, user: userData };
     } catch (error) {

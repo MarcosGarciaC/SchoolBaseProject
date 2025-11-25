@@ -2,6 +2,11 @@
   padding: 30px;
 }
 
+.assignments{
+  display: flex;
+  gap: 20px;
+}
+
 .assignments-title {
   font-size: 22px;
   font-weight: 600;
@@ -10,7 +15,6 @@
 }
 
 .assignments-section {
-  margin-top: 40px;
   background-color: #fff;
   border-radius: 16px;
   padding: 25px;
@@ -112,6 +116,39 @@
   color: #666;
   font-weight: 400;
 }
+.report-boxa{
+  width: 500px;
+}
+.report-carda{
+  border-radius: 16px;
+  padding: 13px;
+  width: 300px;
+  height: auto;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  position: relative;
+}
+.report-optionsa{
+  padding: 10px;
+  gap: 10px;
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.report-option__carda{
+  background-color: #C3EBFA;
+  height: 88px;
+  width: 100%;
+  border-radius: 25px;
+  align-items: center;
+  display: flex;
+}
+
+.Reporta{
+  padding-left: 10px;
+}
+
+
 
 /* Fila nueva editable */
 .new-row {
@@ -290,6 +327,33 @@
   background-color: #EDF9FD;
   animation: skeleton-pulse 1.5s ease-in-out infinite;
   border-bottom: 1px solid #eee;
+}
+
+/* Skeleton para reportes */
+.report-skeleton {
+  border-radius: 16px;
+  padding: 13px;
+  width: 500px;
+  height: 150px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+.report-options-skeleton {
+  padding: 10px;
+  gap: 10px;
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 15px;
+}
+
+.report-option-skeleton {
+  background-color: rgba(255, 255, 255, 0.3);
+  height: 88px;
+  width: 100%;
+  border-radius: 25px;
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
 }
 
 .grades-box {

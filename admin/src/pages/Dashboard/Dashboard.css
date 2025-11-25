@@ -1,3 +1,9 @@
+.dashboard-box {
+  gap: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
 .class-info {
   display: flex;
   gap: 25px;
@@ -136,11 +142,6 @@
 
 .Report{
   padding-left: 10px;
-}
-
-
-.dashboard-box {
-  padding: 30px;
 }
 
 .page-title {

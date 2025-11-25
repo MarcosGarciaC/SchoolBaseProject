@@ -17,8 +17,8 @@ const LoginPage = ({ onLoginSuccess }) => {
     const result = await login(user_name, password);
 
     if (result.success) {
-      localStorage.setItem('teacherID', result.user.teacherid);
-      localStorage.setItem('isLoggedIn', 'true');
+      sessionStorage.setItem('teacherID', result.user.teacherid);
+      sessionStorage.setItem('isLoggedIn', 'true');
       if (onLoginSuccess) {
         onLoginSuccess();
       }
