@@ -6,6 +6,7 @@ import {
   updateGrade,
   deleteGrade,
   getStudentsWithGradesByAssignment,
+  getStudentReportCards
 } from '../services/gradesService.js'
 
 
@@ -64,6 +65,23 @@ export async function getStudentsWithGradesByAssignmentController(req, res) {
     const data = await getStudentsWithGradesByAssignment(classID, assignmentID)
     res.json(data)
   } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+}
+
+
+export async function getStudentReportCardsController(req, res) {
+  try {
+    const { schoolLevelId } = req.params
+
+    if (!schoolLevelId) {
+      return res.status(400).json({ error: 'schoolLevelId is required' })
+    }
+
+    const data = await getStudentReportCards(schoolLevelId)
+    res.json(data)
+  } catch (error) {
+    console.error('Error fetching student report cards:', error)
     res.status(500).json({ error: error.message })
   }
 }

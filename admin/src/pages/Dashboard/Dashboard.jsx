@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from 'react'
+import React, { useContext, useEffect, useState, useMemo } from 'react'
 import './Dashboard.css'
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
@@ -11,10 +11,50 @@ const Dashboard = () => {
     teachersGenders, fetchTeachersGenders
   } = useContext(SchoolContext);
 
+  const { studentsGradesReport, fetchStudentsGradesReport } = useContext(SchoolContext);
+
+  const [schoolLevelId, setSchoolLevelId] = useState('');
+  const [classFilter, setClassFilter] = useState('');
+  const [studentFilter, setStudentFilter] = useState('');
+
   useEffect(() => {
     fetchGenders();
     fetchTeachersGenders();
   }, [fetchGenders]);
+
+  const loadReport = async () => {
+    if (!schoolLevelId) return;
+    await fetchStudentsGradesReport(Number(schoolLevelId));
+  };
+
+  // derive list of classes (subjects) available in the current report
+  const availableClasses = useMemo(() => {
+    if (!studentsGradesReport || !Array.isArray(studentsGradesReport)) return [];
+    const setClasses = new Set();
+    studentsGradesReport.forEach(s => {
+      const report = s.report || {};
+      Object.keys(report).forEach(cn => setClasses.add(cn));
+    });
+    return Array.from(setClasses).sort();
+  }, [studentsGradesReport]);
+
+  // filtered students according to filters
+  const filteredStudents = useMemo(() => {
+    if (!studentsGradesReport) return [];
+    return studentsGradesReport.filter(s => {
+      const student = s.student || {};
+      const fullName = `${student.first_name || ''} ${student.middle_name || ''} ${student.last_name || ''} ${student.second_last_name || ''}`.toLowerCase();
+
+      if (studentFilter && !fullName.includes(studentFilter.toLowerCase())) return false;
+
+      if (classFilter) {
+        const hasClass = !!(s.report && Object.prototype.hasOwnProperty.call(s.report, classFilter));
+        if (!hasClass) return false;
+      }
+
+      return true;
+    });
+  }, [studentsGradesReport, studentFilter, classFilter]);
 
   const maleCount = genders?.data?.male ?? 0;
   const femaleCount = genders?.data?.female ?? 0;
@@ -33,6 +73,26 @@ const Dashboard = () => {
   return (
     <div className='dashboard-box'>
       <div className="class-info">
+        <div className="report-controls">
+          <div className="report-load">
+            <label>School Level ID (aula):</label>
+            <input type="number" value={schoolLevelId} onChange={e => setSchoolLevelId(e.target.value)} placeholder="Ej. 3" />
+            <button onClick={loadReport}>Cargar Boletín</button>
+          </div>
+
+          <div className="report-filters">
+            <label>Filtrar por clase:</label>
+            <select value={classFilter} onChange={e => setClassFilter(e.target.value)}>
+              <option value="">-- Todas --</option>
+              {availableClasses.map(cn => (
+                <option key={cn} value={cn}>{cn}</option>
+              ))}
+            </select>
+
+            <label>Buscar estudiante:</label>
+            <input type="text" value={studentFilter} onChange={e => setStudentFilter(e.target.value)} placeholder="Nombre o apellido" />
+          </div>
+        </div>
         <div className="info-box students-box">
           <div className="box-header">
             <h3>Estudiantes</h3>
@@ -133,27 +193,66 @@ const Dashboard = () => {
         <table className='grades-table'>
           <thead>
             <tr>
-              <th>No</th>
-              <th>Estudiantes</th>
-              <th>Codigo de estudiante</th>
-              <th>Grado</th>
-              <th>Promedio</th>
-              <th>Parcial</th>
-              <th>Matricula</th>
-              <th>Accion</th>
+              <th style={{width: '40px'}}>No</th>
+              <th>Estudiante</th>
+              <th style={{width: '120px'}}>Student ID</th>
+              <th style={{width: '120px'}}>Tuition ID</th>
+              <th>Materia</th>
+              <th style={{width: '80px'}}>I P</th>
+              <th style={{width: '80px'}}>II P</th>
+              <th style={{width: '80px'}}>III P</th>
+              <th style={{width: '80px'}}>IV P</th>
+              <th style={{width: '120px'}}>Promedio Anual</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td>01</td>
-              <td>Mateo Moises</td>
-              <td>MAGC-231205-20005</td>
-              <td>7mo</td>
-              <td>100%</td>
-              <td>I P</td>
-              <td>2025</td>
-              <td>Actions</td>
-            </tr>
+            {(!filteredStudents || filteredStudents.length === 0) ? (
+              <tr>
+                <td colSpan={10} style={{textAlign: 'center', padding: '20px'}}>No hay datos. Carga un `School Level ID` y presiona "Cargar Boletín".</td>
+              </tr>
+            ) : (
+              filteredStudents.map((s, idx) => {
+                const student = s.student || {};
+                const fullName = `${student.first_name || ''} ${student.middle_name || ''} ${student.last_name || ''} ${student.second_last_name || ''}`.trim();
+                const subjects = s.report ? Object.entries(s.report) : [];
+
+                return (
+                  // React requires a single root; we'll render a fragment with a header row and subject rows
+                  <React.Fragment key={s.student_tuitionid || student.studentid || idx}>
+                    <tr className="student-row">
+                      <td>{String(idx + 1).padStart(2, '0')}</td>
+                      <td><strong>{fullName}</strong></td>
+                      <td>{student.studentid || '-'}</td>
+                      <td>{s.student_tuitionid || '-'}</td>
+                      <td colSpan={6}></td>
+                      <td></td>
+                    </tr>
+
+                    {subjects.length === 0 ? (
+                      <tr>
+                        <td></td>
+                        <td colSpan={9} style={{paddingLeft: '30px'}}>No hay materias registradas para este alumno.</td>
+                      </tr>
+                    ) : (
+                      subjects.map(([subjectName, data], sidx) => (
+                        <tr className="subject-row" key={subjectName + sidx}>
+                          <td></td>
+                          <td style={{paddingLeft: '30px'}}>{subjectName}</td>
+                          <td></td>
+                          <td></td>
+                          <td>{/* empty cell to align with Materia column above */}</td>
+                          <td>{data?.['I P'] ?? (data?.['I Parcial'] ?? (data?.['I'] ?? '-'))}</td>
+                          <td>{data?.['II P'] ?? data?.['II'] ?? '-'}</td>
+                          <td>{data?.['III P'] ?? data?.['III'] ?? '-'}</td>
+                          <td>{data?.['IV P'] ?? data?.['IV'] ?? '-'}</td>
+                          <td>{data?.annual_average ?? '-'}</td>
+                        </tr>
+                      ))
+                    )}
+                  </React.Fragment>
+                )
+              })
+            )}
           </tbody>
         </table>
       </div>

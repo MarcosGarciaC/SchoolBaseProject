@@ -24,19 +24,31 @@ const SchoolContextProvider = (prop) => {
   const fetchTeachersGenders = useCallback(async () => {
     try {
       const response = await axios.get(`${url}/api/teachers/gender-count`);
-      setTeachersGenders(response.data.data); 
+      setTeachersGenders(response.data.data);
     } catch (error) {
       console.error('Error fetching genders:', error);
       setTeachersGenders({ maleCount: 0, femaleCount: 0, totalTeachers: 0 });
     }
   }, [url]);
 
+  const [studentsGradesReport, setStudentsGradesReport] = useState(null);
+  const fetchStudentsGradesReport = useCallback(async (schooleLevelId) => {
+    try {
+      const response = await axios.get(`${url}/api/grades/report-cards/${schooleLevelId}`);
+      setStudentsGradesReport(response.data);
+    } catch (error) {
+      console.error('Error fetching students grades report:', error);
+      setStudentsGradesReport(null);
+    }
+  }, [url]);
 
   const contextValue = {
     genders,
     fetchGenders,
     teachersGenders,
-    fetchTeachersGenders
+    fetchTeachersGenders,
+    studentsGradesReport,
+    fetchStudentsGradesReport
   };
 
   return (

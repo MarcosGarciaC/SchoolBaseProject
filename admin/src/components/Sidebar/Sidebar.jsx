@@ -6,6 +6,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import HomeIcon from '../../assets/HomeIcon.jsx';
 import MortarBoard from '../../assets/MortarBoard.jsx';
 import ListIcon from '../../assets/ListIcon.jsx';
+import PeopleIcon from '../../assets/PeopleIcon.jsx';
+import CoinIcon from '../../assets/CoinIcon.jsx';
+import EnvelopIcon from '../../assets/EnvelopIcon.jsx';
+import GearIcon from '../../assets/GearIcon.jsx';
 
 const Sidebar = () => {
   const [activeLink, setActiveLink] = useState('home');
@@ -68,11 +72,43 @@ const Sidebar = () => {
           <li className="sidebar-box__item">
             <Link
               to="#"
-              onClick={() => handleLinkClick('assignments')}
-              className={`sidebar-box__link ${activeLink === 'assignments' ? 'active' : ''}`}
+              onClick={() => handleLinkClick('teachers')}
+              className={`sidebar-box__link ${activeLink === 'teachers' ? 'active' : ''}`}
             >
-              <ListIcon width={15} height={15} />
-              <span>Asignaciones</span>
+              <PeopleIcon width={15} height={15} />
+              <span>Maestros</span>
+            </Link>
+          </li>
+
+          <li className="sidebar-box__item">
+            <Link
+              to="#"
+              onClick={() => handleLinkClick('payments')}
+              className={`sidebar-box__link ${activeLink === 'payments' ? 'active' : ''}`}
+            >
+              <CoinIcon width={15} height={15} />
+              <span>Pagos</span>
+            </Link>
+          </li>
+
+          <li className="sidebar-box__item">
+            <Link
+              to="#"
+              onClick={() => handleLinkClick('messages')}
+              className={`sidebar-box__link ${activeLink === 'messages' ? 'active' : ''}`}
+            >
+              <EnvelopIcon width={15} height={15} />
+              <span>Mensajes</span>
+            </Link>
+          </li>
+          <li className="sidebar-box__item">
+            <Link
+              to="#"
+              onClick={() => handleLinkClick('settings')}
+              className={`sidebar-box__link ${activeLink === 'settings' ? 'active' : ''}`}
+            >
+              <GearIcon width={15} height={15} />
+              <span>Ajustes</span>
             </Link>
           </li>
         </ul>
