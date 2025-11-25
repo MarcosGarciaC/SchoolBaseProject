@@ -38,16 +38,20 @@ const AuthContextProvider = ({ children }) => {
   // Función para cerrar sesión
   const logout = () => {
     setUser(null);
+    // Clear session storage (we use sessionStorage for session-specific data)
+    sessionStorage.removeItem('user');
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('teacherID');
+    sessionStorage.removeItem('selectedClass');
+    sessionStorage.removeItem('selectedClassName');
+    sessionStorage.removeItem('schoolLevelID');
+    sessionStorage.removeItem('authToken');
+    sessionStorage.removeItem('isLoggedIn');
+    // Also clear possible localStorage fallbacks
     localStorage.removeItem('user');
-    localStorage.removeItem('token');
     localStorage.removeItem('teacherID');
     localStorage.removeItem('selectedClass');
-    localStorage.removeItem('selectedClassName');
-    localStorage.removeItem('schoolLevelID');
-    localStorage.removeItem('authToken');
     localStorage.removeItem('isLoggedIn');
-    setIsAuthenticated(false);
-    setUser(null);
   };
 
   // Crear usuario (registro opcional)

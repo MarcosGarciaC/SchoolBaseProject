@@ -14,8 +14,8 @@ const ProtectedRoute = ({ children }) => {
     return <Navigate to="/login" replace />;
   }
 
-  // After authentication, ensure a class is selected
-  const selectedClass = localStorage.getItem('selectedClass');
+  // After authentication, ensure a class is selected (use sessionStorage)
+  const selectedClass = sessionStorage.getItem('selectedClass');
   if (!selectedClass) {
     return <Navigate to="/select-class" replace />;
   }

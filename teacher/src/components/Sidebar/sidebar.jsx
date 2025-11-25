@@ -22,7 +22,11 @@ const sidebar = () => {
     } catch (e) {
       console.warn('logout failed:', e);
     }
-    // clear teacher-specific keys
+    // clear teacher-specific keys in both storages for safety
+    sessionStorage.removeItem('teacherID');
+    sessionStorage.removeItem('isLoggedIn');
+    sessionStorage.removeItem('selectedClass');
+    sessionStorage.removeItem('user');
     localStorage.removeItem('teacherID');
     localStorage.removeItem('isLoggedIn');
     localStorage.removeItem('selectedClass');
