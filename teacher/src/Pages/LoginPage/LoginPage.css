@@ -39,6 +39,7 @@ body {
 
 /* Main Container */
 .login-page {
+  margin-left: -250px;
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -76,7 +77,7 @@ body {
   border-radius: var(--radius);
   overflow: hidden;
   backdrop-filter: blur(10px);
-  min-height: 600px;
+  height: fit-content;
   transition: var(--transition);
 }
 
