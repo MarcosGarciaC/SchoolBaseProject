@@ -410,3 +410,35 @@
   background-color: #D7372C;
   box-shadow: 0 4px 8px rgba(0,0,0,0.15);
 }
+
+.report-load {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.school-level-select {
+  padding: 4px 0px;
+  border-radius: 8px;
+  align-content: center;
+  justify-content: center;
+  border: 1px solid #ccc;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.report-load label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+}
+
+.report-load button {
+  background-color: #C3EBFA;
+  color: black;
+  font-weight: 300;
+  border: none;
+  padding: 4px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}

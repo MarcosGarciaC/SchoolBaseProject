@@ -8,7 +8,8 @@ const Dashboard = () => {
 
   const {
     genders, fetchGenders,
-    teachersGenders, fetchTeachersGenders
+    teachersGenders, fetchTeachersGenders,
+    schooLevels, fetchSchoolLevels
   } = useContext(SchoolContext);
 
   const { studentsGradesReport, fetchStudentsGradesReport } = useContext(SchoolContext);
@@ -20,7 +21,8 @@ const Dashboard = () => {
   useEffect(() => {
     fetchGenders();
     fetchTeachersGenders();
-  }, [fetchGenders]);
+    fetchSchoolLevels();
+  }, [fetchGenders, fetchTeachersGenders, fetchSchoolLevels]);
 
   const loadReport = async () => {
     if (!schoolLevelId) return;
@@ -70,29 +72,10 @@ const Dashboard = () => {
     : 0;
 
   const totalTeachers = teachersGenders?.totalTeachers ?? 0;
+  
   return (
     <div className='dashboard-box'>
       <div className="class-info">
-        <div className="report-controls">
-          <div className="report-load">
-            <label>School Level ID (aula):</label>
-            <input type="number" value={schoolLevelId} onChange={e => setSchoolLevelId(e.target.value)} placeholder="Ej. 3" />
-            <button onClick={loadReport}>Cargar Boletín</button>
-          </div>
-
-          <div className="report-filters">
-            <label>Filtrar por clase:</label>
-            <select value={classFilter} onChange={e => setClassFilter(e.target.value)}>
-              <option value="">-- Todas --</option>
-              {availableClasses.map(cn => (
-                <option key={cn} value={cn}>{cn}</option>
-              ))}
-            </select>
-
-            <label>Buscar estudiante:</label>
-            <input type="text" value={studentFilter} onChange={e => setStudentFilter(e.target.value)} placeholder="Nombre o apellido" />
-          </div>
-        </div>
         <div className="info-box students-box">
           <div className="box-header">
             <h3>Estudiantes</h3>
@@ -175,15 +158,30 @@ const Dashboard = () => {
         <div className="attendance-header">
           <h3>Lista de notas por parcial</h3>
           <div className="attendance-tools">
-            <button className="date-btn">
-              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
-                <path d="M14 0H2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2M1 3.857C1 3.384 1.448 3 2 3h12c.552 0 1 .384 1 .857v10.286c0 .473-.448.857-1 .857H2c-.552 0 1-.384 1-.857z" />
-                <path d="M6.5 7a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m-9 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m-9 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2" />
-              </svg>{" "}
-              <span>Today</span>
-            </button>
+            <div className="report-load">
+              <label>Seleccionar Aula:</label>
+              <select 
+                value={schoolLevelId} 
+                onChange={e => setSchoolLevelId(e.target.value)}
+                className="school-level-select"
+              >
+                <option value="">Seleccionar aula</option>
+                {schooLevels.map(level => (
+                  <option key={level.school_levelid} value={level.school_levelid}>
+                    {level.grade} - {level.level}
+                  </option>
+                ))}
+              </select>
+              <button onClick={loadReport}>Cargar Boletín</button>
+            </div>
+
             <div className="search-wrapper_tb">
-              <input className="search-box_tb" placeholder="Buscar por nombre o ID" />
+              <input
+                className="search-box_tb"
+                placeholder="Buscar por nombre"
+                value={studentFilter}
+                onChange={e => setStudentFilter(e.target.value)}
+              />
               <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="gray" viewBox="0 0 16 16">
                 <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
               </svg>
@@ -193,22 +191,23 @@ const Dashboard = () => {
         <table className='grades-table'>
           <thead>
             <tr>
-              <th style={{width: '40px'}}>No</th>
+              <th style={{ width: '40px' }}>No</th>
               <th>Estudiante</th>
-              <th style={{width: '120px'}}>Student ID</th>
-              <th style={{width: '120px'}}>Tuition ID</th>
-              <th>Materia</th>
-              <th style={{width: '80px'}}>I P</th>
-              <th style={{width: '80px'}}>II P</th>
-              <th style={{width: '80px'}}>III P</th>
-              <th style={{width: '80px'}}>IV P</th>
-              <th style={{width: '120px'}}>Promedio Anual</th>
+              <th style={{ width: '80px' }}>I P</th>
+              <th style={{ width: '80px' }}>II P</th>
+              <th style={{ width: '80px' }}>III P</th>
+              <th style={{ width: '80px' }}>IV P</th>
+              <th style={{ width: '120px' }}>Promedio Anual</th>
             </tr>
           </thead>
           <tbody>
             {(!filteredStudents || filteredStudents.length === 0) ? (
               <tr>
-                <td colSpan={10} style={{textAlign: 'center', padding: '20px'}}>No hay datos. Carga un `School Level ID` y presiona "Cargar Boletín".</td>
+                <td colSpan={7} style={{ textAlign: 'center', padding: '20px' }}>
+                  {schoolLevelId 
+                    ? "No hay datos para el aula seleccionada." 
+                    : "Selecciona un aula y presiona 'Cargar Boletín'."}
+                </td>
               </tr>
             ) : (
               filteredStudents.map((s, idx) => {
@@ -217,30 +216,23 @@ const Dashboard = () => {
                 const subjects = s.report ? Object.entries(s.report) : [];
 
                 return (
-                  // React requires a single root; we'll render a fragment with a header row and subject rows
                   <React.Fragment key={s.student_tuitionid || student.studentid || idx}>
                     <tr className="student-row">
-                      <td>{String(idx + 1).padStart(2, '0')}</td>
-                      <td><strong>{fullName}</strong></td>
-                      <td>{student.studentid || '-'}</td>
-                      <td>{s.student_tuitionid || '-'}</td>
-                      <td colSpan={6}></td>
-                      <td></td>
+                      <td style={{ color: 'black' }}><strong>{String(idx + 1).padStart(2, '0')}</strong></td>
+                      <td style={{ color: 'black' }}><strong>{fullName}</strong></td>
+                      <td colSpan={5}></td>
                     </tr>
 
                     {subjects.length === 0 ? (
                       <tr>
                         <td></td>
-                        <td colSpan={9} style={{paddingLeft: '30px'}}>No hay materias registradas para este alumno.</td>
+                        <td colSpan={6} style={{ paddingLeft: '30px' }}>No hay materias registradas para este alumno.</td>
                       </tr>
                     ) : (
                       subjects.map(([subjectName, data], sidx) => (
                         <tr className="subject-row" key={subjectName + sidx}>
                           <td></td>
-                          <td style={{paddingLeft: '30px'}}>{subjectName}</td>
-                          <td></td>
-                          <td></td>
-                          <td>{/* empty cell to align with Materia column above */}</td>
+                          <td style={{ paddingLeft: '30px' }}>{subjectName}</td>
                           <td>{data?.['I P'] ?? (data?.['I Parcial'] ?? (data?.['I'] ?? '-'))}</td>
                           <td>{data?.['II P'] ?? data?.['II'] ?? '-'}</td>
                           <td>{data?.['III P'] ?? data?.['III'] ?? '-'}</td>

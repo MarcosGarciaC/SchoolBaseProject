@@ -42,13 +42,26 @@ const SchoolContextProvider = (prop) => {
     }
   }, [url]);
 
+  const [schooLevels, setSchoolLevels] = useState([]);
+  const fetchSchoolLevels = useCallback(async () => {
+    try {
+      const response = await axios.get(`${url}/api/school-grades`);
+      setSchoolLevels(response.data);
+    } catch (error) {
+      console.error('Error fetching school levels:', error);
+      setSchoolLevels([]);
+    }
+  }, [url]);
+
   const contextValue = {
     genders,
     fetchGenders,
     teachersGenders,
     fetchTeachersGenders,
     studentsGradesReport,
-    fetchStudentsGradesReport
+    fetchStudentsGradesReport,
+    schooLevels,
+    fetchSchoolLevels,
   };
 
   return (
