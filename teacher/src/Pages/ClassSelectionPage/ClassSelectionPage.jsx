@@ -8,8 +8,8 @@ const ClassSelectionPage = () => {
   const navigate = useNavigate();
 
   const { teacherClasses, fetchTeacherClasses } = useContext(SchoolContext);
-  // Aquí Mateo no sea ciego >:v
-  const teacherID = 5;
+
+  const teacherID = sessionStorage.getItem('teacherID');
 
   useEffect(() => {
     if (teacherID) {
@@ -28,7 +28,7 @@ const ClassSelectionPage = () => {
     };
 
     // Guardar en localStorage para persistencia
-    localStorage.setItem('selectedClass', classItem.level_classesID);
+    sessionStorage.setItem('selectedClass', classItem.level_classesID);
     localStorage.setItem('selectedClassName', classItem.full_class_name);
     localStorage.setItem('schoolLevelID', classItem.school_levelID);
 
