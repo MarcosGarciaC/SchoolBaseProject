@@ -1,11 +1,14 @@
 import React, { useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { FaEyeSlash } from "react-icons/fa";
+import { IoEyeSharp } from "react-icons/io5";
 import './LoginPage.css';
 import { AuthContext } from '../../context/AuthContext.jsx';
 
 const LoginPage = ({ onLoginSuccess }) => {
   const { login } = useContext(AuthContext);
   const [user_name, setUserName] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
@@ -61,7 +64,7 @@ const LoginPage = ({ onLoginSuccess }) => {
 
                 <div className="input-container">
                   <input
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     placeholder=" "
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -69,12 +72,17 @@ const LoginPage = ({ onLoginSuccess }) => {
                     disabled={isLoading}
                   />
                   <label>Contraseña</label>
-                  <span className="input-icon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                      <path d="M18 8H17V6C17 3.24 14.76 1 12 1C9.24 1 7 3.24 7 6V8H6C4.9 8 4 8.9 4 10V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V10C20 8.9 19.1 8 18 8ZM12 17C10.9 17 10 16.1 10 15C10 13.9 10.9 13 12 13C13.1 13 14 13.9 14 15C14 16.1 13.1 17 12 17ZM15.1 8H8.9V6C8.9 4.29 10.29 2.9 12 2.9C13.71 2.9 15.1 4.29 15.1 6V8Z" fill="currentColor" />
-                    </svg>
+
+                  {/* Ícono para mostrar/ocultar */}
+                  <span 
+                    className="input-icon"
+                    onClick={() => setShowPassword(!showPassword)}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    {showPassword ? <IoEyeSharp /> : <FaEyeSlash />}
                   </span>
                 </div>
+
               </div>
 
               <button
