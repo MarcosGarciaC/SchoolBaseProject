@@ -3,10 +3,8 @@ import supabase from '../config/db.js'
 const TABLE = 'users'
 const PK = 'userid'
 
-
 export async function addUser(userData) {
   try {
-
     const toInsert = {
       user_name: userData.user_name,
       user_type: userData.user_type,
@@ -22,7 +20,6 @@ export async function addUser(userData) {
 
     if (error) throw error;
     return data[0];
-
   } catch (err) {
     console.error('Error en addUser:', err.message);
     throw err;
@@ -44,7 +41,6 @@ export async function getAllUsers() {
   }
 }
 
-
 export async function getUserById(id) {
   try {
     const { data, error } = await supabase
@@ -61,7 +57,6 @@ export async function getUserById(id) {
   }
 } 
 
-
 export async function updateUser(id, updates) {
   try {
     const { data, error } = await supabase
@@ -77,7 +72,6 @@ export async function updateUser(id, updates) {
     throw err;
   }
 }
-
 
 export async function deleteUser(id) {
   try {
@@ -105,7 +99,109 @@ export async function getUserByName(user_name) {
   return data;
 }
 
-export async function getUserByUsernameAndType(user_name, user_type) {
+// Login específico para Student con relaciones corregidas
+export async function loginStudent(user_name, password) {
+  try {
+    // Primero obtenemos el usuario
+    const { data: userData, error: userError } = await supabase
+      .from('users')
+      .select(`
+        userid,
+        user_name,
+        password,
+        user_type,
+        studentID
+      `)
+      .eq('user_name', user_name)
+      .eq('user_type', 'student')
+      .not('studentID', 'is', null)
+      .single();
+
+    if (userError) {
+      if (userError.code === 'PGRST116') {
+        return null;
+      }
+      throw userError;
+    }
+
+    if (!userData) return null;
+
+    // Ahora obtenemos los datos del estudiante
+    const { data: studentData, error: studentError } = await supabase
+      .from('students')
+      .select(`
+        studentid,
+        first_name,
+        middle_name,
+        last_name,
+        second_last_name,
+        gender,
+        birth_date,
+        home_address,
+        phone_number,
+        photo,
+        status,
+        code_MINED
+      `)
+      .eq('studentid', userData.studentID)
+      .single();
+
+    if (studentError) throw studentError;
+
+    // Obtenemos los tutores del estudiante
+    const { data: tutorRelations, error: tutorError } = await supabase
+      .from('student_tutors')
+      .select(`
+        student_tutorid,
+        tutorid
+      `)
+      .eq('studentid', userData.studentID);
+
+    if (tutorError) throw tutorError;
+
+    let tutorData = null;
+    
+    // Si hay tutores, obtenemos la información del primer tutor
+    if (tutorRelations && tutorRelations.length > 0) {
+      const { data: tutorInfo, error: tutorInfoError } = await supabase
+        .from('tutors')
+        .select(`
+          tutorid,
+          first_name,
+          middle_name,
+          last_name,
+          second_last_name,
+          profession,
+          identification_card,
+          gender,
+          work_place,
+          relationship,
+          home_address,
+          email_address,
+          phone_number
+        `)
+        .eq('tutorid', tutorRelations[0].tutorid)
+        .single();
+
+      if (!tutorInfoError) {
+        tutorData = tutorInfo;
+      }
+    }
+
+    return {
+      ...userData,
+      students: studentData,
+      tutor: tutorData
+    };
+
+  } catch (err) {
+    console.error('Error en loginStudent:', err.message);
+    throw err;
+  }
+}
+
+// Login específico para Teacher corregido
+export async function loginTeacher(user_name, password) {
   try {
     const { data, error } = await supabase
       .from('users')
@@ -114,23 +210,64 @@ export async function getUserByUsernameAndType(user_name, user_type) {
         user_name,
         password,
         user_type,
-        studentID,
-        teacherid,
-        teachers (
-          teacherid,
-          first_name,
-          middle_name,
-          last_name,
-          second_last_name,
-          gender,
-          major,
-          email_address,
-          phone_number,
-          photo
-        )
+        teacherid
       `)
       .eq('user_name', user_name)
-      .eq('user_type', user_type)
+      .eq('user_type', 'teacher')
+      .not('teacherid', 'is', null)
+      .single();
+
+    if (error) {
+      if (error.code === 'PGRST116') {
+        return null;
+      }
+      throw error;
+    }
+
+    if (!data) return null;
+
+    // Obtenemos los datos del profesor por separado
+    const { data: teacherData, error: teacherError } = await supabase
+      .from('teachers')
+      .select(`
+        teacherid,
+        first_name,
+        middle_name,
+        last_name,
+        second_last_name,
+        gender,
+        major,
+        email_address,
+        phone_number,
+        photo,
+        identification_card
+      `)
+      .eq('teacherid', data.teacherid)
+      .single();
+
+    if (teacherError) throw teacherError;
+
+    return {
+      ...data,
+      teachers: teacherData
+    };
+
+  } catch (err) {
+    console.error('Error en loginTeacher:', err.message);
+    throw err;
+  }
+}
+
+// Login específico para Admin (se mantiene igual)
+export async function loginAdmin(user_name, password) {
+  try {
+    const { data, error } = await supabase
+      .from('users')
+      .select('*')
+      .eq('user_name', user_name)
+      .eq('user_type', 'admin')
+      .is('studentID', null)
+      .is('teacherid', null)
       .single();
 
     if (error) {
@@ -141,11 +278,12 @@ export async function getUserByUsernameAndType(user_name, user_type) {
     }
     return data;
   } catch (err) {
-    console.error('Error en getUserByUsernameAndType:', err.message);
+    console.error('Error en loginAdmin:', err.message);
     throw err;
   }
 }
 
+// Función genérica corregida
 export async function getUserByUsername(user_name) {
   try {
     const { data, error } = await supabase
@@ -156,27 +294,7 @@ export async function getUserByUsername(user_name) {
         password,
         user_type,
         studentID,
-        teacherid,
-        teachers (
-          teacherid,
-          first_name,
-          middle_name,
-          last_name,
-          second_last_name,
-          gender,
-          major,
-          email_address,
-          phone_number,
-          photo
-        ),
-        students (
-          studentid,
-          first_name,
-          middle_name,
-          last_name,
-          second_last_name,
-          gender
-        )
+        teacherid
       `)
       .eq('user_name', user_name)
       .single();
@@ -187,7 +305,42 @@ export async function getUserByUsername(user_name) {
       }
       throw error;
     }
-    return data;
+
+    if (!data) return null;
+
+    let additionalData = {};
+
+    // Si es teacher, obtenemos datos del profesor
+    if (data.user_type === 'teacher' && data.teacherid) {
+      const { data: teacherData, error: teacherError } = await supabase
+        .from('teachers')
+        .select('*')
+        .eq('teacherid', data.teacherid)
+        .single();
+
+      if (!teacherError) {
+        additionalData.teachers = teacherData;
+      }
+    }
+
+    // Si es student, obtenemos datos del estudiante
+    if (data.user_type === 'student' && data.studentID) {
+      const { data: studentData, error: studentError } = await supabase
+        .from('students')
+        .select('*')
+        .eq('studentid', data.studentID)
+        .single();
+
+      if (!studentError) {
+        additionalData.students = studentData;
+      }
+    }
+
+    return {
+      ...data,
+      ...additionalData
+    };
+
   } catch (err) {
     console.error('Error en getUserByUsername:', err.message);
     throw err;

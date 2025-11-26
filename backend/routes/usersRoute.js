@@ -5,24 +5,29 @@ import {
   getUser,
   editUser,
   removeUser,
- loginByNameAndPassword,
- loginTeacher,    
-  loginUser  
+  loginByNameAndPassword,
+  loginUser,
+  loginAdminController,
+  loginTeacherController,
+  loginStudentController
 } from '../controllers/usersController.js';
 
 const router = express.Router();
 
+// RUTAS DE LOGIN ESPECÍFICAS POR TIPO DE USUARIO
+router.post('/login/admin', loginAdminController);
+router.post('/login/teacher', loginTeacherController);
+router.post('/login/student', loginStudentController);
 
+// Rutas de login genéricas (mantener para compatibilidad)
 router.post('/login', loginByNameAndPassword);
-router.post('/login-user', loginUser);        
-router.post('/teachers/login', loginTeacher);
+router.post('/login-user', loginUser);
 
-// CRUD genérico
+// CRUD genérico de usuarios
 router.post('/', createUser);
 router.get('/', getUsers);
 router.get('/:id', getUser);      
 router.put('/:id', editUser);
 router.delete('/:id', removeUser);
-
 
 export default router;

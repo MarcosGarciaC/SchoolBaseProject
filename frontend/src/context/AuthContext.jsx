@@ -13,24 +13,64 @@ const AuthContextProvider = ({ children }) => {
   // Mantiene la sesión al recargar la página
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
-    if (storedUser) setUser(JSON.parse(storedUser));
+    if (storedUser) {
+      try {
+        setUser(JSON.parse(storedUser));
+      } catch (error) {
+        console.error('Error parsing stored user:', error);
+        localStorage.removeItem('user');
+      }
+    }
     setLoading(false);
   }, []);
 
   // Función para iniciar sesión
-  const login = async (user_name, password) => {
+  const login = async (user_name, password, userType = 'student') => {
     try {
-      const response = await axios.post(`${url}/api/users/login`, { user_name, password });
-      const userData = response.data;
+      let endpoint = '';
+      
+      // Determinar el endpoint según el tipo de usuario
+      switch (userType) {
+        case 'student':
+          endpoint = '/api/users/login/student';
+          break;
+        case 'teacher':
+          endpoint = '/api/users/login/teacher';
+          break;
+        case 'admin':
+          endpoint = '/api/users/login/admin';
+          break;
+        default:
+          endpoint = '/api/users/login/student';
+      }
+
+      const response = await axios.post(`${url}${endpoint}`, { user_name, password });
+      
+      // La respuesta del backend tiene estructura: { success: true, user: userData, message: "..." }
+      const { success, user: userData, message } = response.data;
+
+      if (!success) {
+        return { 
+          success: false, 
+          error: message || 'Error en el login' 
+        };
+      }
 
       // Guarda en estado y en localStorage
       setUser(userData);
       localStorage.setItem('user', JSON.stringify(userData));
 
-      return { success: true, user: userData };
+      return { 
+        success: true, 
+        user: userData,
+        message 
+      };
     } catch (error) {
       console.error('Error en login:', error.response?.data || error.message);
-      return { success: false, error: error.response?.data?.error || 'Error al iniciar sesión' };
+      return { 
+        success: false, 
+        error: error.response?.data?.error || 'Error al iniciar sesión' 
+      };
     }
   };
 
@@ -38,6 +78,8 @@ const AuthContextProvider = ({ children }) => {
   const logout = () => {
     setUser(null);
     localStorage.removeItem('user');
+    localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('studentID');
   };
 
   // Crear usuario (registro opcional)
@@ -54,6 +96,13 @@ const AuthContextProvider = ({ children }) => {
   // Comprobación rápida de autenticación
   const isAuthenticated = !!user;
 
+  // Helper functions para acceder a datos específicos
+  const getUserType = () => user?.user_type;
+  const getUserId = () => user?.userid;
+  const getStudentId = () => user?.studentid;
+  const getTeacherId = () => user?.teacherid;
+  const getUserName = () => user?.name || user?.user_name;
+
   const contextValue = {
     user,
     login,
@@ -61,6 +110,11 @@ const AuthContextProvider = ({ children }) => {
     register,
     isAuthenticated,
     loading,
+    getUserType,
+    getUserId,
+    getStudentId,
+    getTeacherId,
+    getUserName,
   };
 
   return (

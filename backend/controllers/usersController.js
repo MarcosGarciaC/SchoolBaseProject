@@ -5,11 +5,15 @@ import {
   updateUser,
   deleteUser,
   getUserByName,
+  loginAdmin,
+  loginTeacher,
+  loginStudent,
+  getUserByUsername
 } from '../services/usersService.js';
 
 import bcrypt from "bcryptjs";
-import { processPassword } from '../services/cryptoService.js';
 
+// CRUD Functions
 export async function createUser(req, res) {
   try {
     const { user_name, password, user_type, studentID, teacherid } = req.body;
@@ -27,12 +31,10 @@ export async function createUser(req, res) {
     });
 
     res.status(201).json(newUser);
-
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 }
-
 
 export async function getUsers(req, res) {
   try {
@@ -42,7 +44,6 @@ export async function getUsers(req, res) {
     res.status(500).json({ error: err.message });
   }
 }
-
 
 export async function getUser(req, res) {
   try {
@@ -55,7 +56,6 @@ export async function getUser(req, res) {
     res.status(500).json({ error: err.message });
   }
 }
-
 
 export async function editUser(req, res) {
   try {
@@ -71,7 +71,6 @@ export async function editUser(req, res) {
   }
 }
 
-
 export async function removeUser(req, res) {
   try {
     const { id } = req.params;
@@ -83,19 +82,27 @@ export async function removeUser(req, res) {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-}           
+}
 
-export async function loginByNameAndPassword(req, res) {
+// LOGIN FUNCTIONS ESPECÍFICAS POR TIPO DE USUARIO
+
+// Login para Admin
+export async function loginAdminController(req, res) {
   try {
     const { user_name, password } = req.body;
 
     if (!user_name || !password) {
-      return res.status(400).json({ error: "user_name y password son requeridos" });
+      return res.status(400).json({ error: "Usuario y contraseña son requeridos" });
     }
 
-    const user = await getUserByName(user_name);
+    const user = await loginAdmin(user_name, password);
+    
     if (!user) {
-      return res.status(401).json({ error: "Credenciales inválidas" });
+      return res.status(401).json({ error: "Credenciales inválidas para admin" });
+    }
+
+    if (!user.password) {
+      return res.status(401).json({ error: "Credenciales inválidas - contraseña no configurada" });
     }
 
     const match = await bcrypt.compare(password, user.password);
@@ -104,26 +111,27 @@ export async function loginByNameAndPassword(req, res) {
       return res.status(401).json({ error: "Credenciales inválidas" });
     }
 
-    return res.status(200).json({
+    const adminData = {
       userid: user.userid,
       user_name: user.user_name,
-      user_type: user.user_type,
-      studentID: user.studentID,
-      teacherid: user.teacherid,
       user_type: user.user_type
+    };
+
+    return res.status(200).json({
+      success: true,
+      user: adminData,
+      message: "Login de admin exitoso"
     });
 
-    
-
   } catch (err) {
-    console.error("loginByNameAndPassword error:", err.message);
-    return res.status(500).json({ error: "Error interno en el login" });
+    console.error("loginAdminController error:", err.message);
+    return res.status(500).json({ error: "Error interno en el login de admin" });
   }
 }
+// ... (las otras funciones se mantienen igual)
 
-// Ya lo de abajo ni lo ocupé pero me da miedito borrarlo por miedo a errores. Att. Roberto
-
-export async function loginTeacher(req, res) {
+// Login para Student (corregido)
+export async function loginStudentController(req, res) {
   try {
     const { user_name, password } = req.body;
 
@@ -131,19 +139,110 @@ export async function loginTeacher(req, res) {
       return res.status(400).json({ error: "Usuario y contraseña son requeridos" });
     }
 
-    // Buscar usuario por nombre de usuario y tipo teacher
-    const user = await getUserByUsernameAndType(user_name, 'teacher');
+    const user = await loginStudent(user_name, password);
     
     if (!user) {
-      return res.status(401).json({ error: "Credenciales inválidas" });
+      return res.status(401).json({ error: "Credenciales inválidas para estudiante" });
     }
 
-    // Verificar si el usuario tiene contraseña configurada
     if (!user.password) {
       return res.status(401).json({ error: "Credenciales inválidas - contraseña no configurada" });
     }
 
-    // Comparar la contraseña proporcionada con el hash guardado
+    const match = await bcrypt.compare(password, user.password);
+
+    if (!match) {
+      return res.status(401).json({ error: "Credenciales inválidas" });
+    }
+
+    // Verificar que el usuario tenga un student asociado
+    if (!user.studentID || !user.students) {
+      return res.status(401).json({ error: "Usuario no tiene un estudiante asociado" });
+    }
+
+    const student = user.students;
+    const tutor = user.tutor;
+    
+    // Crear nombre completo del estudiante
+    const fullName = [
+      student.first_name,
+      student.middle_name,
+      student.last_name,
+      student.second_last_name
+    ]
+      .filter(Boolean)
+      .map(n => n.trim())
+      .join(' ');
+
+    const studentData = {
+      userid: user.userid,
+      studentid: student.studentid,
+      user_name: user.user_name,
+      name: fullName,
+      gender: student.gender,
+      birth_date: student.birth_date,
+      home_address: student.home_address,
+      phone_number: student.phone_number,
+      photo: student.photo,
+      status: student.status,
+      code_MINED: student.code_MINED,
+      user_type: user.user_type
+    };
+
+    // Agregar información del tutor si existe
+    if (tutor) {
+      const tutorFullName = [
+        tutor.first_name,
+        tutor.middle_name,
+        tutor.last_name,
+        tutor.second_last_name
+      ]
+        .filter(Boolean)
+        .map(n => n.trim())
+        .join(' ');
+
+      studentData.tutor = {
+        tutorid: tutor.tutorid,
+        name: tutorFullName,
+        profession: tutor.profession,
+        relationship: tutor.relationship,
+        email: tutor.email_address,
+        phone_number: tutor.phone_number,
+        work_place: tutor.work_place
+      };
+    }
+
+    return res.status(200).json({
+      success: true,
+      user: studentData,
+      message: "Login de estudiante exitoso"
+    });
+
+  } catch (err) {
+    console.error("loginStudentController error:", err.message);
+    return res.status(500).json({ error: "Error interno en el login de estudiante" });
+  }
+}
+
+// Login para Teacher (corregido)
+export async function loginTeacherController(req, res) {
+  try {
+    const { user_name, password } = req.body;
+
+    if (!user_name || !password) {
+      return res.status(400).json({ error: "Usuario y contraseña son requeridos" });
+    }
+
+    const user = await loginTeacher(user_name, password);
+    
+    if (!user) {
+      return res.status(401).json({ error: "Credenciales inválidas para profesor" });
+    }
+
+    if (!user.password) {
+      return res.status(401).json({ error: "Credenciales inválidas - contraseña no configurada" });
+    }
+
     const match = await bcrypt.compare(password, user.password);
 
     if (!match) {
@@ -155,7 +254,6 @@ export async function loginTeacher(req, res) {
       return res.status(401).json({ error: "Usuario no tiene un maestro asociado" });
     }
 
-    // Login exitoso - preparar datos del maestro
     const teacher = user.teachers;
     
     // Crear nombre completo del maestro
@@ -178,21 +276,22 @@ export async function loginTeacher(req, res) {
       major: teacher.major,
       phone_number: teacher.phone_number,
       photo: teacher.photo,
+      identification_card: teacher.identification_card,
       user_type: user.user_type
     };
 
     return res.status(200).json({
       success: true,
-      teacher: teacherData,
-      message: "Login exitoso"
+      user: teacherData,
+      message: "Login de profesor exitoso"
     });
 
   } catch (err) {
-    console.error("loginTeacher error:", err.message);
-    return res.status(500).json({ error: "Error interno en el login" });
+    console.error("loginTeacherController error:", err.message);
+    return res.status(500).json({ error: "Error interno en el login de profesor" });
   }
 }
-
+// Función de login genérica (mantener para compatibilidad)
 export async function loginUser(req, res) {
   try {
     const { user_name, password } = req.body;
@@ -201,7 +300,6 @@ export async function loginUser(req, res) {
       return res.status(400).json({ error: "Usuario y contraseña son requeridos" });
     }
 
-    // Buscar usuario por nombre de usuario
     const user = await getUserByUsername(user_name);
     
     if (!user) {
@@ -276,6 +374,39 @@ export async function loginUser(req, res) {
 
   } catch (err) {
     console.error("loginUser error:", err.message);
+    return res.status(500).json({ error: "Error interno en el login" });
+  }
+}
+
+// Función de login simple (mantener para compatibilidad)
+export async function loginByNameAndPassword(req, res) {
+  try {
+    const { user_name, password } = req.body;
+
+    if (!user_name || !password) {
+      return res.status(400).json({ error: "user_name y password son requeridos" });
+    }
+
+    const user = await getUserByName(user_name);
+    if (!user) {
+      return res.status(401).json({ error: "Credenciales inválidas" });
+    }
+
+    const match = await bcrypt.compare(password, user.password);
+
+    if (!match) {
+      return res.status(401).json({ error: "Credenciales inválidas" });
+    }
+
+    return res.status(200).json({
+      userid: user.userid,
+      user_name: user.user_name,
+      user_type: user.user_type,
+      studentID: user.studentID,
+      teacherid: user.teacherid
+    });
+  } catch (err) {
+    console.error("loginByNameAndPassword error:", err.message);
     return res.status(500).json({ error: "Error interno en el login" });
   }
 }

@@ -15,23 +15,48 @@ const LoginPage = ({ onLoginSuccess }) => {
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    
+    if (!user_name.trim() || !password.trim()) {
+      alert('Por favor, completa todos los campos');
+      return;
+    }
+
     setIsLoading(true);
 
-    const result = await login(user_name, password);
+    try {
+      const result = await login(user_name, password, 'student');
 
-    if (result.success) {
-      localStorage.setItem('studentID', result.user.studentID || '');
-      localStorage.setItem('isLoggedIn', 'true');
-      
-      if (onLoginSuccess) {
-        onLoginSuccess();
+      if (result.success) {
+        console.log('Login exitoso:', result.user);
+        
+        // Guardar información relevante en localStorage
+        localStorage.setItem('isLoggedIn', 'true');
+        
+        // Guardar studentID si está disponible (ahora está en result.user.studentid)
+        if (result.user.studentid) {
+          localStorage.setItem('studentID', result.user.studentid);
+        }
+        
+        // Guardar información del tutor si existe
+        if (result.user.tutor) {
+          localStorage.setItem('tutorInfo', JSON.stringify(result.user.tutor));
+        }
+
+        if (onLoginSuccess) {
+          onLoginSuccess();
+        }
+        
+        // Redirigir al dashboard o página principal
+        navigate('/dashboard'); // Cambia esta ruta según tu aplicación
+      } else {
+        alert(result.error || 'Credenciales incorrectas');
       }
-      
-      navigate('/');
-    } else {
-      alert(result.error || 'Credenciales incorrectas');
+    } catch (error) {
+      console.error('Error en login:', error);
+      alert('Error de conexión. Intenta nuevamente.');
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
 
   return (
@@ -41,8 +66,8 @@ const LoginPage = ({ onLoginSuccess }) => {
           <div className="login-form-section">
             <form className="login-form" onSubmit={handleLogin}>
               <div className="form-header">
-                <h2>Iniciar Sesión</h2>
-                <p>Ingresa tus credenciales para continuar</p>
+                <h2>Iniciar Sesión - Estudiante</h2>
+                <p>Ingresa tus credenciales para acceder al sistema</p>
               </div>
 
               <div className="input-group">
@@ -54,6 +79,7 @@ const LoginPage = ({ onLoginSuccess }) => {
                     onChange={(e) => setUserName(e.target.value)}
                     required
                     disabled={isLoading}
+                    autoComplete="username"
                   />
                   <label>Nombre de usuario</label>
                   <span className="input-icon">
@@ -71,16 +97,17 @@ const LoginPage = ({ onLoginSuccess }) => {
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     disabled={isLoading}
+                    autoComplete="current-password"
                   />
                   <label>Contraseña</label>
 
-                  {/* BOTÓN PARA MOSTRAR / OCULTAR */}
                   <span
                     className="input-icon password-toggle"
                     onClick={() => setShowPassword(!showPassword)}
                     style={{ cursor: "pointer" }}
                     role="button"
                     aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                    tabIndex="0"
                   >
                     {showPassword ? <IoEyeSharp size={20} /> : <FaEyeSlash size={20} />}
                   </span>
