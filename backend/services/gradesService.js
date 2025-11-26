@@ -40,8 +40,23 @@ export async function getStudentsWithGradesByAssignment(level_classesid, assignm
   const currentYear = new Date().getFullYear();
   const startOfYear = `${currentYear}-01-01`;
   const endOfYear = `${currentYear + 1}-01-01`;
+  // Aceptar strings numéricos
+  const classIdNum = Number(level_classesid);
+  if (Number.isNaN(classIdNum)) {
+    throw new Error('level_classesid must be a number');
+  }
 
-  // 1️⃣ Obtener student_tuitions SOLO del año actual
+  // 0️⃣ Resolver school_levelid a partir del level_classesid (si existe)
+  const { data: classRow, error: classErr } = await supabase
+    .from('level_classes')
+    .select('level_classesid, school_levelid, class_name')
+    .eq('level_classesid', classIdNum)
+    .single();
+
+  if (classErr) throw classErr;
+  const schoolLevelIdForClass = classRow?.school_levelid;
+
+  // 1️⃣ Obtener student_tuitions SOLO del año actual (filtrando por school_levelid)
   const { data: studentTuitions, error: studentTuitionsError } = await supabase
     .from('student_tuitions')
     .select(`
@@ -57,7 +72,7 @@ export async function getStudentsWithGradesByAssignment(level_classesid, assignm
         code_MINED
       )
     `)
-    .eq('school_levelid', level_classesid)
+    .eq('school_levelid', schoolLevelIdForClass)
     .gte("tuition_date", startOfYear)
     .lt("tuition_date", endOfYear)
     .order("tuition_date", { ascending: false }); // importante para tomar la última matrícula

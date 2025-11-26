@@ -64,6 +64,8 @@ const SchoolContextProvider = (prop) => {
     }
   }, [url]);
 
+  
+
   const contextValue = {
     genders,
     fetchGenders,
