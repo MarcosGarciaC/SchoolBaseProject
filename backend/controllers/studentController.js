@@ -11,7 +11,8 @@ import {
  getLastTuitionAndPaymentsByStudentId,
  getStudentsByClassId,
  getGenderCountByClassId,
- getStudentsGenderCount
+ getStudentsGenderCount,
+ getStudentsWithTuitionAndLevelInfo
 } from '../services/studentsService.js'
 
 export async function getStudents(req, res) {
@@ -246,6 +247,39 @@ export async function getStudentsGenderCountController(req, res) {
     return res.status(500).json({
       success: false,
       message: "Error al obtener el conteo de estudiantes por género.",
+      error: error.message
+    });
+  }
+}
+
+/**
+ * Controlador: Obtiene todos los estudiantes con su matrícula más reciente,
+ * grado, nivel escolar y pago mensual (equivalente a la consulta SQL grande).
+ */
+export async function getStudentsWithTuitionAndLevelInfoController(req, res) {
+  try {
+    const data = await getStudentsWithTuitionAndLevelInfo();
+
+    if (!data || data.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: 'No hay estudiantes registrados.',
+        data: []
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Datos de estudiantes con información de matrícula obtenidos correctamente.',
+      count: data.length,
+      data
+    });
+
+  } catch (error) {
+    console.error('Error en getStudentsWithTuitionAndLevelInfoController:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Ocurrió un error al obtener la información de los estudiantes.',
       error: error.message
     });
   }

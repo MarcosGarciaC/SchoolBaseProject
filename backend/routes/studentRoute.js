@@ -12,7 +12,8 @@ import {
   getLastTuitionAndPayments,
   getStudentsByClassIdController,
   getGenderCountByClassIdController ,
-  getStudentsGenderCountController
+  getStudentsGenderCountController,
+  getStudentsWithTuitionAndLevelInfoController
 } from '../controllers/studentController.js'
 
 const router = express.Router()
@@ -24,6 +25,7 @@ router.get('/report', getAllStudentsReport);
 router.get('/tuition-grades/:id', getStudentTuitionAndGradesByIdController);
 router.get('/students/report', getAllStudentsTuitionAndGradesController);
 router.get('/gender-count', getStudentsGenderCountController);
+router.get('/report/student-info', getStudentsWithTuitionAndLevelInfoController);
 
 
 router.get('/', getStudents);

@@ -5,6 +5,8 @@ import { Route, Routes, Navigate } from 'react-router-dom'
 import Sidebar from "./components/Sidebar/Sidebar";
 import Header from './components/Header/Header';
 import Dashboard from './pages/Dashboard/Dashboard'
+import Students from './pages/Students/Students';
+import AddStudent from './pages/AddStudent/AddStudent';
 
 function App() {
 
@@ -19,6 +21,8 @@ function App() {
           <Routes>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="*" element={<Navigate to="/dashboard" />} />
+            <Route path='/students' element={<Students/>}/>
+            <Route path='/students/add' element={<AddStudent/>}/>
           </Routes>
         </div>
 

@@ -1,0 +1,397 @@
+  /* AddStudent page styles - simple, responsive two-column card layout */
+  .add-student-page {
+    font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    color: #222;
+  }
+
+  .add-student-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+
+  .add-student-header h1 {
+    font-size: 28px;
+    margin: 0;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn {
+    padding: 8px 14px;
+    border-radius: 18px;
+    border: none;
+    cursor: pointer;
+  }
+
+  .btn.ghost {
+    background: #fff;
+    border: 1px solid #eee;
+  }
+
+  .btn.primary {
+    background: #4f46e5;
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(79, 70, 229, 0.14);
+  }
+
+  .btn.small {
+    padding: 6px 10px;
+    font-size: 13px
+  }
+
+  .add-student-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .add-student-grid input {
+    border: 1px solid #E6E0F0;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    outline: none;
+    font-family: 'Inter', serif;
+    box-shadow: inset 0 2px 3px rgba(135, 119, 119, 0.12);
+    width: 100%;
+  }
+
+  .add-student-grid input:focus {
+    border-color: #7C3AED;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+  }
+
+  .gender-input {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .gender-input input {
+    box-shadow: none;
+  }
+
+  .inset-side {
+    display: flex;
+    gap: 18px;
+    justify-content: space-between;
+  }
+
+  .inset-left__side {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .date-field {
+    margin-top: 12px;
+    margin-bottom: 12px;
+    align-items: center;
+    display: flex;
+    gap: 10px;
+  }
+
+  .left-col,
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 6px 18px rgba(59, 53, 84, 0.04);
+    border: 1px solid rgba(16, 24, 40, 0.03);
+  }
+
+  .card h2 {
+    margin: 0 0 12px 0;
+    font-size: 18px;
+  }
+
+  .row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .row.two-cols>label,
+  .row.two-cols>input,
+  .row.two-cols>select {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .row.three-cols>input {
+    flex: 1;
+  }
+
+  label span {
+    font-size: 18px;
+    color: #444;
+    margin-bottom: 8px;
+  }
+
+  .file-drop {
+    border: 2px dashed #E6DFF0;
+    padding: 50px;
+    border-radius: 12px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.3));
+  }
+
+  .file-icon {
+    font-size: 28px;
+    margin-bottom: 8px
+  }
+
+  .radios {
+    display: flex;
+    gap: 12px;
+    align-items: center
+  }
+
+  .field-inline {
+    justify-content: flex-start
+  }
+
+  .tutors .row input {
+    background: #fff
+  }
+
+  .specific-info .toggles {
+    display: flex;
+    gap: 12px;
+    align-items: center
+  }
+
+  .toggle {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background: #fff;
+    padding: 8px 12px;
+    border-radius: 20px;
+    border: 1px solid #eee
+  }
+  
+  select.selection-classes {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background: #F1EEFF;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+  }
+/* Contenedor */
+.row.toggles {
+  display: flex;
+  gap: 2rem;
+  margin-top: 10px;
+}
+
+/* Estructura del toggle */
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  color: #333;
+  cursor: pointer;
+}
+
+/* Ocultamos el checkbox real */
+.toggle input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 45px;
+  height: 22px;
+  background-color: #d4d4d4;
+  border-radius: 50px;
+  position: relative;
+  outline: none;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+/* El circulito */
+.toggle input[type="checkbox"]::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background-color: white;
+  border-radius: 50%;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: 0.3s ease;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+/* Activado */
+.toggle input[type="checkbox"]:checked {
+  background-color: #F1EEFF;
+}
+
+/* Mover el círculo */
+.toggle input[type="checkbox"]:checked::before {
+  transform: translateX(23px);
+}
+
+  
+/* Estilos para la sección de tutores mejorada */
+.tutors-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.tutor-section {
+  margin-bottom: 20px;
+}
+
+.tutor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.tutor-header h3 {
+  margin: 0;
+  color: #000000;
+  font-size: 20px;
+}
+
+.remove-tutor {
+  color: #ef4444;
+  border-color: #ef4444;
+}
+
+.contact-methods {
+  margin-top: 15px;
+}
+
+.contact-methods-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.contact-methods-header span {
+  font-size: 14px;
+  color: #666;
+  font-weight: 500;
+}
+
+.contact-method-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+  align-items: center;
+}
+
+.contact-type-select {
+  flex: 0 0 120px;
+  padding: 8px 10px;
+  border: 1px solid #E6E0F0;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 14px;
+}
+
+.contact-method-row input {
+  flex: 1;
+  margin: 0;
+}
+
+.remove-contact {
+  flex: 0 0 40px;
+  color: #ef4444;
+  border-color: #ef4444;
+  padding: 6px;
+}
+
+.tutor-separator {
+  margin: 20px 0;
+  border: none;
+  border-top: 1px solid #e5e7eb;
+}
+
+/* Estilos para el selector de tutor */
+.tutor-type-selector {
+  margin-bottom: 20px;
+}
+
+.tutor-type-selector label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tutor-type-selector span {
+  font-size: 16px;
+  color: #444;
+  font-weight: 500;
+}
+
+.tutor-type-select {
+  padding: 10px 12px;
+  border: 1px solid #E6E0F0;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+  max-width: 200px;
+}
+
+.tutor-type-select:focus {
+  border-color: #7C3AED;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .tutors-header {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  
+  .contact-method-row {
+    flex-direction: column;
+  }
+  
+  .contact-type-select {
+    flex: 1;
+    width: 100%;
+  }
+  
+  .contact-methods-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+  @media (max-width: 980px) {
+    .add-student-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .right-col {
+      order: 2
+    }
+  }

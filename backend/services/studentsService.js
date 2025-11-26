@@ -657,3 +657,92 @@ export async function getStudentsGenderCount() {
     throw error;
   }
 }
+
+export async function getStudentsWithTuitionAndLevelInfo() {
+  try {
+    // 1. Obtener todos los estudiantes con sus matrículas y datos del nivel escolar
+    const { data, error } = await supabase
+      .from('students')
+      .select(`
+        studentid,
+        first_name,
+        middle_name,
+        last_name,
+        second_last_name,
+        "code_MINED",
+        phone_number,
+        birth_date,
+        home_address,
+        illnesses,
+        status,
+        student_tuitions (
+          student_tuitionid,
+          tuition_date,
+          scholarship,
+          discountid,
+          school_levelid,
+          school_levels (
+            school_levelid,
+            grade,
+            level,
+            monthly_payment
+          )
+        )
+      `)
+      .order('studentid', { ascending: true });
+
+    if (error) throw error;
+
+    // 2. Procesar los datos para quedarnos con la matrícula más reciente por estudiante
+    const processedStudents = data.map(student => {
+      const tuitions = student.student_tuitions || [];
+      
+      // Ordenar matrículas por fecha (más reciente primero)
+      const sortedTuitions = tuitions.sort((a, b) => 
+        new Date(b.tuition_date) - new Date(a.tuition_date)
+      );
+
+      const latestTuition = sortedTuitions[0] || null;
+
+      // Construir nombre completo
+      const fullName = [
+        student.first_name,
+        student.middle_name,
+        student.last_name,
+        student.second_last_name
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .trim();
+
+      return {
+        studentid: student.studentid,
+        student_name: fullName,
+        code_MINED: student.code_MINED,
+        phone_number: student.phone_number,
+        birth_date: student.birth_date,
+        home_address: student.home_address,
+        illnesses: student.illnesses,
+        status: student.status,
+
+        // Datos de la matrícula más reciente (o null si no tiene)
+        student_tuitionid: latestTuition?.student_tuitionid || null,
+        tuition_date: latestTuition?.tuition_date || null,
+        scholarship: latestTuition?.scholarship || null,
+        discountid: latestTuition?.discountid || null,
+
+        // Datos del nivel escolar
+        school_levelid: latestTuition?.school_levels?.school_levelid || null,
+        grade: latestTuition?.school_levels?.grade || null,
+        level: latestTuition?.school_levels?.level || null,
+        monthly_payment: latestTuition?.school_levels?.monthly_payment || null
+      };
+    });
+
+    return processedStudents;
+
+  } catch (err) {
+    console.error('Error en getStudentsWithTuitionAndLevelInfo:', err.message);
+    throw err;
+  }
+}

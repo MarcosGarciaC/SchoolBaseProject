@@ -65,17 +65,12 @@ html, body, #root {
   background-color: #F5F6FA;
   overflow-y: auto;
   min-height: 100vh;
+  padding: 20px;
+  padding-left: 50px;
+  padding-right: 50px;
 }
 
 /* ===== ESTILOS PARA LAS PÁGINAS ===== */
-
-/* Dashboard */
-.dashboard-box {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
-}
 
 /* Contenedor común para todas las páginas */
 .page-container {

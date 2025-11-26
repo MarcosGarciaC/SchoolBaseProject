@@ -53,6 +53,17 @@ const SchoolContextProvider = (prop) => {
     }
   }, [url]);
 
+  const [students, setStudents] = useState([]);
+  const fetchStudents = useCallback(async ()=> {
+    try {
+      const response = await axios.get(`${url}/api/students/report/student-info`)   
+      setStudents(response.data.data); 
+    } catch (error) {
+      console.error('Error fetching students info:', error);
+      setStudents([]);
+    }
+  }, [url]);
+
   const contextValue = {
     genders,
     fetchGenders,
@@ -62,6 +73,8 @@ const SchoolContextProvider = (prop) => {
     fetchStudentsGradesReport,
     schooLevels,
     fetchSchoolLevels,
+    students,
+    fetchStudents
   };
 
   return (
