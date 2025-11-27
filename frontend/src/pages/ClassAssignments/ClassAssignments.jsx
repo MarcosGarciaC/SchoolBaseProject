@@ -111,6 +111,22 @@ const ClassAssignments = () => {
       </div>
 
       <div className="evaluation-cut">
+         <Link 
+            to="/"   
+            className="btn-back"
+            style={{
+              marginRight: "15px",
+              padding: "6px 12px",
+              background: "#d1d1d1",
+              borderRadius: "6px",
+              textDecoration: "none",
+              color: "#000",
+              fontWeight: "600"
+            }}
+          >
+            ← Volver
+        </Link>
+
         <label htmlFor="cutSelect" style={{marginRight:8, fontWeight:600}}>Filtrar por corte:</label>
         <select id="cutSelect" value={selectedCut} onChange={e => setSelectedCut(e.target.value)}>
           <option value="">Todos</option>

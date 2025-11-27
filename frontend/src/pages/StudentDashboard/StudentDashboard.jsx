@@ -4,11 +4,13 @@ import { SchoolContext } from '../../context/SchoolContext.jsx';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { GrRobot } from "react-icons/gr"; 
+
 const StudentDashboard = () => {
   const { studentClasses, fetchStudentClasses, guiderTeacher, fetchGuiderTeacher } = useContext(SchoolContext);
   const STUDENT_ID = localStorage.getItem('studentID');
   const [classNotes, setClassNotes] = useState({});
   const apiUrl = import.meta.env.VITE_LOCAL_HOST_API_URL;
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     localStorage.setItem('student_id', String(STUDENT_ID));
@@ -26,23 +28,30 @@ const StudentDashboard = () => {
     if (!studentClasses || !studentClasses.classes) return;
     const studentId = STUDENT_ID;
     const classes = studentClasses.classes;
+
     const fetchForClass = async (className) => {
       try {
         const endpoint = `${apiUrl}/api/grade-classes/student/${studentId}/latest?className=${encodeURIComponent(String(className).trim())}`;
         const res = await axios.get(endpoint);
         const payload = res.data || {};
+
         const grades = Array.isArray(payload.grades)
           ? payload.grades
           : Array.isArray(payload)
             ? payload
             : payload.data?.grades || [];
+
         if (!grades || !grades.length) return { className, note: 'N/A', count: 0 };
+
         const sumGrades = grades.reduce((s, g) => s + (Number(g.grade) || 0), 0);
         const sumMax = grades.reduce((s, g) => s + (Number(g.gradeMax) || Number(g.grade_max) || 0), 0);
+
         let percent = 0;
         if (sumMax > 0) percent = Math.round((sumGrades / 100) * 100);
         else percent = Math.round(sumGrades / grades.length || 0);
+
         return { className, note: `${percent}%`, count: grades.length };
+
       } catch (err) {
         console.error('Error fetching grades for class', className, err);
         return { className, note: 'N/A', count: 0 };
@@ -58,6 +67,15 @@ const StudentDashboard = () => {
     });
   }, [studentClasses]);
 
+
+  // ✅ AGREGADO: Esto es lo único nuevo necesario
+  const filteredClasses = studentClasses?.classes
+    ? studentClasses.classes.filter(c =>
+        c.class_name.toLowerCase().includes(search.toLowerCase())
+      )
+    : [];
+
+
   if (!studentClasses) {
     return <div className="loading-spinner"></div>;
   }
@@ -72,9 +90,6 @@ const StudentDashboard = () => {
 
           {guiderTeacher ? (
             <div className="guider-details">
-              {/*<div className="circle-image-wrapper">
-                <img className='teacher-image' alt={guiderTeacher.photo} src={guiderTeacher.photo} />
-              </div>*/}
               <div className="details">
                 <p><strong>Nombre:</strong> {guiderTeacher.fullName || 'N/A'}</p>
                 <p><strong>Teléfono:</strong> {guiderTeacher.phoneNumber || 'N/A'}</p>
@@ -87,14 +102,22 @@ const StudentDashboard = () => {
         </div>
 
         <div className="classes-dashboard">
+          
           <div className="search-wrapper">
-            <input className="search-box" placeholder="Busca una clase" />
+            <input 
+              className="search-box" 
+              placeholder="Busca una clase"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+
             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" className="bi bi-search" viewBox="0 0 16 16">
               <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
             </svg>
           </div>
+
           <div className="classes-list">
-            {studentClasses.classes.map((classItem) => (
+            {filteredClasses.map((classItem) => (
               <div key={classItem.class_id} className="class-card">
                 <div className="circle-gradient-wrapper">
                   <div className="circle-gradient"></div>
@@ -169,6 +192,7 @@ const StudentDashboard = () => {
   );
 };
 
+
 function ChatBot() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([]);
@@ -205,13 +229,15 @@ function ChatBot() {
     <>
       {/* BOTÓN FLOTANTE */}
       <button className="ia-floating-btn" onClick={toggleChat}>
-       <GrRobot size={28} color="#ffffff" />
+        <GrRobot size={28} color="#ffffff" />
       </button>
 
       {/* CHAT WINDOW */}
       {open && (
-        <div className="ia-chat-window"  onDragOver={(e) => e.preventDefault()}
-       onDrop={(e) => e.preventDefault()}>
+        <div className="ia-chat-window"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => e.preventDefault()}
+        >
           <div className="ia-chat-header">
             <strong>Asistente virtual </strong>
             <button className="ia-close-btn" onClick={toggleChat}>×</button>
@@ -244,8 +270,6 @@ function ChatBot() {
       )}
     </>
   );
-
 }
- 
 
 export default StudentDashboard;
