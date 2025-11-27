@@ -1,9 +1,9 @@
 import supabase from '../config/db.js'
 
-// --- REPORTE DE ASISTENCIAS ---
-export async function getAttendanceReport(levelClassId) {
+// --- REPORTE DE ASISTENCIAS MEJORADO (con fechas específicas) ---
+export async function getAttendanceReport(levelClassId, startDate = null, endDate = null) {
   try {
-    console.log('🔍 getAttendanceReport llamado con levelClassId:', levelClassId);
+    console.log('🔍 getAttendanceReport llamado con:', { levelClassId, startDate, endDate });
     
     if (!levelClassId) {
       throw new Error('levelClassId es requerido');
@@ -31,24 +31,12 @@ export async function getAttendanceReport(levelClassId) {
       .eq('level_classesid', levelClassId)
       .single();
 
-    if (classError) {
-      console.error('❌ Error en consulta de clase:', classError);
-      throw classError;
-    }
-
-    if (!classData) {
-      throw new Error('Clase no encontrada');
-    }
-
-    if (!classData.school_levels) {
-      throw new Error('No se encontró información del nivel escolar para esta clase');
-    }
+    if (classError) throw classError;
+    if (!classData) throw new Error('Clase no encontrada');
+    if (!classData.school_levels) throw new Error('No se encontró información del nivel escolar');
 
     const schoolLevelId = classData.school_levels.school_levelid;
-    
-    if (!schoolLevelId) {
-      throw new Error('school_levelid no está definido en los datos de la clase');
-    }
+    if (!schoolLevelId) throw new Error('school_levelid no está definido');
 
     // Obtener estudiantes activos
     const { data: studentsData, error: studentsError } = await supabase
@@ -68,20 +56,43 @@ export async function getAttendanceReport(levelClassId) {
       .eq('school_levelid', schoolLevelId)
       .eq('scholarship', false);
 
-    if (studentsError) {
-      console.error('❌ Error en consulta de estudiantes:', studentsError);
-      throw studentsError;
-    }
+    if (studentsError) throw studentsError;
 
     const activeStudents = studentsData.filter(item => 
       item.students && item.students.status === true
     );
 
-    // Obtener asistencias del último mes
-    const oneMonthAgo = new Date();
-    oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
-    const formattedDate = oneMonthAgo.toISOString().split('T')[0];
+    // Determinar rango de fechas
+    let dateRange = [];
+    let dateFilter = {};
+    
+    if (startDate && endDate) {
+      // Validar que las fechas sean válidas y que startDate <= endDate
+      const start = new Date(startDate);
+      const end = new Date(endDate);
+      
+      if (start > end) {
+        throw new Error('La fecha inicial no puede ser mayor que la fecha final');
+      }
 
+      // Generar rango de fechas excluyendo sábados y domingos
+      dateRange = generateDateRange(start, end);
+      dateFilter = { 
+        gte: startDate, 
+        lte: endDate 
+      };
+    } else {
+      // Por defecto: último mes
+      const oneMonthAgo = new Date();
+      oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
+      const defaultStartDate = oneMonthAgo.toISOString().split('T')[0];
+      const defaultEndDate = new Date().toISOString().split('T')[0];
+      
+      dateRange = generateDateRange(new Date(defaultStartDate), new Date(defaultEndDate));
+      dateFilter = { gte: defaultStartDate };
+    }
+
+    // Obtener asistencias
     const studentTuitionIds = activeStudents.map(st => st.student_tuitionid);
 
     const { data: assistancesData, error: assistancesError } = await supabase
@@ -92,27 +103,16 @@ export async function getAttendanceReport(levelClassId) {
         status
       `)
       .in('student_tuitionid', studentTuitionIds)
-      .gte('assistance_date', formattedDate)
-      .order('assistance_date', { ascending: false });
+      .gte('assistance_date', dateFilter.gte)
+      .lte('assistance_date', dateFilter.lte)
+      .order('assistance_date', { ascending: true });
 
-    if (assistancesError) {
-      console.error('❌ Error en consulta de asistencias:', assistancesError);
-      throw assistancesError;
-    }
+    if (assistancesError) throw assistancesError;
 
-    // Procesar datos de asistencia
+    // Procesar datos de asistencia con el nuevo formato
     const reportData = activeStudents.map(studentTuition => {
       const student = studentTuition.students;
-      const studentAssistances = assistancesData?.filter(a => 
-        a.student_tuitionid === studentTuition.student_tuitionid
-      ) || [];
-
-      const totalAssistances = studentAssistances.length;
-      const presentAssistances = studentAssistances.filter(a => a.status).length;
-      const absenceCount = totalAssistances - presentAssistances;
-      const attendancePercentage = totalAssistances > 0 ? 
-        ((presentAssistances / totalAssistances) * 100).toFixed(1) : 0;
-
+      
       const fullName = [
         student.first_name,
         student.middle_name,
@@ -120,11 +120,29 @@ export async function getAttendanceReport(levelClassId) {
         student.second_last_name
       ].filter(Boolean).map(n => n.trim()).join(' ');
 
+      // Obtener asistencias de este estudiante
+      const studentAssistances = assistancesData?.filter(a => 
+        a.student_tuitionid === studentTuition.student_tuitionid
+      ) || [];
+
+      // Crear objeto con asistencia por fecha
+      const attendanceByDate = {};
+      dateRange.forEach(date => {
+        const assistance = studentAssistances.find(a => a.assistance_date === date);
+        attendanceByDate[date] = assistance ? (assistance.status ? 'P' : 'A') : '';
+      });
+
+      // Calcular totales
+      const presentCount = studentAssistances.filter(a => a.status).length;
+      const totalRegistered = studentAssistances.length;
+      const attendancePercentage = totalRegistered > 0 ? 
+        ((presentCount / totalRegistered) * 100).toFixed(1) : 0;
+
       return {
         fullName,
-        totalAssistances,
-        presentAssistances,
-        absenceCount,
+        attendanceByDate,
+        presentCount,
+        totalRegistered,
         attendancePercentage: `${attendancePercentage}%`,
         lastAttendance: studentAssistances[0]?.assistance_date || 'Sin registro'
       };
@@ -144,8 +162,11 @@ export async function getAttendanceReport(levelClassId) {
         classData.school_levels.teachers.last_name,
         classData.school_levels.teachers.second_last_name
       ].filter(Boolean).map(n => n.trim()).join(' '),
-      reportPeriod: `Último mes (desde ${formattedDate})`,
+      reportPeriod: startDate && endDate 
+        ? `Del ${formatDate(startDate)} al ${formatDate(endDate)}`
+        : `Último mes (desde ${dateRange[0] || 'N/A'})`,
       totalStudents: reportData.length,
+      dateRange: dateRange,
       generatedDate: new Date().toLocaleDateString('es-ES')
     };
 
@@ -158,7 +179,7 @@ export async function getAttendanceReport(levelClassId) {
   }
 }
 
-// --- REPORTE DE NOTAS POR ASIGNACIONES ---
+// --- REPORTE DE ASIGNACIONES MEJORADO ---
 export async function getAssignmentGradesReport(levelClassId) {
   try {
     console.log('🔍 getAssignmentGradesReport llamado con levelClassId:', levelClassId);
@@ -202,10 +223,11 @@ export async function getAssignmentGradesReport(levelClassId) {
         title,
         description,
         max_score,
-        semester_cut
+        semester_cut,
+        due_date
       `)
       .eq('level_classesid', levelClassId)
-      .order('due_date', { ascending: false });
+      .order('due_date', { ascending: true });
 
     if (assignmentsError) throw assignmentsError;
 
@@ -251,7 +273,7 @@ export async function getAssignmentGradesReport(levelClassId) {
 
     if (gradesError) throw gradesError;
 
-    // Procesar datos
+    // Procesar datos con el nuevo formato
     const reportData = activeStudents.map(studentTuition => {
       const student = studentTuition.students;
       const studentGrades = gradesData?.filter(g => 
@@ -265,28 +287,38 @@ export async function getAssignmentGradesReport(levelClassId) {
         student.second_last_name
       ].filter(Boolean).map(n => n.trim()).join(' ');
 
-      // Calcular promedio
-      const validGrades = studentGrades.filter(g => g.grade !== null);
-      const averageGrade = validGrades.length > 0 ? 
-        (validGrades.reduce((sum, g) => sum + parseFloat(g.grade), 0) / validGrades.length).toFixed(1) : 'N/A';
+      // Calcular notas por asignación y total
+      const assignmentScores = {};
+      let totalScore = 0;
+      let totalMaxScore = 0;
 
-      // Notas por asignación
-      const assignmentGrades = assignmentsData.map(assignment => {
+      assignmentsData.forEach(assignment => {
         const grade = studentGrades.find(g => g.assignmentid === assignment.assignmentid);
-        return {
-          assignment: assignment.title,
-          grade: grade?.grade || 'N/A',
-          maxScore: assignment.max_score,
-          percentage: grade?.grade ? ((grade.grade / assignment.max_score) * 100).toFixed(1) + '%' : 'N/A'
+        const score = grade?.grade || null;
+        const maxScore = assignment.max_score;
+        
+        assignmentScores[assignment.assignmentid] = {
+          score: score,
+          maxScore: maxScore,
+          percentage: score !== null ? ((score / maxScore) * 100).toFixed(1) + '%' : 'N/A'
         };
+
+        if (score !== null) {
+          totalScore += parseFloat(score);
+          totalMaxScore += parseFloat(maxScore);
+        }
       });
+
+      const finalGrade = totalMaxScore > 0 ? (totalScore / totalMaxScore * 100).toFixed(1) : 0;
 
       return {
         fullName,
-        averageGrade,
-        totalAssignments: assignmentsData.length,
-        completedAssignments: validGrades.length,
-        assignmentGrades
+        assignmentScores,
+        totalScore: totalScore.toFixed(1),
+        totalMaxScore: totalMaxScore.toFixed(1),
+        finalGrade: `${finalGrade}%`,
+        assignmentsCompleted: studentGrades.length,
+        totalAssignments: assignmentsData.length
       };
     });
 
@@ -313,10 +345,12 @@ export async function getAssignmentGradesReport(levelClassId) {
       classInfo, 
       students: reportData,
       assignments: assignmentsData.map(a => ({
+        assignmentid: a.assignmentid,
         title: a.title,
         description: a.description,
         maxScore: a.max_score,
-        semester: a.semester_cut
+        semester: a.semester_cut,
+        dueDate: a.due_date
       }))
     };
 
@@ -324,6 +358,36 @@ export async function getAssignmentGradesReport(levelClassId) {
     console.error('❌ Error en getAssignmentGradesReport:', error);
     throw error;
   }
+}
+
+// --- FUNCIONES AUXILIARES ---
+
+// Generar rango de fechas excluyendo fines de semana
+function generateDateRange(startDate, endDate) {
+  const dateArray = [];
+  const currentDate = new Date(startDate);
+  const finalDate = new Date(endDate);
+
+  while (currentDate <= finalDate) {
+    const dayOfWeek = currentDate.getDay();
+    // Excluir sábado (6) y domingo (0)
+    if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+      dateArray.push(currentDate.toISOString().split('T')[0]);
+    }
+    currentDate.setDate(currentDate.getDate() + 1);
+  }
+
+  return dateArray;
+}
+
+// Formatear fecha para mostrar
+function formatDate(dateString) {
+  const date = new Date(dateString);
+  return date.toLocaleDateString('es-ES', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  });
 }
 
 // --- REPORTE DE NOTAS PROMEDIO ---

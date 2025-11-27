@@ -14,6 +14,10 @@ const DashboardPage = () => {
   const [generatingReport, setGeneratingReport] = useState(null);
   const [showReportModal, setShowReportModal] = useState(false);
   const [selectedReportType, setSelectedReportType] = useState(null);
+  const [reportDates, setReportDates] = useState({
+    startDate: '',
+    endDate: ''
+  });
   
   // Obtener datos de la navegación y para redirección
   const location = useLocation();
@@ -105,22 +109,56 @@ const DashboardPage = () => {
     setOpenMenu(openMenu === menuName ? null : menuName);
   };
 
+  // --- FUNCIONES PARA FECHAS DE REPORTES ---
+  const validateDates = (start, end) => {
+    if (!start || !end) return 'Ambas fechas son requeridas';
+    
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    const today = new Date();
+    
+    if (startDate > endDate) return 'La fecha inicial no puede ser mayor que la final';
+    if (startDate.getFullYear() !== today.getFullYear() || endDate.getFullYear() !== today.getFullYear()) {
+      return 'Las fechas deben ser del año actual';
+    }
+    
+    return null;
+  };
+
   // --- MODAL Y SELECCIÓN DE REPORTES ---
   const openReportModal = (reportType) => {
     setSelectedReportType(reportType);
     setShowReportModal(true);
+    // Resetear fechas al abrir el modal
+    setReportDates({ startDate: '', endDate: '' });
   };
 
   const closeReportModal = () => {
     setShowReportModal(false);
     setSelectedReportType(null);
+    setReportDates({ startDate: '', endDate: '' });
   };
 
   // --- FUNCIONES PARA GENERAR REPORTES ESPECÍFICOS ---
- const generateReport = async (reportType, format) => {
+  // --- FUNCIONES PARA GENERAR REPORTES ESPECÍFICOS ---
+const generateReport = async (reportType, format) => {
   if (!levelClassId) {
     alert('No se pudo identificar la clase actual');
     return;
+  }
+
+  // Validar fechas para reporte de asistencias
+  if (reportType === 'attendance') {
+    if (!reportDates.startDate || !reportDates.endDate) {
+      alert('Para el reporte de asistencias, debe seleccionar un rango de fechas');
+      return;
+    }
+    
+    const validationError = validateDates(reportDates.startDate, reportDates.endDate);
+    if (validationError) {
+      alert(validationError);
+      return;
+    }
   }
 
   setGeneratingReport(format);
@@ -128,10 +166,20 @@ const DashboardPage = () => {
     let endpoint = '';
     let filename = '';
 
+    // Construir query string para fechas
+    const queryParams = new URLSearchParams();
+    if (reportType === 'attendance' && reportDates.startDate && reportDates.endDate) {
+      queryParams.append('startDate', reportDates.startDate);
+      queryParams.append('endDate', reportDates.endDate);
+    }
+
+    const queryString = queryParams.toString();
+    const urlWithParams = queryString ? `?${queryString}` : '';
+
     // Rutas actualizadas para coincidir con el backend
     switch (reportType) {
       case 'attendance':
-        endpoint = `/api/reports/class/${levelClassId}/report/${format}/attendance`;
+        endpoint = `/api/reports/class/${levelClassId}/report/${format}/attendance${urlWithParams}`;
         filename = `reporte-asistencias-${class_name}`;
         break;
       case 'assignment-grades':
@@ -150,26 +198,86 @@ const DashboardPage = () => {
         throw new Error('Tipo de reporte no válido');
     }
 
-    const response = await axios.get(
-      `${url}${endpoint}`,
-      { responseType: 'blob' }
-    );
+    // DEBUG: Mostrar información de la URL
+    const fullUrl = `${url}${endpoint}`;
+    console.log('🔗 URL completa del reporte:', fullUrl);
+    console.log('📊 Tipo de reporte:', reportType);
+    console.log('📁 Formato:', format);
+    console.log('🏫 Clase ID:', levelClassId);
+
+    // SOLUCIÓN: Usar fetch con mejor manejo de errores
+    const response = await fetch(fullUrl, {
+      method: 'GET',
+      headers: {
+        'Accept': format === 'excel' 
+          ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+          : 'application/pdf',
+        'Content-Type': 'application/json'
+      },
+      //credentials: 'include' // Importante para cookies de autenticación
+    });
+
+    console.log('📨 Estado de respuesta:', response.status);
+    console.log('📨 Texto del estado:', response.statusText);
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('❌ Error del servidor:', errorText);
+      throw new Error(`Error ${response.status}: ${response.statusText}. Detalles: ${errorText}`);
+    }
+
+    // Verificar que la respuesta tenga contenido
+    const contentLength = response.headers.get('content-length');
+    console.log('📏 Tamaño del contenido:', contentLength);
+
+    // Obtener el blob de la respuesta
+    const blob = await response.blob();
+    
+    console.log('📦 Tamaño del blob:', blob.size);
+    console.log('📦 Tipo del blob:', blob.type);
+
+    // Verificar que el blob no esté vacío
+    if (blob.size === 0) {
+      throw new Error('El archivo recibido está vacío');
+    }
+
+    // Verificar el tipo de archivo
+    if (format === 'excel' && !blob.type.includes('spreadsheet')) {
+      console.warn('⚠️ El tipo MIME del archivo puede no ser correcto:', blob.type);
+    }
+
+    if (format === 'pdf' && !blob.type.includes('pdf')) {
+      console.warn('⚠️ El tipo MIME del archivo puede no ser correcto:', blob.type);
+    }
 
     // Crear enlace de descarga
-    const urlBlob = window.URL.createObjectURL(new Blob([response.data]));
+    const urlBlob = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = urlBlob;
-    link.setAttribute('download', `${filename}-${new Date().toISOString().split('T')[0]}.${format}`);
+    // Determinar la extensión correcta
+const extension = format === 'excel' ? 'xlsx' : format;
+link.setAttribute('download', `${filename}-${new Date().toISOString().split('T')[0]}.${extension}`);
     document.body.appendChild(link);
     link.click();
     link.remove();
-    window.URL.revokeObjectURL(urlBlob);
+    
+    // Limpiar el objeto URL después de la descarga
+    setTimeout(() => {
+      window.URL.revokeObjectURL(urlBlob);
+    }, 100);
 
+    console.log('✅ Reporte descargado exitosamente');
     alert(`Reporte ${getReportTypeName(reportType)} generado exitosamente`);
     closeReportModal();
   } catch (error) {
-    console.error(`Error generando reporte ${reportType}:`, error);
-    alert(`Error al generar el reporte ${getReportTypeName(reportType)}`);
+    console.error(`❌ Error generando reporte ${reportType}:`, error);
+    
+    // Mensajes de error más específicos
+    if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
+      alert(`Error de conexión: No se pudo conectar al servidor. Verifica:\n\n1. Que el servidor esté ejecutándose\n2. Que la URL ${url} sea correcta\n3. Tu conexión a internet`);
+    } else {
+      alert(`Error al generar el reporte ${getReportTypeName(reportType)}: ${error.message}`);
+    }
   } finally {
     setGeneratingReport(null);
   }
@@ -457,7 +565,7 @@ const DashboardPage = () => {
                   </div>
                   <div className="report-content">
                     <h3>Reporte de Asistencias</h3>
-                    <p>Registro completo de asistencia</p>
+                    <p>Registro completo de asistencia por fechas</p>
                   </div>
                 </div>
                 
@@ -472,7 +580,7 @@ const DashboardPage = () => {
                   </div>
                   <div className="report-content">
                     <h3>Notas por Asignaciones</h3>
-                    <p>Calificaciones por actividad</p>
+                    <p>Calificaciones por actividad con totales</p>
                   </div>
                 </div>
 
@@ -511,7 +619,7 @@ const DashboardPage = () => {
         </div>
       </div>
 
-      {/* Modal de selección de formato */}
+      {/* Modal de selección de formato MEJORADO */}
       {showReportModal && (
         <div className="modal-overlay">
           <div className="modal-content">
@@ -520,6 +628,37 @@ const DashboardPage = () => {
               <button className="modal-close" onClick={closeReportModal}>×</button>
             </div>
             <div className="modal-body">
+              
+              {/* Selector de fechas para reporte de asistencias */}
+              {selectedReportType === 'attendance' && (
+                <div className="date-selection-section">
+                  <p className="date-instruction">Selecciona el rango de fechas para el reporte:</p>
+                  <div className="date-inputs">
+                    <div className="date-input-group">
+                      <label>Fecha inicial:</label>
+                      <input
+                        type="date"
+                        value={reportDates.startDate}
+                        onChange={(e) => setReportDates(prev => ({...prev, startDate: e.target.value}))}
+                        className="date-input"
+                      />
+                    </div>
+                    <div className="date-input-group">
+                      <label>Fecha final:</label>
+                      <input
+                        type="date"
+                        value={reportDates.endDate}
+                        onChange={(e) => setReportDates(prev => ({...prev, endDate: e.target.value}))}
+                        className="date-input"
+                      />
+                    </div>
+                  </div>
+                  <div className="date-note">
+                    <small>※ Se excluirán automáticamente sábados y domingos</small>
+                  </div>
+                </div>
+              )}
+
               <p>Selecciona el formato de descarga:</p>
               <div className="format-options">
                 <button 
