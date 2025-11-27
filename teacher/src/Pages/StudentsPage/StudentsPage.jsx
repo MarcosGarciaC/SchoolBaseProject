@@ -5,6 +5,7 @@ import './StudentsPage.css'
 const StudentsPage = () => {
   const { students, fetchStudentsByClass } = useContext(SchoolContext);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const levelClassId = localStorage.getItem('selectedClass');
 
@@ -17,7 +18,7 @@ const StudentsPage = () => {
     loadStudents();
   }, [fetchStudentsByClass, levelClassId]);
 
-  // Componente Skeleton para la tabla de estudiantes
+  // Skeleton para tabla
   const TableSkeleton = () => (
     <div className="table-skeleton">
       <div className="skeleton-table-header">
@@ -45,9 +46,16 @@ const StudentsPage = () => {
     </div>
   );
 
+  // 🔍 Filtrar estudiantes solo por NOMBRE
+  const filteredStudents =
+    students?.students?.filter((s) =>
+      s.full_name.toLowerCase().includes(searchTerm.toLowerCase())
+    ) || [];
+
   return (
     <div className='student-table__box'>
       <h2 className="page-title__students">Estudiantes</h2>
+
       <div className="attendance-section">
         {loading ? (
           <TableSkeleton />
@@ -55,17 +63,26 @@ const StudentsPage = () => {
           <>
             <div className="attendance-header">
               <h3>Lista de Estudiantes</h3>
+
               <div className="attendance-tools">
+
+                {/* 🔍 BUSCADOR SOLO POR NOMBRE */}
                 <div className="search-wrapper_tb">
-                  <input className="search-box_tb" placeholder="Buscar por nombre o ID" />
+                  <input
+                    className="search-box_tb"
+                    placeholder="Buscar por nombre"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
                   <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="gray" viewBox="0 0 16 16">
                     <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
                   </svg>
                 </div>
+
               </div>
             </div>
 
-            {students && students.students && students.students.length > 0 ? (
+            {filteredStudents.length > 0 ? (
               <table className="attendance-table">
                 <thead>
                   <tr>
@@ -82,7 +99,7 @@ const StudentsPage = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {students.students.map((student, index) => (
+                  {filteredStudents.map((student, index) => (
                     <tr key={student.studentid}>
                       <td>{String(index + 1).padStart(2, "0")}</td>
                       <td>{student.full_name}</td>
@@ -107,13 +124,13 @@ const StudentsPage = () => {
                 </tbody>
               </table>
             ) : (
-              <p>No hay estudiantes matriculados.</p>
+              <p>No hay estudiantes que coincidan con la búsqueda.</p>
             )}
           </>
         )}
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default StudentsPage
+export default StudentsPage;

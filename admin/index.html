@@ -6,6 +6,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>admin</title>
   </head>
+  <script>
+        //mensaje llamativo 
+        const titleMessage = "%c¡ALTO AHÍ!";
+        const titleStyles = "color: #ff0000; font-size: 30px; font-weight: bold; background-color: #000000; padding: 5px 10px;";
+        
+        // Mensaje detallado 
+        const warningText = "Estimado Usuario si ha entrado por error puede salir dando click en la x, Si ha entrado con motivos malicioso le recuerdo que no es legal...";
+        const warningStyles = "font-size: 16px; color: #ff0000; line-height: 1.5;";
+
+        // Imprimir ambos mensajes para replicar el efecto de Instagram
+        console.log(titleMessage, titleStyles);
+        console.log("%c" + warningText, warningStyles);
+    </script>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>

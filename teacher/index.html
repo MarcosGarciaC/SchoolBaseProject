@@ -2,16 +2,30 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>teacher</title>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>teacher</title>
 </head>
 
 <body>
-  <div id="root"></div>
-  <script type="module" src="/src/main.jsx"></script>
+    <div id="root"></div>
+
+    <script>
+        //mensaje llamativo 
+        const titleMessage = "%c¡ALTO AHÍ!";
+        const titleStyles = "color: #ff0000; font-size: 30px; font-weight: bold; background-color: #000000; padding: 5px 10px;";
+        
+        // Mensaje detallado 
+        const warningText = "Estimado Usuario si ha entrado por error puede salir dando click en la x, Si ha entrado con motivos malicioso le recuerdo que no es legal...";
+        const warningStyles = "font-size: 16px; color: #ff0000; line-height: 1.5;";
+
+        // Imprimir ambos mensajes para replicar el efecto de Instagram
+        console.log(titleMessage, titleStyles);
+        console.log("%c" + warningText, warningStyles);
+    </script>
+    <script type="module" src="/src/main.jsx"></script>
 </body>
 
 </html>

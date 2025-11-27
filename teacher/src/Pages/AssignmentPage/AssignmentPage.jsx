@@ -9,6 +9,7 @@ const AssignmentPage = () => {
   const [loading, setLoading] = useState(true);
   const [selectedAssignmentId, setSelectedAssignmentId] = useState(null);
   const levelClassId = localStorage.getItem('selectedClass');
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     const loadAssignments = async () => {
@@ -104,6 +105,9 @@ const AssignmentPage = () => {
       setSelectedAssignmentId(null);
     }
   };
+  const filteredAssignments = localAssignments.filter(asg =>
+  asg.title.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   // Componente Skeleton para la tabla
   const TableSkeleton = () => (
@@ -163,8 +167,14 @@ const AssignmentPage = () => {
               <div className="assignments-header">
                 <h3>Lista de Asignaciones</h3>
                 <div className="assignments-tools">
-                  <div className="search-wrapper_asg">
-                    <input className="search-box_asg" placeholder="Buscar por nombre" />
+                    {/* caja que busca asiganciones */}
+                   <div className="search-wrapper_asg">
+                    <input
+                    className="search-box_asg"
+                    placeholder="Buscar por nombre"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    />
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       width="13"
@@ -176,6 +186,7 @@ const AssignmentPage = () => {
                       <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
                     </svg>
                   </div>
+
                   <button className="add-btn" onClick={handleAddRow}>
                     <span className="add-icon">
                       <svg
@@ -209,7 +220,7 @@ const AssignmentPage = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {localAssignments.map((asg, index) => (
+                    {filteredAssignments.map((asg, index) => (
                       <tr
                         key={asg.assignmentid}
                         className={`${asg.isNew ? 'new-row' : ''} ${asg.assignmentid === selectedAssignmentId ? 'selected-row' : ''}`}
