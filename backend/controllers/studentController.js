@@ -12,7 +12,8 @@ import {
  getStudentsByClassId,
  getGenderCountByClassId,
  getStudentsGenderCount,
- getStudentsWithTuitionAndLevelInfo
+ getStudentsWithTuitionAndLevelInfo,
+  addNewStudentComplete
 } from '../services/studentsService.js'
 
 export async function getStudents(req, res) {
@@ -282,5 +283,21 @@ export async function getStudentsWithTuitionAndLevelInfoController(req, res) {
       message: 'Ocurrió un error al obtener la información de los estudiantes.',
       error: error.message
     });
+  }
+}
+
+export async function createCompleteStudent(req, res) {
+  try {
+    const { student: studentStr, tutors: tutorsStr, academicData: academicDataStr, tuitionData: tuitionDataStr, user: userStr } = req.body;
+    const student = JSON.parse(studentStr);
+    const tutors = tutorsStr ? JSON.parse(tutorsStr) : [];
+    const academicData = JSON.parse(academicDataStr);
+    const tuitionData = JSON.parse(tuitionDataStr);
+    const user = userStr ? JSON.parse(userStr) : null;
+    const file = req.file;
+    const data = await addNewStudentComplete({ student, file, tutors, academicData, tuitionData, user });
+    res.status(201).json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 }

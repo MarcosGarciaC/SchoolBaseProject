@@ -13,7 +13,8 @@ import {
   getStudentsByClassIdController,
   getGenderCountByClassIdController ,
   getStudentsGenderCountController,
-  getStudentsWithTuitionAndLevelInfoController
+  getStudentsWithTuitionAndLevelInfoController,
+  createCompleteStudent
 } from '../controllers/studentController.js'
 
 const router = express.Router()
@@ -39,5 +40,6 @@ router.get('/last/:studentid', getLastTuitionAndPayments);
 // 👉 Nueva ruta correcta:
 router.get('/gender-count/:classid', getGenderCountByClassIdController);
 
+router.post('/complete', upload.single('photo'), createCompleteStudent);
 
 export default router;

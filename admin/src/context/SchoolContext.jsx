@@ -4,7 +4,7 @@ import { useState, useEffect, createContext, useCallback } from 'react'
 
 export const SchoolContext = createContext(null);
 
-const SchoolContextProvider = (prop) => {
+const SchoolContextProvider = (props) => {
   const url = import.meta.env.VITE_LOCAL_HOST_API_URL;
 
   const [genders, setGenders] = useState({ male: 0, female: 0, total: 0 }); // objeto completo
@@ -31,9 +31,9 @@ const SchoolContextProvider = (prop) => {
   }, [url]);
 
   const [studentsGradesReport, setStudentsGradesReport] = useState(null);
-  const fetchStudentsGradesReport = useCallback(async (schooleLevelId) => {
+  const fetchStudentsGradesReport = useCallback(async (schoolLevelId) => {
     try {
-      const response = await axios.get(`${url}/api/grades/report-cards/${schooleLevelId}`);
+      const response = await axios.get(`${url}/api/grades/report-cards/${schoolLevelId}`);
       setStudentsGradesReport(response.data);
     } catch (error) {
       console.error('Error fetching students grades report:', error);
@@ -41,7 +41,7 @@ const SchoolContextProvider = (prop) => {
     }
   }, [url]);
 
-  const [schooLevels, setSchoolLevels] = useState([]);
+  const [schoolLevels, setSchoolLevels] = useState([]);
   const fetchSchoolLevels = useCallback(async () => {
     try {
       const response = await axios.get(`${url}/api/school-grades`);
@@ -63,7 +63,40 @@ const SchoolContextProvider = (prop) => {
     }
   }, [url]);
 
-  
+  const addNewStudentComplete = useCallback(async ({ student, file, tutors = [], academicData, tuitionData, user = null }) => {
+    try {
+      const formData = new FormData();
+      
+      // Adjuntar la foto si existe
+      if (file) {
+        formData.append('photo', file);
+      }
+      
+      // Adjuntar los datos como strings JSON
+      formData.append('student', JSON.stringify(student));
+      formData.append('tutors', JSON.stringify(tutors));
+      formData.append('academicData', JSON.stringify(academicData));
+      formData.append('tuitionData', JSON.stringify(tuitionData));
+      if (user) {
+        formData.append('user', JSON.stringify(user));
+      }
+
+      const response = await axios.post(`${url}/api/students/complete`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      // Actualizar listas relevantes después de agregar (e.g., students y genders)
+      await fetchStudents();
+      await fetchGenders();
+
+      return response.data;
+    } catch (error) {
+      console.error('Error adding new student complete:', error);
+      throw error;
+    }
+  }, [url, fetchStudents, fetchGenders]);
 
   const contextValue = {
     genders,
@@ -72,15 +105,16 @@ const SchoolContextProvider = (prop) => {
     fetchTeachersGenders,
     studentsGradesReport,
     fetchStudentsGradesReport,
-    schooLevels,
+    schoolLevels,
     fetchSchoolLevels,
     students,
-    fetchStudents
+    fetchStudents,
+    addNewStudentComplete
   };
 
   return (
     <SchoolContext.Provider value={contextValue}>
-      {prop.children}
+      {props.children}
     </SchoolContext.Provider>
   );
 };

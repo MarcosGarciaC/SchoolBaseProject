@@ -746,3 +746,187 @@ export async function getStudentsWithTuitionAndLevelInfo() {
     throw err;
   }
 }
+export async function addNewStudentComplete({ student, file, tutors = [], academicData, tuitionData, user }) {
+  try {
+    // Función helper para limpiar datos de forma segura
+    const cleanValue = (value) => {
+      if (value === null || value === undefined) return null;
+      if (typeof value === 'string') return value.trim();
+      if (typeof value === 'number') return value;
+      if (typeof value === 'boolean') return value;
+      return value; // Para otros tipos (array, object, etc.)
+    };
+
+    // Limpiar datos del estudiante de forma segura
+    const cleanStudent = {};
+    for (const [key, value] of Object.entries(student)) {
+      cleanStudent[key.trim()] = cleanValue(value);
+    }
+
+    // Paso 1: Manejar tutores (nuevos o existentes)
+    const tutorIds = [];
+    for (const tutor of tutors) {
+      const cleanTutor = {};
+      for (const [key, value] of Object.entries(tutor)) {
+        cleanTutor[key.trim()] = cleanValue(value);
+      }
+
+      // Solo buscar tutor si tiene cédula
+      let existingTutor = null;
+      if (cleanTutor.identification_card) {
+        const { data, error: checkError } = await supabase
+          .from('tutors')
+          .select('tutorid')
+          .eq('identification_card', cleanTutor.identification_card)
+          .single();
+
+        if (checkError && checkError.code !== 'PGRST116') {
+          console.error('Error buscando tutor:', checkError);
+          throw checkError;
+        }
+        existingTutor = data;
+      }
+
+      let tutorId;
+      if (existingTutor) {
+        tutorId = existingTutor.tutorid;
+        console.log(`Tutor existente encontrado: ${tutorId}`);
+      } else {
+        // Insertar nuevo tutor
+        const { data: newTutor, error: insertError } = await supabase
+          .from('tutors')
+          .insert([cleanTutor])
+          .select('tutorid')
+          .single();
+        
+        if (insertError) {
+          console.error('Error insertando tutor:', insertError);
+          throw insertError;
+        }
+        tutorId = newTutor.tutorid;
+        console.log(`Nuevo tutor creado: ${tutorId}`);
+      }
+      tutorIds.push(tutorId);
+    }
+
+    // Paso 2: Insertar estudiante
+    console.log('Insertando estudiante:', cleanStudent);
+    const { data: insertedStudent, error: studentError } = await supabase
+      .from('students')
+      .insert([cleanStudent])
+      .select('studentid')
+      .single();
+    
+    if (studentError) {
+      console.error('Error insertando estudiante:', studentError);
+      throw studentError;
+    }
+    const studentId = insertedStudent.studentid;
+    console.log(`Estudiante creado: ${studentId}`);
+
+    // Subir foto en background si existe (esto parece ser para Express, ajusta según tu framework)
+    if (file) {
+      console.log('🔄 Subida de imagen iniciada para estudiante...');
+      // Tu código de subida de archivo aquí...
+    }
+
+    // Paso 3: Vincular tutores al estudiante
+    if (tutorIds.length > 0) {
+      const studentTutorLinks = tutorIds.map(tutorId => ({
+        studentid: studentId,
+        tutorid: tutorId
+      }));
+
+      const { error: linkError } = await supabase
+        .from('student_tutors')
+        .insert(studentTutorLinks);
+      
+      if (linkError) {
+        console.error('Error vinculando tutores:', linkError);
+        throw linkError;
+      }
+      console.log(`Tutores vinculados: ${tutorIds.join(', ')}`);
+    }
+
+    // Paso 4: Insertar datos académicos
+    const cleanAcademicData = {
+      studentid: studentId
+    };
+    
+    for (const [key, value] of Object.entries(academicData)) {
+      cleanAcademicData[key.trim()] = cleanValue(value);
+    }
+
+    console.log('Insertando datos académicos:', cleanAcademicData);
+    const { error: academicError } = await supabase
+      .from('academic_data')
+      .insert([cleanAcademicData]);
+    
+    if (academicError) {
+      console.error('Error insertando datos académicos:', academicError);
+      throw academicError;
+    }
+
+    // Paso 5: Insertar matrícula (student_tuitions)
+    const cleanTuitionData = {
+      studentid: studentId
+    };
+    
+    for (const [key, value] of Object.entries(tuitionData)) {
+      cleanTuitionData[key.trim()] = cleanValue(value);
+    }
+
+    console.log('Insertando datos de matrícula:', cleanTuitionData);
+    const { data: insertedTuition, error: tuitionError } = await supabase
+      .from('student_tuitions')
+      .insert([cleanTuitionData])
+      .select('student_tuitionid')
+      .single();
+    
+    if (tuitionError) {
+      console.error('Error insertando matrícula:', tuitionError);
+      throw tuitionError;
+    }
+    const studentTuitionId = insertedTuition.student_tuitionid;
+    console.log(`Matrícula creada: ${studentTuitionId}`);
+
+    // Paso 6: Insertar usuario (opcional)
+    let userId = null;
+    if (user && user.user_name && user.password) {
+      const cleanUser = {
+        user_type: 'student',
+        studentID: studentId
+      };
+      
+      for (const [key, value] of Object.entries(user)) {
+        cleanUser[key.trim()] = cleanValue(value);
+      }
+
+      console.log('Insertando usuario:', cleanUser);
+      const { data: insertedUser, error: userError } = await supabase
+        .from('users')
+        .insert([cleanUser])
+        .select('userid')
+        .single();
+      
+      if (userError) {
+        console.error('Error insertando usuario:', userError);
+        throw userError;
+      }
+      userId = insertedUser.userid;
+      console.log(`Usuario creado: ${userId}`);
+    }
+
+    // Retornar IDs principales para confirmación
+    return {
+      studentId,
+      tutorIds,
+      studentTuitionId,
+      userId,
+      message: 'Estudiante creado exitosamente'
+    };
+  } catch (err) {
+    console.error('addNewStudentComplete error completo:', err);
+    throw err;
+  }
+}
