@@ -1,11 +1,11 @@
 // services/emailService.js
 import nodemailer from 'nodemailer';
-//poner un correo y sacar variables de entorno de esa cuenta y conectarlas aca para que funcione 
-// 1. Configurar el "transporter" con tus credenciales SMTP
+
+
 const transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port: process.env.SMTP_PORT,
-    secure: process.env.SMTP_PORT == 465, // True si usas 465, false para otros (587)
+    secure: process.env.SMTP_PORT == 465,
     auth: {
         user: process.env.SMTP_USER,
         pass: process.env.SMTP_PASS,
@@ -13,11 +13,11 @@ const transporter = nodemailer.createTransport({
 });
 
 /**
- * Función que encapsula la lógica de envío de correo.
- * @param {string} to - Dirección de correo del destinatario.
- * @param {string} subject - Asunto del correo.
- * @param {string} text - Contenido del correo en texto plano (opcional).
- * @param {string} html - Contenido del correo en HTML (opcional).
+ *
+ * @param {string} to 
+ * @param {string} subject 
+ * @param {string} text 
+ * @param {string} html 
  */
 async function sendEmail(to, subject, text, html) {
     const mailOptions = {
