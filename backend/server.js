@@ -26,6 +26,8 @@ import debtorsRoutes from './routes/debtorsRoute.js';
 import assignmentRoute from './routes/assignmentRoute.js';
 import iaRoute from './routes/iaRoute.js'
 import reportRoutes from './routes/reportRoute.js';
+import emailRoute from './routes/emailRoute.js';
+
 dotenv.config();
 
 const app = express();
@@ -70,6 +72,7 @@ app.use('/api/debtors', debtorsRoutes);
 app.use('/api/assignments', assignmentRoute)
 app.use('/api/ia',iaRoute)
 app.use('/api/reports', reportRoutes);
+app.use('/api/email',emailRoute)
 app.get('/', (req, res) => {
   res.send('Server is working!');
 });
