@@ -117,62 +117,63 @@ const DashboardPage = () => {
   };
 
   // --- FUNCIONES PARA GENERAR REPORTES ESPECÍFICOS ---
-  const generateReport = async (reportType, format) => {
-    if (!levelClassId) {
-      alert('No se pudo identificar la clase actual');
-      return;
+ const generateReport = async (reportType, format) => {
+  if (!levelClassId) {
+    alert('No se pudo identificar la clase actual');
+    return;
+  }
+
+  setGeneratingReport(format);
+  try {
+    let endpoint = '';
+    let filename = '';
+
+    // Rutas actualizadas para coincidir con el backend
+    switch (reportType) {
+      case 'attendance':
+        endpoint = `/api/reports/class/${levelClassId}/report/${format}/attendance`;
+        filename = `reporte-asistencias-${class_name}`;
+        break;
+      case 'assignment-grades':
+        endpoint = `/api/reports/class/${levelClassId}/report/${format}/assignment-grades`;
+        filename = `reporte-notas-asignaciones-${class_name}`;
+        break;
+      case 'average-grades':
+        endpoint = `/api/reports/class/${levelClassId}/report/${format}/average-grades`;
+        filename = `reporte-notas-promedio-${class_name}`;
+        break;
+      case 'top-students':
+        endpoint = `/api/reports/class/${levelClassId}/report/${format}/top-students`;
+        filename = `reporte-mejores-estudiantes-${class_name}`;
+        break;
+      default:
+        throw new Error('Tipo de reporte no válido');
     }
 
-    setGeneratingReport(format);
-    try {
-      let endpoint = '';
-      let filename = '';
+    const response = await axios.get(
+      `${url}${endpoint}`,
+      { responseType: 'blob' }
+    );
 
-      switch (reportType) {
-        case 'attendance':
-          endpoint = `/api/teachers/class/${levelClassId}/report/${format}/attendance`;
-          filename = `reporte-asistencias-${class_name}`;
-          break;
-        case 'assignment-grades':
-          endpoint = `/api/teachers/class/${levelClassId}/report/${format}/assignment-grades`;
-          filename = `reporte-notas-asignaciones-${class_name}`;
-          break;
-        case 'average-grades':
-          endpoint = `/api/teachers/class/${levelClassId}/report/${format}/average-grades`;
-          filename = `reporte-notas-promedio-${class_name}`;
-          break;
-        case 'top-students':
-          endpoint = `/api/teachers/class/${levelClassId}/report/${format}/top-students`;
-          filename = `reporte-mejores-estudiantes-${class_name}`;
-          break;
-        default:
-          throw new Error('Tipo de reporte no válido');
-      }
+    // Crear enlace de descarga
+    const urlBlob = window.URL.createObjectURL(new Blob([response.data]));
+    const link = document.createElement('a');
+    link.href = urlBlob;
+    link.setAttribute('download', `${filename}-${new Date().toISOString().split('T')[0]}.${format}`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(urlBlob);
 
-      const response = await axios.get(
-        `${url}${endpoint}`,
-        { responseType: 'blob' }
-      );
-
-      // Crear enlace de descarga
-      const urlBlob = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement('a');
-      link.href = urlBlob;
-      link.setAttribute('download', `${filename}-${new Date().toISOString().split('T')[0]}.${format}`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.URL.revokeObjectURL(urlBlob);
-
-      alert(`Reporte ${getReportTypeName(reportType)} generado exitosamente`);
-      closeReportModal();
-    } catch (error) {
-      console.error(`Error generando reporte ${reportType}:`, error);
-      alert(`Error al generar el reporte ${getReportTypeName(reportType)}`);
-    } finally {
-      setGeneratingReport(null);
-    }
-  };
+    alert(`Reporte ${getReportTypeName(reportType)} generado exitosamente`);
+    closeReportModal();
+  } catch (error) {
+    console.error(`Error generando reporte ${reportType}:`, error);
+    alert(`Error al generar el reporte ${getReportTypeName(reportType)}`);
+  } finally {
+    setGeneratingReport(null);
+  }
+};
 
   const getReportTypeName = (type) => {
     const names = {

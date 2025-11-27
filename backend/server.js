@@ -25,6 +25,7 @@ import evaluative_cutRoute from './routes/evaluative_cutRoute.js';
 import debtorsRoutes from './routes/debtorsRoute.js';
 import assignmentRoute from './routes/assignmentRoute.js';
 import iaRoute from './routes/iaRoute.js'
+import reportRoutes from './routes/reportRoute.js';
 dotenv.config();
 
 const app = express();
@@ -68,6 +69,7 @@ app.use('/api/evaluative_cut', evaluative_cutRoute);
 app.use('/api/debtors', debtorsRoutes);
 app.use('/api/assignments', assignmentRoute)
 app.use('/api/ia',iaRoute)
+app.use('/api/reports', reportRoutes);
 app.get('/', (req, res) => {
   res.send('Server is working!');
 });
