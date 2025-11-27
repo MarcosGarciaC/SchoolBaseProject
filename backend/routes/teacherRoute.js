@@ -8,17 +8,26 @@ import {
   removeTeacher,
   getReportTeachers,
   getReportTeacherById,
-  getTeacherClassesByUserId ,
-  countTeacherController
+  getTeacherClassesByUserId,
+  countTeacherController,
+  generateAttendanceReport,
+  generateAssignmentGradesReport,
+  generateAverageGradesReport,
+  generateTopStudentsReport
 } from '../controllers/teacherController.js'
 
 const router = express.Router()
 const upload = multer({ storage: multer.memoryStorage() }); 
 
-// --- REPORTES ---
+// --- REPORTES ESPECÍFICOS ---
+router.get('/class/:levelClassId/report/:format/attendance', generateAttendanceReport);
+router.get('/class/:levelClassId/report/:format/assignment-grades', generateAssignmentGradesReport);
+router.get('/class/:levelClassId/report/:format/average-grades', generateAverageGradesReport);
+router.get('/class/:levelClassId/report/:format/top-students', generateTopStudentsReport);
+
+// --- REPORTES DE MAESTROS ---
 router.get('/report/all', getReportTeachers);
 router.get('/gender-count', countTeacherController);
-
 router.get('/report/:schoolLevelId', getReportTeacherById);
 
 // --- CLASES DEL PROFESOR POR USER ID ---

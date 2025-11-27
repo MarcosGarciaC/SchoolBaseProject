@@ -1,7 +1,6 @@
 import React from 'react'
 import axios from 'axios'
 import { useState, useEffect, createContext, useCallback } from 'react'
-import { set } from 'mongoose';
 
 export const SchoolContext = createContext(null);
 

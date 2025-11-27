@@ -4,12 +4,16 @@ import "./DashboardPage.css";
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
 import { SchoolContext } from '../../context/SchoolContext.jsx';
+import axios from 'axios';
 
 const DashboardPage = () => {
   const { assistances, fetchAssistances, updateAssistanceStatus, genders, fetchGenders } = useContext(SchoolContext);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [openMenu, setOpenMenu] = useState(null);
+  const [generatingReport, setGeneratingReport] = useState(null);
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [selectedReportType, setSelectedReportType] = useState(null);
   
   // Obtener datos de la navegación y para redirección
   const location = useLocation();
@@ -18,6 +22,8 @@ const DashboardPage = () => {
   const studentsMenuRef = useRef(null);
   const quantityMenuRef = useRef(null);
   const reportsMenuRef = useRef(null);
+
+  const url = import.meta.env.VITE_LOCAL_HOST_API_URL;
 
   const getTodayAtMidnight = () => {
     const now = new Date();
@@ -99,6 +105,85 @@ const DashboardPage = () => {
     setOpenMenu(openMenu === menuName ? null : menuName);
   };
 
+  // --- MODAL Y SELECCIÓN DE REPORTES ---
+  const openReportModal = (reportType) => {
+    setSelectedReportType(reportType);
+    setShowReportModal(true);
+  };
+
+  const closeReportModal = () => {
+    setShowReportModal(false);
+    setSelectedReportType(null);
+  };
+
+  // --- FUNCIONES PARA GENERAR REPORTES ESPECÍFICOS ---
+  const generateReport = async (reportType, format) => {
+    if (!levelClassId) {
+      alert('No se pudo identificar la clase actual');
+      return;
+    }
+
+    setGeneratingReport(format);
+    try {
+      let endpoint = '';
+      let filename = '';
+
+      switch (reportType) {
+        case 'attendance':
+          endpoint = `/api/teachers/class/${levelClassId}/report/${format}/attendance`;
+          filename = `reporte-asistencias-${class_name}`;
+          break;
+        case 'assignment-grades':
+          endpoint = `/api/teachers/class/${levelClassId}/report/${format}/assignment-grades`;
+          filename = `reporte-notas-asignaciones-${class_name}`;
+          break;
+        case 'average-grades':
+          endpoint = `/api/teachers/class/${levelClassId}/report/${format}/average-grades`;
+          filename = `reporte-notas-promedio-${class_name}`;
+          break;
+        case 'top-students':
+          endpoint = `/api/teachers/class/${levelClassId}/report/${format}/top-students`;
+          filename = `reporte-mejores-estudiantes-${class_name}`;
+          break;
+        default:
+          throw new Error('Tipo de reporte no válido');
+      }
+
+      const response = await axios.get(
+        `${url}${endpoint}`,
+        { responseType: 'blob' }
+      );
+
+      // Crear enlace de descarga
+      const urlBlob = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = urlBlob;
+      link.setAttribute('download', `${filename}-${new Date().toISOString().split('T')[0]}.${format}`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(urlBlob);
+
+      alert(`Reporte ${getReportTypeName(reportType)} generado exitosamente`);
+      closeReportModal();
+    } catch (error) {
+      console.error(`Error generando reporte ${reportType}:`, error);
+      alert(`Error al generar el reporte ${getReportTypeName(reportType)}`);
+    } finally {
+      setGeneratingReport(null);
+    }
+  };
+
+  const getReportTypeName = (type) => {
+    const names = {
+      'attendance': 'de Asistencias',
+      'assignment-grades': 'de Notas por Asignaciones',
+      'average-grades': 'de Notas Promedio',
+      'top-students': 'de Mejores Estudiantes'
+    };
+    return names[type] || 'Desconocido';
+  };
+
   const filteredAssistances = assistances
     ? assistances.filter(student =>
       student.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -172,6 +257,8 @@ const DashboardPage = () => {
         <div className="skeleton-dots"></div>
       </div>
       <div className="report-options-skeleton">
+        <div className="report-option-skeleton"></div>
+        <div className="report-option-skeleton"></div>
         <div className="report-option-skeleton"></div>
         <div className="report-option-skeleton"></div>
       </div>
@@ -334,7 +421,7 @@ const DashboardPage = () => {
           ) : (
             <div className="report-card">
               <div className="card-header">
-                <h4>Generar reportes de asistencias</h4>
+                <h4>Generar reportes académicos</h4>
                 <div className="menu-container" ref={reportsMenuRef}>
                   <span 
                     className="dots" 
@@ -357,18 +444,135 @@ const DashboardPage = () => {
                   )}
                 </div>
               </div>
-              <div className="report-options">
-                <div className="report-option__card">
-                  <h2 className="Report">Reporte en Excel</h2>
+              <div className="report-options-grid">
+                <div 
+                  className="report-option-card"
+                  onClick={() => openReportModal('attendance')}
+                >
+                  <div className="report-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                      <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" strokeWidth="2"/>
+                    </svg>
+                  </div>
+                  <div className="report-content">
+                    <h3>Reporte de Asistencias</h3>
+                    <p>Registro completo de asistencia</p>
+                  </div>
                 </div>
-                <div className="report-option__card">
-                  <h2 className="Report">Reporte en PDF</h2>
+                
+                <div 
+                  className="report-option-card"
+                  onClick={() => openReportModal('assignment-grades')}
+                >
+                  <div className="report-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                      <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke="currentColor" strokeWidth="2"/>
+                    </svg>
+                  </div>
+                  <div className="report-content">
+                    <h3>Notas por Asignaciones</h3>
+                    <p>Calificaciones por actividad</p>
+                  </div>
+                </div>
+
+                <div 
+                  className="report-option-card"
+                  onClick={() => openReportModal('average-grades')}
+                >
+                  <div className="report-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                      <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke="currentColor" strokeWidth="2"/>
+                    </svg>
+                  </div>
+                  <div className="report-content">
+                    <h3>Notas Promedio</h3>
+                    <p>Promedios generales por estudiante</p>
+                  </div>
+                </div>
+
+                <div 
+                  className="report-option-card"
+                  onClick={() => openReportModal('top-students')}
+                >
+                  <div className="report-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                      <path d="M12 15l-5-5h10l-5 5zm0 0l5 5m-5-5v6" stroke="currentColor" strokeWidth="2"/>
+                    </svg>
+                  </div>
+                  <div className="report-content">
+                    <h3>Mejores Estudiantes</h3>
+                    <p>Top estudiantes por rendimiento</p>
+                  </div>
                 </div>
               </div>
             </div>
           )}
         </div>
       </div>
+
+      {/* Modal de selección de formato */}
+      {showReportModal && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h3>Generar Reporte - {getReportTypeName(selectedReportType)}</h3>
+              <button className="modal-close" onClick={closeReportModal}>×</button>
+            </div>
+            <div className="modal-body">
+              <p>Selecciona el formato de descarga:</p>
+              <div className="format-options">
+                <button 
+                  className={`format-btn ${generatingReport === 'excel' ? 'loading' : ''}`}
+                  onClick={() => generateReport(selectedReportType, 'excel')}
+                  disabled={generatingReport}
+                >
+                  {generatingReport === 'excel' ? (
+                    <>
+                      <div className="spinner small"></div>
+                      Generando Excel...
+                    </>
+                  ) : (
+                    <>
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="currentColor" strokeWidth="2"/>
+                        <polyline points="14,2 14,8 20,8" stroke="currentColor" strokeWidth="2"/>
+                        <path d="M16 13H8" stroke="currentColor" strokeWidth="2"/>
+                        <path d="M16 17H8" stroke="currentColor" strokeWidth="2"/>
+                        <path d="M10 9H8" stroke="currentColor" strokeWidth="2"/>
+                      </svg>
+                      Descargar Excel
+                    </>
+                  )}
+                </button>
+                
+                <button 
+                  className={`format-btn ${generatingReport === 'pdf' ? 'loading' : ''}`}
+                  onClick={() => generateReport(selectedReportType, 'pdf')}
+                  disabled={generatingReport}
+                >
+                  {generatingReport === 'pdf' ? (
+                    <>
+                      <div className="spinner small"></div>
+                      Generando PDF...
+                    </>
+                  ) : (
+                    <>
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="currentColor" strokeWidth="2"/>
+                        <polyline points="14,2 14,8 20,8" stroke="currentColor" strokeWidth="2"/>
+                        <path d="M16 13H8" stroke="currentColor" strokeWidth="2"/>
+                        <path d="M16 17H8" stroke="currentColor" strokeWidth="2"/>
+                        <path d="M10 9H8" stroke="currentColor" strokeWidth="2"/>
+                      </svg>
+                      Descargar PDF
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* === TABLA DE ASISTENCIAS === */}
       <div className="attendance-section">
