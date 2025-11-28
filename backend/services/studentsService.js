@@ -51,7 +51,7 @@ export async function getAllStudents() {
 //obtiene student by ID//funciona
 export async function getStudentById(id) {
   const { data, error } = await supabase
-    .from(TABLE)
+    .from('students')
     .select(`
       studentid,
       first_name,
@@ -65,13 +65,85 @@ export async function getStudentById(id) {
       photo,
       phone_number,
       status,
-      code_MINED
+      code_MINED,
+      academic_data (
+        academic_dataid,
+        grade_of_entry,
+        school_of_origin,
+        reason_of_admision,
+        general_observs
+      ),
+      student_tutors (
+        tutorid,
+        tutors (
+          tutorid,
+          first_name,
+          middle_name,
+          last_name,
+          second_last_name,
+          profession,
+          identification_card,
+          gender,
+          work_place,
+          relationship,
+          home_address,
+          email_address,
+          phone_number
+        )
+      ),
+      student_tuitions (
+        student_tuitionid,
+        tuition_date,
+        scholarship,
+        school_levels (
+          school_levelid,
+          grade,
+          level,
+          monthly_payment
+        )
+      )
     `)
     .eq('studentid', id)
     .single();
 
   if (error) throw error;
-//mapeo de datos para ordenarlos
+
+  // Procesar los tutores
+  const tutors = data.student_tutors?.map(st => ({
+    tutorid: st.tutors.tutorid,
+    first_name: st.tutors.first_name?.trim() || '',
+    middle_name: st.tutors.middle_name?.trim() || '',
+    last_name: st.tutors.last_name?.trim() || '',
+    second_last_name: st.tutors.second_last_name?.trim() || '',
+    profession: st.tutors.profession?.trim() || '',
+    identification_card: st.tutors.identification_card,
+    gender: st.tutors.gender,
+    work_place: st.tutors.work_place?.trim() || '',
+    relationship: st.tutors.relationship?.trim() || '',
+    home_address: st.tutors.home_address?.trim() || '',
+    email_address: st.tutors.email_address?.trim() || '',
+    phone_number: st.tutors.phone_number
+  })) || [];
+
+  // Procesar las matrículas
+  const tuitions = data.student_tuitions?.map(st => ({
+    student_tuitionid: st.student_tuitionid,
+    tuition_date: st.tuition_date,
+    scholarship: st.scholarship,
+    grade: st.school_levels?.grade,
+    level: st.school_levels?.level,
+    monthly_payment: st.school_levels?.monthly_payment,
+    school_levelid: st.school_levels?.school_levelid
+  })) || [];
+
+  // Obtener la matrícula más reciente (si existe)
+  const latestTuition = tuitions.length > 0 
+    ? tuitions.reduce((latest, current) => 
+        new Date(current.tuition_date) > new Date(latest.tuition_date) ? current : latest
+      )
+    : null;
+
+  // Mapeo de datos para ordenarlos
   const student = {
     studentid: data.studentid,
     first_name: data.first_name?.trim() || '',
@@ -85,7 +157,29 @@ export async function getStudentById(id) {
     photo: data.photo,
     phone_number: data.phone_number,
     status: data.status,
-    code_MINED: data.code_MINED
+    code_MINED: data.code_MINED,
+    // Datos académicos
+    academic_data: data.academic_data?.[0] ? {
+      academic_dataid: data.academic_data[0].academic_dataid,
+      grade_of_entry: data.academic_data[0].grade_of_entry,
+      school_of_origin: data.academic_data[0].school_of_origin,
+      reason_of_admision: data.academic_data[0].reason_of_admision,
+      general_observs: data.academic_data[0].general_observs
+    } : null,
+    // Tutores
+    tutors: tutors,
+    // Información de matrícula actual
+    current_tuition: latestTuition ? {
+      student_tuitionid: latestTuition.student_tuitionid,
+      enrollment_year: new Date(latestTuition.tuition_date).getFullYear(),
+      enrollment_date: latestTuition.tuition_date,
+      grade: latestTuition.grade,
+      level: latestTuition.level,
+      monthly_payment: latestTuition.monthly_payment,
+      scholarship: latestTuition.scholarship
+    } : null,
+    // Historial completo de matrículas
+    tuition_history: tuitions
   };
 
   return student;

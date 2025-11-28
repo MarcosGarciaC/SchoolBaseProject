@@ -4,7 +4,7 @@ import { useState, useEffect, createContext, useCallback } from 'react'
 
 export const SchoolContext = createContext(null);
 
-const SchoolContextProvider = (props) => {
+const SchoolContextProvider = (prop) => {
   const url = import.meta.env.VITE_LOCAL_HOST_API_URL;
 
   const [genders, setGenders] = useState({ male: 0, female: 0, total: 0 }); // objeto completo
@@ -31,9 +31,9 @@ const SchoolContextProvider = (props) => {
   }, [url]);
 
   const [studentsGradesReport, setStudentsGradesReport] = useState(null);
-  const fetchStudentsGradesReport = useCallback(async (schoolLevelId) => {
+  const fetchStudentsGradesReport = useCallback(async (schooleLevelId) => {
     try {
-      const response = await axios.get(`${url}/api/grades/report-cards/${schoolLevelId}`);
+      const response = await axios.get(`${url}/api/grades/report-cards/${schooleLevelId}`);
       setStudentsGradesReport(response.data);
     } catch (error) {
       console.error('Error fetching students grades report:', error);
@@ -41,7 +41,7 @@ const SchoolContextProvider = (props) => {
     }
   }, [url]);
 
-  const [schoolLevels, setSchoolLevels] = useState([]);
+  const [schooLevels, setSchoolLevels] = useState([]);
   const fetchSchoolLevels = useCallback(async () => {
     try {
       const response = await axios.get(`${url}/api/school-grades`);
@@ -63,7 +63,9 @@ const SchoolContextProvider = (props) => {
     }
   }, [url]);
 
-  const addNewStudentComplete = useCallback(async ({ student, file, tutors = [], academicData, tuitionData, user = null }) => {
+  
+
+   const addNewStudentComplete = useCallback(async ({ student, file, tutors = [], academicData, tuitionData, user = null }) => {
     try {
       const formData = new FormData();
       
@@ -105,16 +107,16 @@ const SchoolContextProvider = (props) => {
     fetchTeachersGenders,
     studentsGradesReport,
     fetchStudentsGradesReport,
-    schoolLevels,
+    schooLevels,
     fetchSchoolLevels,
     students,
     fetchStudents,
-    addNewStudentComplete
+    addNewStudentComplete,
   };
 
   return (
     <SchoolContext.Provider value={contextValue}>
-      {props.children}
+      {prop.children}
     </SchoolContext.Provider>
   );
 };
