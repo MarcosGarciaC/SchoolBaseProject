@@ -7,6 +7,8 @@ import Header from './components/Header/Header';
 import Dashboard from './pages/Dashboard/Dashboard'
 import Students from './pages/Students/Students';
 import AddStudent from './pages/AddStudent/AddStudent';
+import StudentsInfo from './pages/Students/StudentsInfo/StudentsInfo';
+import Teachers from './pages/Teachers/Teachers';
 
 function App() {
 
@@ -20,9 +22,11 @@ function App() {
         <div className="content">
           <Routes>
             <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="*" element={<Navigate to="/dashboard" />} />
             <Route path='/students' element={<Students/>}/>
             <Route path='/students/add' element={<AddStudent/>}/>
+            <Route path='/students/:id' element={<StudentsInfo/>}/>
+            <Route path='/teachers' element={<Teachers/>}/>
+            <Route path="*" element={<Navigate to="/dashboard" />} />
           </Routes>
         </div>
 

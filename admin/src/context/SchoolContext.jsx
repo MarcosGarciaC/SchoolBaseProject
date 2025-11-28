@@ -100,6 +100,30 @@ const SchoolContextProvider = (prop) => {
     }
   }, [url, fetchStudents, fetchGenders]);
 
+
+  const [studentsInfo, setStudentsInfo] = useState([]);
+  const fetchStudentsInfo = useCallback(async (studentID) => {
+    try {
+      const response = await axios.get(`${url}/api/students/${studentID}`);
+      setStudentsInfo(response.data);
+    } catch (error) {
+      console.error('Error fetching students info:', error);
+      setStudentsInfo([]);
+    }
+  }, [url]);
+
+
+  const [teachers, setTeachers] = useState([]);
+  const fetchTeachers = useCallback(async ()=> {
+    try {
+      const response = await axios.get(`${url}/api/teachers`)
+      setTeachers(response.data);
+    } catch (error) {
+      console.error('Error fetching teachers info:', error);
+      setTeachers([]);
+    }
+  }, [url]);
+
   const contextValue = {
     genders,
     fetchGenders,
@@ -112,6 +136,10 @@ const SchoolContextProvider = (prop) => {
     students,
     fetchStudents,
     addNewStudentComplete,
+    studentsInfo,
+    fetchStudentsInfo,
+    teachers,
+    fetchTeachers,
   };
 
   return (

@@ -71,7 +71,7 @@ const Sidebar = () => {
 
           <li className="sidebar-box__item">
             <Link
-              to="#"
+              to="/teachers"
               onClick={() => handleLinkClick('teachers')}
               className={`sidebar-box__link ${activeLink === 'teachers' ? 'active' : ''}`}
             >
