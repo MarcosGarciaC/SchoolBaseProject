@@ -5,6 +5,426 @@ const TABLE = 'teachers'
 const PK = 'teacherid'
 const FOLDER= 'teachers'
 const BUCKET = 'ProfileImages'
+const TEACHERS_TABLE = 'teachers'
+const SCHOOL_LEVELS_TABLE = 'school_levels'
+const LEVEL_CLASSES_TABLE = 'level_classes'
+const TEACHER_CLASSES_TABLE = 'teacher_classes'
+const TEACHER_PK = 'teacherid'
+
+
+// --- OBTENER TODOS LOS MAESTROS CON SUS RELACIONES COMPLETAS ---
+export async function getAllTeachersWithRelations() {
+  try {
+    const { data, error } = await supabase
+      .from(TEACHERS_TABLE)
+      .select(`
+        teacherid,
+        first_name,
+        middle_name,
+        last_name,
+        second_last_name,
+        gender,
+        major,
+        identification_card,
+        email_address,
+        phone_number,
+        photo,
+        school_levels (
+          school_levelid,
+          grade,
+          level,
+          monthly_payment,
+          level_classes (
+            level_classesid,
+            class_name,
+            class_description
+          )
+        ),
+        teacher_classes (
+          teacher_classesid,
+          level_classesid,
+          level_classes (
+            level_classesid,
+            class_name,
+            class_description,
+            school_levels (
+              school_levelid,
+              grade,
+              level
+            )
+          )
+        )
+      `)
+      .order('teacherid', { ascending: true })
+
+    if (error) throw error
+
+    const teachers = data.map(teacher => {
+      // Información básica del maestro
+      const cleanTeacher = {
+        teacherid: teacher.teacherid,
+        first_name: teacher.first_name?.trim() || '',
+        middle_name: teacher.middle_name?.trim() || '',
+        last_name: teacher.last_name?.trim() || '',
+        second_last_name: teacher.second_last_name?.trim() || '',
+        gender: teacher.gender,
+        major: teacher.major,
+        identification_card: teacher.identification_card?.trim() || '',
+        email_address: teacher.email_address?.trim() || '',
+        phone_number: teacher.phone_number?.trim() || '',
+        photo: teacher.photo?.trim() || ''
+      }
+
+      // Niveles escolares que guía (school_levels)
+      const guidedLevels = teacher.school_levels?.map(level => ({
+        school_levelid: level.school_levelid,
+        grade: level.grade,
+        level: level.level,
+        monthly_payment: level.monthly_payment,
+        classes: level.level_classes?.map(cls => ({
+          level_classesid: cls.level_classesid,
+          class_name: cls.class_name,
+          class_description: cls.class_description
+        })) || []
+      })) || []
+
+      // Clases que imparte (teacher_classes)
+      const taughtClasses = teacher.teacher_classes?.map(tc => ({
+        teacher_classesid: tc.teacher_classesid,
+        level_classesid: tc.level_classes.level_classesid,
+        class_name: tc.level_classes.class_name,
+        class_description: tc.level_classes.class_description,
+        school_level: {
+          school_levelid: tc.level_classes.school_levels?.school_levelid,
+          grade: tc.level_classes.school_levels?.grade,
+          level: tc.level_classes.school_levels?.level
+        }
+      })) || []
+
+      return {
+        ...cleanTeacher,
+        guidedLevels,
+        taughtClasses,
+        totalGuidedLevels: guidedLevels.length,
+        totalTaughtClasses: taughtClasses.length
+      }
+    })
+
+    return teachers
+  } catch (error) {
+    console.error('Error en getAllTeachersWithRelations:', error)
+    throw error
+  }
+}
+
+// --- OBTENER MAESTRO POR ID CON RELACIONES COMPLETAS ---
+export async function getTeacherWithRelationsById(teacherId) {
+  try {
+    const { data, error } = await supabase
+      .from(TEACHERS_TABLE)
+      .select(`
+        teacherid,
+        first_name,
+        middle_name,
+        last_name,
+        second_last_name,
+        gender,
+        major,
+        identification_card,
+        email_address,
+        phone_number,
+        photo,
+        school_levels (
+          school_levelid,
+          grade,
+          level,
+          monthly_payment,
+          level_classes (
+            level_classesid,
+            class_name,
+            class_description
+          )
+        ),
+        teacher_classes (
+          teacher_classesid,
+          level_classesid,
+          level_classes (
+            level_classesid,
+            class_name,
+            class_description,
+            school_levels (
+              school_levelid,
+              grade,
+              level,
+              monthly_payment
+            )
+          )
+        )
+      `)
+      .eq('teacherid', teacherId)
+      .single()
+
+    if (error) throw error
+
+    // Información básica del maestro
+    const cleanTeacher = {
+      teacherid: data.teacherid,
+      first_name: data.first_name?.trim() || '',
+      middle_name: data.middle_name?.trim() || '',
+      last_name: data.last_name?.trim() || '',
+      second_last_name: data.second_last_name?.trim() || '',
+      gender: data.gender,
+      major: data.major,
+      identification_card: data.identification_card?.trim() || '',
+      email_address: data.email_address?.trim() || '',
+      phone_number: data.phone_number?.trim() || '',
+      photo: data.photo?.trim() || ''
+    }
+
+    // Niveles escolares que guía
+    const guidedLevels = data.school_levels?.map(level => ({
+      school_levelid: level.school_levelid,
+      grade: level.grade,
+      level: level.level,
+      monthly_payment: level.monthly_payment,
+      classes: level.level_classes?.map(cls => ({
+        level_classesid: cls.level_classesid,
+        class_name: cls.class_name,
+        class_description: cls.class_description
+      })) || []
+    })) || []
+
+    // Clases que imparte
+    const taughtClasses = data.teacher_classes?.map(tc => ({
+      teacher_classesid: tc.teacher_classesid,
+      level_classesid: tc.level_classes.level_classesid,
+      class_name: tc.level_classes.class_name,
+      class_description: tc.level_classes.class_description,
+      school_level: {
+        school_levelid: tc.level_classes.school_levels?.school_levelid,
+        grade: tc.level_classes.school_levels?.grade,
+        level: tc.level_classes.school_levels?.level,
+        monthly_payment: tc.level_classes.school_levels?.monthly_payment
+      }
+    })) || []
+
+    return {
+      ...cleanTeacher,
+      guidedLevels,
+      taughtClasses,
+      totalGuidedLevels: guidedLevels.length,
+      totalTaughtClasses: taughtClasses.length
+    }
+  } catch (error) {
+    console.error('Error en getTeacherWithRelationsById:', error)
+    throw error
+  }
+}
+
+// --- ASIGNAR MAESTRO COMO GUÍA DE UN NIVEL ESCOLAR ---
+export async function assignTeacherToSchoolLevel(teacherId, schoolLevelId) {
+  try {
+    const { data, error } = await supabase
+      .from(SCHOOL_LEVELS_TABLE)
+      .update({ teacherid: teacherId })
+      .eq('school_levelid', schoolLevelId)
+      .select()
+
+    if (error) throw error
+    return data
+  } catch (error) {
+    console.error('Error en assignTeacherToSchoolLevel:', error)
+    throw error
+  }
+}
+
+// --- REMOVER MAESTRO COMO GUÍA DE UN NIVEL ESCOLAR ---
+export async function removeTeacherFromSchoolLevel(schoolLevelId) {
+  try {
+    const { data, error } = await supabase
+      .from(SCHOOL_LEVELS_TABLE)
+      .update({ teacherid: null })
+      .eq('school_levelid', schoolLevelId)
+      .select()
+
+    if (error) throw error
+    return data
+  } catch (error) {
+    console.error('Error en removeTeacherFromSchoolLevel:', error)
+    throw error
+  }
+}
+
+// --- ASIGNAR MAESTRO A UNA CLASE (IMPARTIR CLASE) ---
+export async function assignTeacherToClass(teacherId, levelClassesId) {
+  try {
+    // Verificar si ya existe la asignación
+    const { data: existing, error: checkError } = await supabase
+      .from(TEACHER_CLASSES_TABLE)
+      .select('teacher_classesid')
+      .eq('teacherid', teacherId)
+      .eq('level_classesid', levelClassesId)
+      .single()
+
+    if (checkError && checkError.code !== 'PGRST116') throw checkError
+
+    if (existing) {
+      throw new Error('El maestro ya está asignado a esta clase')
+    }
+
+    const { data, error } = await supabase
+      .from(TEACHER_CLASSES_TABLE)
+      .insert([
+        {
+          teacherid: teacherId,
+          level_classesid: levelClassesId
+        }
+      ])
+      .select()
+
+    if (error) throw error
+    return data
+  } catch (error) {
+    console.error('Error en assignTeacherToClass:', error)
+    throw error
+  }
+}
+
+// --- REMOVER MAESTRO DE UNA CLASE ---
+export async function removeTeacherFromClass(teacherClassesId) {
+  try {
+    const { data, error } = await supabase
+      .from(TEACHER_CLASSES_TABLE)
+      .delete()
+      .eq('teacher_classesid', teacherClassesId)
+      .select()
+
+    if (error) throw error
+    return data
+  } catch (error) {
+    console.error('Error en removeTeacherFromClass:', error)
+    throw error
+  }
+}
+
+// --- OBTENER NIVELES ESCOLARES DISPONIBLES PARA ASIGNAR ---
+export async function getAvailableSchoolLevels() {
+  try {
+    const { data, error } = await supabase
+      .from(SCHOOL_LEVELS_TABLE)
+      .select(`
+        school_levelid,
+        grade,
+        level,
+        monthly_payment,
+        teachers (
+          teacherid,
+          first_name,
+          middle_name,
+          last_name,
+          second_last_name
+        )
+      `)
+      .order('school_levelid', { ascending: true })
+
+    if (error) throw error
+
+    const levels = data.map(level => ({
+      school_levelid: level.school_levelid,
+      grade: level.grade,
+      level: level.level,
+      monthly_payment: level.monthly_payment,
+      current_teacher: level.teachers ? {
+        teacherid: level.teachers.teacherid,
+        full_name: [
+          level.teachers.first_name,
+          level.teachers.middle_name,
+          level.teachers.last_name,
+          level.teachers.second_last_name
+        ].filter(Boolean).map(n => n.trim()).join(' ')
+      } : null,
+      is_available: !level.teachers
+    }))
+
+    return levels
+  } catch (error) {
+    console.error('Error en getAvailableSchoolLevels:', error)
+    throw error
+  }
+}
+
+// --- OBTENER CLASES DISPONIBLES PARA ASIGNAR ---
+export async function getAvailableClasses() {
+  try {
+    const { data, error } = await supabase
+      .from(LEVEL_CLASSES_TABLE)
+      .select(`
+        level_classesid,
+        class_name,
+        class_description,
+        school_levels (
+          school_levelid,
+          grade,
+          level
+        )
+      `)
+      .order('level_classesid', { ascending: true })
+
+    if (error) throw error
+
+    const classes = data.map(cls => ({
+      level_classesid: cls.level_classesid,
+      class_name: cls.class_name,
+      class_description: cls.class_description,
+      school_level: {
+        school_levelid: cls.school_levels.school_levelid,
+        grade: cls.school_levels.grade,
+        level: cls.school_levels.level
+      }
+    }))
+
+    return classes
+  } catch (error) {
+    console.error('Error en getAvailableClasses:', error)
+    throw error
+  }
+}
+
+// --- OBTENER MAESTROS PARA SELECTOR (ID + NOMBRE) ---
+export async function getTeachersForSelector() {
+  try {
+    const { data, error } = await supabase
+      .from(TEACHERS_TABLE)
+      .select(`
+        teacherid,
+        first_name,
+        middle_name,
+        last_name,
+        second_last_name
+      `)
+      .order('first_name', { ascending: true })
+
+    if (error) throw error
+
+    const teachers = data.map(teacher => ({
+      teacherid: teacher.teacherid,
+      full_name: [
+        teacher.first_name,
+        teacher.middle_name,
+        teacher.last_name,
+        teacher.second_last_name
+      ].filter(Boolean).map(n => n.trim()).join(' ')
+    }))
+
+    return teachers
+  } catch (error) {
+    console.error('Error en getTeachersForSelector:', error)
+    throw error
+  }
+}
+
+
+
 
 // --- REPORTE DETALLADO DE MAESTROS Y TAMBIEN OBTIENE SI TIENEN AULAS GUIAS---
 export async function getTeachersReport() {
@@ -126,7 +546,8 @@ export async function getAllTeachers() {
       major,
       identification_card,
       email_address,
-      phone_number
+      phone_number,
+      status
     `)
     .order('teacherid', { ascending: true })
 
@@ -142,7 +563,8 @@ export async function getAllTeachers() {
     major: teacher.major,
     identification_card: teacher.identification_card?.trim() || '',
     email_address: teacher.email_address?.trim() || '',
-    phone_number: teacher.phone_number?.trim() || ''
+    phone_number: teacher.phone_number?.trim() || '',
+    status: teacher.status
   }))
 
   return teachers

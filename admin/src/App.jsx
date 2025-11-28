@@ -9,6 +9,7 @@ import Students from './pages/Students/Students';
 import AddStudent from './pages/AddStudent/AddStudent';
 import StudentsInfo from './pages/Students/StudentsInfo/StudentsInfo';
 import Teachers from './pages/Teachers/Teachers';
+import TeachersInfo from './pages/Teachers/TeachersInfo/TeachersInfo';
 
 function App() {
 
@@ -26,6 +27,7 @@ function App() {
             <Route path='/students/add' element={<AddStudent/>}/>
             <Route path='/students/:id' element={<StudentsInfo/>}/>
             <Route path='/teachers' element={<Teachers/>}/>
+            <Route path='/teachers/:id' element={<TeachersInfo/>}/>
             <Route path="*" element={<Navigate to="/dashboard" />} />
           </Routes>
         </div>

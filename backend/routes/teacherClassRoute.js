@@ -23,7 +23,7 @@ router.get('/teachers-with-classes/level/:school_levelid', getTeachersWithClasse
 
 // 🔹 CRUD básico de teacher_classes
 router.get('/', getTeacherClasses)
-router.get('/:id', getTeacherClass)
+router.get('/class/:id', getTeacherClass)
 router.post('/', createTeacherClass)
 router.put('/:id', editTeacherClass)
 router.delete('/:id', removeTeacherClass)

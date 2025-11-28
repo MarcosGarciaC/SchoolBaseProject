@@ -124,6 +124,18 @@ const SchoolContextProvider = (prop) => {
     }
   }, [url]);
 
+  const [teachersInfo, setTeachersInfo] = useState([]);
+  const fetchTeachersInfo = useCallback(async (teacherID) => {
+    try {
+      const response = await axios.get(`${url}/api/teachers/with-relations/${teacherID}`);
+      setTeachersInfo(response.data);
+    }
+    catch (error) {
+      console.error('Error fetching teachers info:', error);
+      setTeachersInfo([]);
+    }
+  }, [url]);
+
   const contextValue = {
     genders,
     fetchGenders,
@@ -140,6 +152,9 @@ const SchoolContextProvider = (prop) => {
     fetchStudentsInfo,
     teachers,
     fetchTeachers,
+    teachersInfo,
+    fetchTeachersInfo,
+    
   };
 
   return (

@@ -5,9 +5,18 @@ import {
   updateTeacher,
   deleteTeacher,
   getTeachersReport,
-  getTeachersReportById, 
-  getTeacherClasses, 
-  countTeacher
+  getTeachersReportById,
+  getTeacherClasses,
+  countTeacher,
+  getAllTeachersWithRelations,
+  getTeacherWithRelationsById,
+  assignTeacherToSchoolLevel,
+  removeTeacherFromSchoolLevel,
+  assignTeacherToClass,
+  removeTeacherFromClass,
+  getAvailableSchoolLevels,
+  getAvailableClasses,
+  getTeachersForSelector
 } from '../services/teachersServices.js'
 
 // Importar supabase para usar en getTeacherClassesByUserId
@@ -139,5 +148,97 @@ export async function countTeacherController(req, res) {
       message: "Error al obtener el conteo de maestros por género.",
       error: error.message
     });
+  }
+}
+
+// --- NUEVOS CONTROLADORES EXPUESTOS ---
+export async function getAllTeachersWithRelationsController(req, res) {
+  try {
+    const data = await getAllTeachersWithRelations()
+    res.json(data)
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+}
+
+export async function getTeacherWithRelationsByIdController(req, res) {
+  try {
+    const { id } = req.params
+    const data = await getTeacherWithRelationsById(id)
+    if (!data) return res.status(404).json({ error: 'Teacher not found' })
+    res.json(data)
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+}
+
+export async function assignTeacherToSchoolLevelController(req, res) {
+  try {
+    const { teacherId, schoolLevelId } = req.body
+    if (!teacherId || !schoolLevelId) return res.status(400).json({ error: 'teacherId and schoolLevelId are required' })
+    const data = await assignTeacherToSchoolLevel(teacherId, schoolLevelId)
+    res.json(data)
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+}
+
+export async function removeTeacherFromSchoolLevelController(req, res) {
+  try {
+    const { schoolLevelId } = req.params
+    if (!schoolLevelId) return res.status(400).json({ error: 'schoolLevelId is required' })
+    const data = await removeTeacherFromSchoolLevel(schoolLevelId)
+    res.json(data)
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+}
+
+export async function assignTeacherToClassController(req, res) {
+  try {
+    const { teacherId, levelClassesId } = req.body
+    if (!teacherId || !levelClassesId) return res.status(400).json({ error: 'teacherId and levelClassesId are required' })
+    const data = await assignTeacherToClass(teacherId, levelClassesId)
+    res.status(201).json(data)
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+}
+
+export async function removeTeacherFromClassController(req, res) {
+  try {
+    const { teacherClassesId } = req.params
+    if (!teacherClassesId) return res.status(400).json({ error: 'teacherClassesId is required' })
+    const data = await removeTeacherFromClass(teacherClassesId)
+    res.json(data)
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+}
+
+export async function getAvailableSchoolLevelsController(req, res) {
+  try {
+    const data = await getAvailableSchoolLevels()
+    res.json(data)
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+}
+
+export async function getAvailableClassesController(req, res) {
+  try {
+    const data = await getAvailableClasses()
+    res.json(data)
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+}
+
+export async function getTeachersForSelectorController(req, res) {
+  try {
+    const data = await getTeachersForSelector()
+    res.json(data)
+  } catch (error) {
+    res.status(500).json({ error: error.message })
   }
 }
