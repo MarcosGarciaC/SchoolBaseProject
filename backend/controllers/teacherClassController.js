@@ -6,7 +6,8 @@ import {
   deleteTeacherClass,
   getAllTeachersWithClasses,
   getTeacherWithClassesById,
-  getTeachersWithClassesBySchoolLevel
+  getTeachersWithClassesBySchoolLevel,
+  addTeacherWithAssignments
 } from '../services/teacherClassesService.js'
 
 
@@ -99,5 +100,23 @@ export const getTeachersWithClassesBySchoolLevelController = async (req, res) =>
       message: 'Error fetching teachers with classes by school level',
       error: error.message,
     });
+  }
+};
+
+// Crear un nuevo teacher con asignaciones a school_level y level_classes
+export const createTeacherWithAssignmentsController = async (req, res) => {
+  try {
+    const { teacherData, schoolLevelId, levelClassIds } = req.body;
+
+    if (!teacherData) {
+      return res.status(400).json({ message: 'Los datos del maestro (teacherData) son obligatorios.' });
+    }
+
+    const teacher = await addTeacherWithAssignments(teacherData, schoolLevelId, levelClassIds || []);
+
+    res.status(201).json(teacher);
+  } catch (error) {
+    console.error('Error creating teacher with assignments:', error.message);
+    res.status(500).json({ message: 'Error creating teacher with assignments', error: error.message });
   }
 };
