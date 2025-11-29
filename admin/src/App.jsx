@@ -12,6 +12,7 @@ import Teachers from './pages/Teachers/Teachers';
 import TeachersInfo from './pages/Teachers/TeachersInfo/TeachersInfo';
 import AddTeacher from './pages/AddTeacher/AddTeacher';
 import PaymentPage from './pages/PaymentPage/PaymentPage';
+import MonthlyPayments from './pages/PaymentPage/MonthlyPayments/MonthlyPayments';
 
 function App() {
 
@@ -32,6 +33,7 @@ function App() {
             <Route path='/teachers/:id' element={<TeachersInfo/>}/>
             <Route path='/teachers/add' element={<AddTeacher/>}/>
             <Route path='/payments' element={<PaymentPage/>}/>
+            <Route path='/payments/monthly-payments' element={<MonthlyPayments/>}/>
             <Route path="*" element={<Navigate to="/dashboard" />} />
           </Routes>
         </div>

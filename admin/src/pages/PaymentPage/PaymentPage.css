@@ -1,0 +1,72 @@
+.debtors-section {
+  margin-top: 20px; /* Reducir margen superior */
+  background-color: #fff;
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  width: 100%;
+  position: relative; /* Asegurar posicionamiento correcto */
+  z-index: 1; /* Establecer z-index para evitar superposiciones */
+}
+.debtors-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap; /* Permitir que los elementos se envuelvan */
+  gap: 15px; /* Espacio entre elementos cuando se envuelven */
+}
+
+.debtors-table {
+  width: 100%;
+  border-collapse: separate; /* Cambia collapse → separate */
+  border-spacing: 0; /* Elimina los espacios entre celdas */
+  font-size: 14px;
+  border: 0.1px solid #D1D1D1;
+  border-radius: 10px;
+  overflow: hidden; /* Asegura que las esquinas redondeadas se apliquen visualmente */
+}
+
+.debtors-table thead {
+  background-color: #EDF9FD;
+}
+
+.debtors-table th{
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  color: black;
+  font-weight: 400;
+}
+
+.debtors-table td {
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  color: #AAADAD;
+  font-weight: 400;
+}
+.debtors-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-action, .send-reminder-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: gray;
+  padding: 5px;
+  border-radius: 9px;
+  transition: background-color 0.2s ease;
+  align-items: center;
+  justify-content: center;
+  display: flex;
+  width: 35px;
+  height: 35px;
+}
+.btn-action:hover, .send-reminder-btn:hover {
+  border: #D1D1D1 0.1px solid;
+  color: #D1D1D1;
+}

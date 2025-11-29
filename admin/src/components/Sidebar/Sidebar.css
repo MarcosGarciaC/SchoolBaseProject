@@ -86,3 +86,119 @@
   width: 100%;
   height: 35px;
 }
+
+
+/* Menú desplegable */
+.sidebar-box__item-dropdown {
+  width: 100%;
+  margin: 2px 0;
+}
+
+.dropdown-header {
+  cursor: pointer;
+  justify-content: space-between !important;
+  align-items: center;
+}
+
+.dropdown-header__content {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.dropdown-arrow {
+  transition: transform 0.2s ease;
+}
+
+.dropdown-arrow.open {
+  transform: rotate(180deg);
+}
+
+.sidebar-box__submenu {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 0 0;
+  overflow: hidden;
+}
+
+
+.submenu-item::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background-color: transparent;
+  border-radius: 2px;
+  transition: background-color 0.2s;
+}
+
+.submenu-active {
+  background-color: #333333 !important;
+  color: white !important;
+  border-radius: 7px;
+  font-weight: 500;
+}
+
+
+
+/* Wrapper del submenú */
+.submenu-wrapper {
+  position: relative;
+  padding-left: 22px; /* Espacio para la barra */
+}
+
+/* Barra vertical única */
+.submenu-bar {
+  position: absolute;
+  left: 10px;
+  top: 2px;
+  width: 3px;
+  height: 95%;
+  border-radius: 6px;
+  background: linear-gradient(
+    to bottom,
+    #555 0%,
+    #555 100%
+  );
+  transition: background 0.2s ease;
+}
+
+/* Cuando está activa MATRÍCULAS */
+.submenu-bar.top-active {
+  background: linear-gradient(
+    to bottom,
+    #00d4ff 0%,
+    #00d4ff 50%,
+    #555 50%,
+    #555 100%
+  );
+}
+
+/* Cuando está activa MENSUALIDADES */
+.submenu-bar.bottom-active {
+  background: linear-gradient(
+    to bottom,
+    #555 0%,
+    #555 50%,
+    #00d4ff 50%,
+    #00d4ff 100%
+  );
+}
+
+/* Subítems */
+.submenu-item {
+  color: rgba(255, 255, 255, 0.8);
+  padding-left: 12px !important;
+  border-radius: 8px;
+  font-size: 14px;
+  margin: 2px 0;
+}
+
+/* Activo */
+.submenu-active {
+  background-color: #333333 !important;
+  color: white !important;
+  font-weight: 500;
+}
