@@ -34,12 +34,16 @@ const Dashboard = () => {
   const [availableStudents, setAvailableStudents] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
 
+  // Nuevo estado para el menú de reportes
+  const [showReportMenu, setShowReportMenu] = useState(false);
+  const [selectedReport, setSelectedReport] = useState('grade-reports'); // Reporte por defecto
+
   useEffect(() => {
     console.log('🔄 Iniciando Dashboard - Cargando datos del contexto');
     fetchGenders();
     fetchTeachersGenders();
     fetchSchoolLevels();
-    fetchStudents(); // Esto cargará los estudiantes en el contexto
+    fetchStudents();
   }, [fetchGenders, fetchTeachersGenders, fetchSchoolLevels, fetchStudents]);
 
   // Obtener grados disponibles DESDE EL CONTEXTO
@@ -47,10 +51,8 @@ const Dashboard = () => {
     if (schooLevels && schooLevels.length > 0) {
       console.log('📋 Obteniendo grados desde el contexto...', schooLevels);
       
-      // Extraer grados únicos y ordenarlos
       const uniqueGrades = [...new Set(schooLevels.map(level => level.grade))]
         .sort((a, b) => {
-          // Ordenar numéricamente si son números, alfabéticamente si no
           const numA = parseInt(a);
           const numB = parseInt(b);
           if (!isNaN(numA) && !isNaN(numB)) {
@@ -72,7 +74,6 @@ const Dashboard = () => {
     if (students && students.length > 0) {
       console.log('👥 Obteniendo estudiantes desde el contexto...', students);
       
-      // Mapear los estudiantes al formato esperado
       const formattedStudents = students.map(student => ({
         studentid: student.studentid,
         first_name: student.first_name || '',
@@ -131,7 +132,6 @@ const Dashboard = () => {
   const femaleCount = genders?.data?.female ?? 0;
   const totalStudents = genders?.data?.total ?? (maleCount + femaleCount);
 
-  // Porcentajes calculados DESPUÉS de tener el total
   const malePercentage = totalStudents > 0
     ? Math.round((maleCount / totalStudents) * 100)
     : 0;
@@ -142,25 +142,25 @@ const Dashboard = () => {
 
   const totalTeachers = teachersGenders?.totalTeachers ?? 0;
 
-  // --- FUNCIONES PARA REPORTES ADMINISTRATIVOS MEJORADAS ---
-  const openReportModal = (reportType) => {
-    setSelectedReportType(reportType);
+  // --- FUNCIONES PARA EL MENÚ DE REPORTES ---
+  const toggleReportMenu = () => {
+    setShowReportMenu(!showReportMenu);
+  };
+
+  const selectReportType = (reportType) => {
+    setSelectedReport(reportType);
+    setShowReportMenu(false);
+  };
+
+  const openReportModal = () => {
+    setSelectedReportType(selectedReport);
     setShowReportModal(true);
-    // Resetear filtros al abrir el modal
     setReportFilters({
       grade: '',
       year: new Date().getFullYear().toString(),
       month: ''
     });
-    console.log(`📊 Abriendo modal para: ${reportType}`);
-    console.log(`📊 Grados disponibles en modal:`, availableGrades);
-  };
-
-  const closeReportModal = () => {
-    setShowReportModal(false);
-    setSelectedReportType(null);
-    setGeneratingReport(null);
-    setIsLoading(false);
+    console.log(`📊 Abriendo modal para: ${selectedReport}`);
   };
 
   // Función auxiliar para descripción de grados
@@ -193,15 +193,12 @@ const Dashboard = () => {
       let endpoint = '';
       let filename = '';
 
-      // Construir query string con filtros - MEJORADO
       const queryParams = new URLSearchParams();
       
       console.log('🔍 Filtros aplicados:', reportFilters);
       console.log('📋 Grados disponibles:', availableGrades);
 
-      // SOLO filtros de grado y año - CON VALIDACIÓN MEJORADA
       if (reportFilters.grade && (selectedReportType === 'grade-reports' || selectedReportType === 'students-tutors')) {
-        // Asegurarse de que el grado esté limpio
         const cleanGrade = reportFilters.grade.trim();
         queryParams.append('grade', cleanGrade);
         console.log('🎯 Filtro grado aplicado (limpio):', cleanGrade);
@@ -220,7 +217,6 @@ const Dashboard = () => {
       const queryString = queryParams.toString();
       const urlWithParams = queryString ? `?${queryString}` : '';
 
-      // Definir endpoints para cada tipo de reporte
       switch (selectedReportType) {
         case 'grade-reports':
           endpoint = `/api/admin/reports/grade-reports/${format}${urlWithParams}`;
@@ -262,7 +258,6 @@ const Dashboard = () => {
         const errorText = await response.text();
         console.error('❌ Error en respuesta:', response.status, errorText);
         
-        // Manejar específicamente el caso de "no data"
         if (response.status === 200 && errorText.includes('No hay datos')) {
           alert('⚠️ No se encontraron datos para los filtros aplicados');
           return;
@@ -279,16 +274,13 @@ const Dashboard = () => {
 
       console.log('✅ Archivo recibido, tamaño:', blob.size, 'bytes');
 
-      // Crear enlace de descarga
       const urlBlob = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = urlBlob;
       
-      // Determinar la extensión correcta
       const extension = format === 'excel' ? 'xlsx' : 'pdf';
       const timestamp = new Date().toISOString().split('T')[0];
       
-      // Agregar información del filtro al nombre del archivo
       let filterInfo = '';
       if (reportFilters.grade) {
         filterInfo = `-${reportFilters.grade.replace(/\s+/g, '')}`;
@@ -303,7 +295,6 @@ const Dashboard = () => {
       link.click();
       link.remove();
       
-      // Limpiar el objeto URL
       setTimeout(() => {
         window.URL.revokeObjectURL(urlBlob);
       }, 100);
@@ -314,7 +305,6 @@ const Dashboard = () => {
     } catch (error) {
       console.error(`❌ Error generando reporte administrativo:`, error);
       
-      // Mensaje más específico para el usuario
       if (error.message.includes('No se encontraron')) {
         alert(`⚠️ ${error.message}`);
       } else {
@@ -338,12 +328,30 @@ const Dashboard = () => {
     return names[type] || 'Desconocido';
   };
 
+  const getReportDisplayName = (type) => {
+    const names = {
+      'grade-reports': 'Reporte de Boletines',
+      'students-tutors': 'Estudiantes y Tutores',
+      'teachers-classes': 'Maestros y Clases',
+      'payments': 'Pagos de Mensualidades',
+      'debtors': 'Reporte de Deudores'
+    };
+    return names[type] || 'Reporte';
+  };
+
   const handleFilterChange = (filterName, value) => {
     setReportFilters(prev => ({
       ...prev,
       [filterName]: value
     }));
     console.log(`🔧 Filtro actualizado: ${filterName} = ${value}`);
+  };
+
+  const closeReportModal = () => {
+    setShowReportModal(false);
+    setSelectedReportType(null);
+    setGeneratingReport(null);
+    setIsLoading(false);
   };
 
   // Obtener años para el filtro (últimos 5 años)
@@ -414,88 +422,91 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* SECCIÓN DE REPORTES ADMINISTRATIVOS ACTUALIZADA */}
+        {/* SECCIÓN DE REPORTES ADMINISTRATIVOS SIMPLIFICADA */}
         <div className="report-box">
           <div className="report-card">
             <div className="card-header">
               <h4>Reportes Administrativos</h4>
-              <span className="dots">•••</span>
+              <div className="report-menu-container">
+                <span 
+                  className="dots report-menu-trigger"
+                  onClick={toggleReportMenu}
+                >•••</span>
+                {showReportMenu && (
+                  <div className="report-menu-dropdown">
+                    <div 
+                      className={`report-menu-item ${selectedReport === 'grade-reports' ? 'selected' : ''}`}
+                      onClick={() => selectReportType('grade-reports')}
+                    >
+                      Reporte de Boletines
+                    </div>
+                    <div 
+                      className={`report-menu-item ${selectedReport === 'students-tutors' ? 'selected' : ''}`}
+                      onClick={() => selectReportType('students-tutors')}
+                    >
+                      Estudiantes y Tutores
+                    </div>
+                    <div 
+                      className={`report-menu-item ${selectedReport === 'teachers-classes' ? 'selected' : ''}`}
+                      onClick={() => selectReportType('teachers-classes')}
+                    >
+                      Maestros y Clases
+                    </div>
+                    <div 
+                      className={`report-menu-item ${selectedReport === 'payments' ? 'selected' : ''}`}
+                      onClick={() => selectReportType('payments')}
+                    >
+                      Pagos de Mensualidades
+                    </div>
+                    <div 
+                      className={`report-menu-item ${selectedReport === 'debtors' ? 'selected' : ''}`}
+                      onClick={() => selectReportType('debtors')}
+                    >
+                      Reporte de Deudores
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
-            <div className="report-options-grid">
+            
+            {/* SOLO UN BOTÓN SEGÚN LA SELECCIÓN */}
+            <div className="single-report-option">
               <div 
-                className="report-option-card"
-                onClick={() => openReportModal('grade-reports')}
+                className="report-option-card single"
+                onClick={openReportModal}
               >
                 <div className="report-icon">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                    <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke="currentColor" strokeWidth="2"/>
-                  </svg>
+                  {selectedReport === 'grade-reports' && (
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                      <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke="currentColor" strokeWidth="2"/>
+                    </svg>
+                  )}
+                  {selectedReport === 'students-tutors' && (
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                      <path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke="currentColor" strokeWidth="2"/>
+                    </svg>
+                  )}
+                  {selectedReport === 'teachers-classes' && (
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                      <path d="M12 14l9-5-9-5-9 5 9 5z" stroke="currentColor" strokeWidth="2"/>
+                      <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" stroke="currentColor" strokeWidth="2"/>
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
+                    </svg>
+                  )}
+                  {selectedReport === 'payments' && (
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                      <path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" strokeWidth="2"/>
+                    </svg>
+                  )}
+                  {selectedReport === 'debtors' && (
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                      <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.35 16.5c-.77.833.192 2.5 1.732 2.5z" stroke="currentColor" strokeWidth="2"/>
+                    </svg>
+                  )}
                 </div>
                 <div className="report-content">
-                  <h3>Reporte de Boletines</h3>
-                  <p>Calificaciones por alumno o grado</p>
-                </div>
-              </div>
-              
-              <div 
-                className="report-option-card"
-                onClick={() => openReportModal('students-tutors')}
-              >
-                <div className="report-icon">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                    <path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke="currentColor" strokeWidth="2"/>
-                  </svg>
-                </div>
-                <div className="report-content">
-                  <h3>Estudiantes y Tutores</h3>
-                  <p>Información completa con años de matrícula</p>
-                </div>
-              </div>
-
-              <div 
-                className="report-option-card"
-                onClick={() => openReportModal('teachers-classes')}
-              >
-                <div className="report-icon">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                    <path d="M12 14l9-5-9-5-9 5 9 5z" stroke="currentColor" strokeWidth="2"/>
-                    <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" stroke="currentColor" strokeWidth="2"/>
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
-                  </svg>
-                </div>
-                <div className="report-content">
-                  <h3>Maestros y Clases</h3>
-                  <p>Personal docente y asignaturas relacionadas</p>
-                </div>
-              </div>
-
-              <div 
-                className="report-option-card"
-                onClick={() => openReportModal('payments')}
-              >
-                <div className="report-icon">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                    <path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" strokeWidth="2"/>
-                  </svg>
-                </div>
-                <div className="report-content">
-                  <h3>Pagos de Mensualidades</h3>
-                  <p>Registro de pagos y estados</p>
-                </div>
-              </div>
-
-              <div 
-                className="report-option-card"
-                onClick={() => openReportModal('debtors')}
-              >
-                <div className="report-icon">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                    <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.35 16.5c-.77.833.192 2.5 1.732 2.5z" stroke="currentColor" strokeWidth="2"/>
-                  </svg>
-                </div>
-                <div className="report-content">
-                  <h3>Reporte de Deudores</h3>
-                  <p>Estudiantes con pagos pendientes</p>
+                  <h3>{getReportDisplayName(selectedReport)}</h3>
+                  <p>Haz clic para generar este reporte</p>
                 </div>
               </div>
             </div>
@@ -503,7 +514,7 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Modal para Reportes Administrativos MEJORADO */}
+      {/* Modal para Reportes Administrativos (se mantiene igual) */}
       {showReportModal && (
         <div className="modal-overlay">
           <div className="modal-content">
@@ -513,13 +524,12 @@ const Dashboard = () => {
             </div>
             <div className="modal-body">
               
-              {/* Filtros específicos para cada tipo de reporte - MEJORADO */}
+              {/* Filtros específicos para cada tipo de reporte */}
               {(selectedReportType === 'grade-reports' || selectedReportType === 'students-tutors') && (
                 <div className="filters-section">
                   <p className="filters-instruction">Filtros opcionales:</p>
                   <div className="filter-inputs">
                     
-                    {/* Selector de grado - MEJORADO */}
                     <div className="filter-input-group">
                       <label>Grado:</label>
                       <select
@@ -553,7 +563,6 @@ const Dashboard = () => {
                       </small>
                     </div>
 
-                    {/* Filtro de año */}
                     <div className="filter-input-group">
                       <label>Año:</label>
                       <select
@@ -569,7 +578,6 @@ const Dashboard = () => {
                     </div>
                   </div>
                   
-                  {/* Información de depuración */}
                   <div style={{ 
                     marginTop: '10px', 
                     padding: '8px', 
@@ -623,7 +631,6 @@ const Dashboard = () => {
                 </div>
               )}
 
-              {/* Reportes sin filtros */}
               {(selectedReportType === 'teachers-classes' || selectedReportType === 'debtors') && (
                 <div className="filters-section">
                   <p className="filters-instruction">
@@ -683,7 +690,6 @@ const Dashboard = () => {
                 </button>
               </div>
 
-              {/* Estado de carga general */}
               {isLoading && (
                 <div className="loading-overlay">
                   <div className="spinner"></div>
@@ -695,7 +701,7 @@ const Dashboard = () => {
         </div>
       )}
 
-      <div className="attendance-section">
+    <div className="attendance-section">
         <div className="attendance-header">
           <h3>Lista de notas por parcial</h3>
           <div className="attendance-tools">

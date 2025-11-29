@@ -655,6 +655,139 @@
   border-bottom: none;
 }
 
+/* === ESTILOS PARA EL MENÚ DE REPORTES MEJORADO === */
+
+.report-menu-container {
+  position: relative;
+  display: inline-block;
+}
+
+.report-menu-trigger {
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.report-menu-trigger:hover {
+  background-color: #f1f5f9;
+}
+
+.report-menu-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  min-width: 200px;
+  padding: 8px 0;
+  margin-top: 4px;
+}
+
+.report-menu-item {
+  padding: 10px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #475569;
+  transition: all 0.2s;
+  border-left: 3px solid transparent;
+}
+
+.report-menu-item:hover {
+  background-color: #f8fafc;
+  color: #3b82f6;
+  border-left-color: #3b82f6;
+}
+
+.report-menu-item.selected {
+  background-color: #eff6ff;
+  color: #3b82f6;
+  border-left-color: #3b82f6;
+  font-weight: 500;
+}
+
+/* Estilos para el reporte único */
+.single-report-option {
+  margin-top: 15px;
+}
+
+.report-option-card.single {
+  background: white;
+  border: 2px solid #e8f4fd;
+  border-radius: 12px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  position: relative;
+  overflow: hidden;
+  min-height: 100px;
+  width: 100%;
+}
+
+.report-option-card.single:hover {
+  border-color: #3b82f6;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(59, 130, 246, 0.15);
+}
+
+.report-option-card.single::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: #3b82f6;
+  transform: scaleY(0);
+  transition: transform 0.3s ease;
+}
+
+.report-option-card.single:hover::before {
+  transform: scaleY(1);
+}
+
+/* Colores específicos para cada tipo de reporte */
+.report-option-card.single[data-report-type="grade-reports"] .report-icon {
+  background: #e8f7f0;
+  color: #10b981;
+}
+
+.report-option-card.single[data-report-type="students-tutors"] .report-icon {
+  background: #fef7e6;
+  color: #f59e0b;
+}
+
+.report-option-card.single[data-report-type="teachers-classes"] .report-icon {
+  background: #f3e8fd;
+  color: #8b5cf6;
+}
+
+.report-option-card.single[data-report-type="payments"] .report-icon {
+  background: #ffe4e6;
+  color: #f43f5e;
+}
+
+.report-option-card.single[data-report-type="debtors"] .report-icon {
+  background: #fff3cd;
+  color: #856404;
+}
+
+/* Asegurar que el menú desplegable se cierre al hacer clic fuera */
+.report-menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 999;
+}
+
 /* === MEJORAS RESPONSIVAS === */
 
 @media (max-width: 1024px) {
