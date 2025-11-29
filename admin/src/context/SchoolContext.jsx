@@ -171,10 +171,17 @@ const SchoolContextProvider = (prop) => {
     }
   }, [url, fetchTeachers, fetchTeachersGenders]);
 
-  const [debtors, setDebtors] = useEffect([]);
-  const fetchDebtors = useCallback(async (yearFilter, gradeFilter, statusFilter)=>{
-
-  }, [url])
+  const [debtors, setDebtors] = useState([]);
+  const fetchDebtors = useCallback(async () => {
+    try {
+      const response = await axios.get(`${url}/api/debtors/details/all`);
+      setDebtors(response.data);
+    }
+    catch (error) {
+      console.error('Error fetching debtors:', error);
+      setDebtors([]);
+    }
+  }, [url]);
 
   const contextValue = {
     genders,
@@ -195,6 +202,8 @@ const SchoolContextProvider = (prop) => {
     teachersInfo,
     fetchTeachersInfo,
     addNewTeacherWithAssignments,
+    debtors,
+    fetchDebtors
   };
 
   return (
