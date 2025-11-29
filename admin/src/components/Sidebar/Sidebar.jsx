@@ -141,9 +141,9 @@ const Sidebar = () => {
 
           <li className="sidebar-box__item">
             <Link
-              to="#"
-              onClick={() => handleLinkClick('messages')}
-              className={`sidebar-box__link ${activeLink === 'messages' ? 'active' : ''}`}
+              to="/emails"  // Nueva ruta para correos
+              onClick={() => handleLinkClick('emails')}
+              className={`sidebar-box__link ${activeLink === 'emails' ? 'active' : ''}`}
             >
               <EnvelopIcon width={15} height={15} />
               <span>Mensajes</span>
