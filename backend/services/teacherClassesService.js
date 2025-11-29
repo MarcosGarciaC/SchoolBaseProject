@@ -240,3 +240,52 @@ export async function getTeachersWithClassesBySchoolLevel(school_levelid) {
 
   return filteredTeachers;
 }
+
+export async function addTeacherWithAssignments(teacherData, schoolLevelId = null, levelClassIds = []) {
+  try {
+    // 1. Insertar el nuevo maestro en la tabla 'teachers'
+    const { data: newTeacherData, error: insertError } = await supabase
+      .from('teachers')
+      .insert([teacherData])
+      .select('*')
+      .single();
+
+    if (insertError) {
+      console.error('Error insertando maestro:', insertError);
+      throw new Error('No se pudo insertar el maestro');
+    }
+
+    const teacherId = newTeacherData.teacherid;
+
+    // 2. Si se proporciona schoolLevelId, actualizar el teacherid en school_levels (asignación como guía)
+    if (schoolLevelId) {
+      const { error: updateLevelError } = await supabase
+        .from('school_levels')
+        .update({ teacherid: teacherId })
+        .eq('school_levelid', schoolLevelId);
+
+      if (updateLevelError) {
+        console.error('Error actualizando school_levels:', updateLevelError);
+        throw new Error('No se pudo asignar el maestro al nivel escolar');
+      }
+    }
+
+    // 3. Asignar clases via teacher_classes si se proporcionan levelClassIds
+    for (const classId of levelClassIds) {
+      const { error: assignClassError } = await supabase
+        .from('teacher_classes')
+        .insert([{ teacherid: teacherId, level_classesid: classId }]);
+
+      if (assignClassError) {
+        console.error('Error asignando clase:', assignClassError);
+        throw new Error(`No se pudo asignar la clase con ID ${classId}`);
+      }
+    }
+
+    // 4. Retornar el maestro completo con sus asignaciones (usando la función existente)
+    return await getTeacherWithClassesById(teacherId);
+  } catch (error) {
+    console.error('Error en addTeacherWithAssignments:', error);
+    throw new Error('Falló la adición del maestro con asignaciones');
+  }
+}

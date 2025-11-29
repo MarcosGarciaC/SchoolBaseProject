@@ -1,0 +1,297 @@
+/* AddTeacher page styles - basado en AddStudent.css */
+.add-teacher-page {
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  color: #222;
+}
+
+.add-teacher-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.add-teacher-header h1 {
+  font-size: 28px;
+  margin: 0;
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  padding: 8px 14px;
+  border-radius: 18px;
+  border: none;
+  cursor: pointer;
+}
+
+.btn.ghost {
+  background: #fff;
+  border: 1px solid #eee;
+}
+
+.btn.primary {
+  background: #4f46e5;
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.14);
+}
+
+.btn.secondary {
+  background: #6b7280;
+  color: #fff;
+}
+
+.btn.small {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.add-teacher-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.add-teacher-grid input {
+  border: 1px solid #E6E0F0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  outline: none;
+  font-family: 'Inter', serif;
+  box-shadow: inset 0 2px 3px rgba(135, 119, 119, 0.12);
+  width: 100%;
+}
+
+.add-teacher-grid input:focus {
+  border-color: #7C3AED;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+}
+
+.gender-input {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gender-input input {
+  box-shadow: none;
+}
+
+.inset-side {
+  display: flex;
+  gap: 18px;
+  justify-content: space-between;
+}
+
+.inset-left__side {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.inset-right__side {
+  flex: 0 0 200px;
+}
+
+.left-col,
+.right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 6px 18px rgba(59, 53, 84, 0.04);
+  border: 1px solid rgba(16, 24, 40, 0.03);
+}
+
+.card h2 {
+  margin: 0 0 12px 0;
+  font-size: 18px;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.row.two-cols > label,
+.row.two-cols > input {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+label span {
+  font-size: 14px;
+  color: #444;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.file-drop {
+  border: 2px dashed #E6DFF0;
+  padding: 30px;
+  border-radius: 12px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.3));
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.file-icon {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.radios {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.field-inline {
+  justify-content: flex-start;
+}
+
+/* Estilos para secciones de niveles y clases */
+.school-levels-header,
+.classes-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.level-section,
+.class-section {
+  margin-bottom: 20px;
+}
+
+.level-header,
+.class-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.level-header h3,
+.class-header h3 {
+  margin: 0;
+  color: #000000;
+  font-size: 16px;
+}
+
+.remove-level,
+.remove-class {
+  color: #ef4444;
+  border-color: #ef4444;
+}
+
+.level-separator,
+.class-separator {
+  margin: 20px 0;
+  border: none;
+  border-top: 1px solid #e5e7eb;
+}
+
+/* Toggle styles */
+.row.toggles {
+  display: flex;
+  gap: 2rem;
+  margin-top: 10px;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  color: #333;
+  cursor: pointer;
+}
+
+.toggle input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 45px;
+  height: 22px;
+  background-color: #d4d4d4;
+  border-radius: 50px;
+  position: relative;
+  outline: none;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.toggle input[type="checkbox"]::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background-color: white;
+  border-radius: 50%;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: 0.3s ease;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.toggle input[type="checkbox"]:checked {
+  background-color: #F1EEFF;
+}
+
+.toggle input[type="checkbox"]:checked::before {
+  transform: translateX(23px);
+}
+
+/* Responsive */
+@media (max-width: 980px) {
+  .add-teacher-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .right-col {
+    order: 2;
+  }
+  
+  .inset-side {
+    flex-direction: column;
+  }
+  
+  .inset-right__side {
+    flex: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .add-teacher-header {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+  }
+  
+  .header-actions {
+    flex-wrap: wrap;
+  }
+  
+  .school-levels-header,
+  .classes-header {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+}

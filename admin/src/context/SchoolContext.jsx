@@ -53,27 +53,27 @@ const SchoolContextProvider = (prop) => {
   }, [url]);
 
   const [students, setStudents] = useState([]);
-  const fetchStudents = useCallback(async ()=> {
+  const fetchStudents = useCallback(async () => {
     try {
-      const response = await axios.get(`${url}/api/students/report/student-info`)   
-      setStudents(response.data.data); 
+      const response = await axios.get(`${url}/api/students/report/student-info`)
+      setStudents(response.data.data);
     } catch (error) {
       console.error('Error fetching students info:', error);
       setStudents([]);
     }
   }, [url]);
 
-  
 
-   const addNewStudentComplete = useCallback(async ({ student, file, tutors = [], academicData, tuitionData, user = null }) => {
+
+  const addNewStudentComplete = useCallback(async ({ student, file, tutors = [], academicData, tuitionData, user = null }) => {
     try {
       const formData = new FormData();
-      
+
       // Adjuntar la foto si existe
       if (file) {
         formData.append('photo', file);
       }
-      
+
       // Adjuntar los datos como strings JSON
       formData.append('student', JSON.stringify(student));
       formData.append('tutors', JSON.stringify(tutors));
@@ -114,7 +114,7 @@ const SchoolContextProvider = (prop) => {
 
 
   const [teachers, setTeachers] = useState([]);
-  const fetchTeachers = useCallback(async ()=> {
+  const fetchTeachers = useCallback(async () => {
     try {
       const response = await axios.get(`${url}/api/teachers`)
       setTeachers(response.data);
@@ -136,6 +136,40 @@ const SchoolContextProvider = (prop) => {
     }
   }, [url]);
 
+  const addNewTeacherWithAssignments = useCallback(async ({ teacher, file, schoolLevelId = null, levelClassIds = [] }) => {
+    try {
+      const formData = new FormData();
+
+      // Adjuntar la foto si existe
+      if (file) {
+        formData.append('photo', file);
+      }
+
+      // Adjuntar los datos como strings JSON o valores directos
+      formData.append('teacherData', JSON.stringify(teacher));
+      if (schoolLevelId) {
+        formData.append('schoolLevelId', schoolLevelId);
+      }
+      formData.append('levelClassIds', JSON.stringify(levelClassIds));
+
+      const response = await axios.post(`${url}/api/teacher-classes/teachers-with-classes`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      // Actualizar listas relevantes después de agregar (e.g., teachers y teachersGenders)
+      await fetchTeachers();
+      await fetchTeachersGenders();
+
+      return response.data;
+    } catch (error) {
+      console.error('Error adding new teacher with assignments:', error);
+      throw error;
+    }
+  }, [url, fetchTeachers, fetchTeachersGenders]);
+
+
   const contextValue = {
     genders,
     fetchGenders,
@@ -154,7 +188,7 @@ const SchoolContextProvider = (prop) => {
     fetchTeachers,
     teachersInfo,
     fetchTeachersInfo,
-    
+    addNewTeacherWithAssignments,
   };
 
   return (
