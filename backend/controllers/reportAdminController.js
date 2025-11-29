@@ -238,7 +238,7 @@ async function generateGradeReportsExcel(reportData, res) {
     worksheet.getCell('A2').alignment = { horizontal: 'center' };
 
     worksheet.mergeCells('A3:G3');
-    worksheet.getCell('A3').value = `Total de estudiantes: ${reportData.totalStudents} | Materias: ${reportData.subjects.length}`;
+    worksheet.getCell('A3').value = `Total de estudiantes: ${reportData.totalStudents}`;
     worksheet.getCell('A3').alignment = { horizontal: 'center' };
 
     // Espacio
@@ -251,64 +251,141 @@ async function generateGradeReportsExcel(reportData, res) {
       worksheet.getCell('A6').font = { bold: true, color: { argb: 'FFFF0000' } };
       worksheet.getCell('A6').alignment = { horizontal: 'center' };
     } else {
-      // Headers: Nombre + Cada materia + Promedio General
-      const headers = ['No', 'Nombre Completo', ...reportData.subjects, 'Promedio General'];
-      const headerRow = worksheet.getRow(6);
-      
-      headers.forEach((header, index) => {
-        const cell = headerRow.getCell(index + 1);
-        cell.value = header;
-        cell.font = { bold: true };
-        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6E6FA' }};
-        cell.border = {
-          top: { style: 'thin' },
-          left: { style: 'thin' },
-          bottom: { style: 'thin' },
-          right: { style: 'thin' }
-        };
-        cell.alignment = { horizontal: 'center' };
-      });
+      let currentRow = 6;
 
-      // Datos
-      reportData.reportData.forEach((student, rowIndex) => {
-        const row = worksheet.getRow(7 + rowIndex);
-        
-        // Número
-        row.getCell(1).value = rowIndex + 1;
-        
-        // Nombre completo
-        row.getCell(2).value = student.fullName;
-        
-        // Notas de cada materia
-        reportData.subjects.forEach((subject, subjectIndex) => {
-          const cell = row.getCell(3 + subjectIndex);
-          cell.value = student.subjectAverages[subject] || 'N/A';
-          cell.alignment = { horizontal: 'center' };
-        });
-        
-        // Promedio general
-        const avgCell = row.getCell(3 + reportData.subjects.length);
-        avgCell.value = student.overallAverage;
-        avgCell.alignment = { horizontal: 'center' };
-        
-        // Aplicar bordes a todas las celdas
-        for (let i = 1; i <= headers.length; i++) {
-          const cell = row.getCell(i);
+      // Headers para las columnas de notas
+      const headers = ['Asignatura', ...reportData.partials, 'Promedio Anual'];
+      
+      reportData.reportData.forEach((student, studentIndex) => {
+        // Nombre del estudiante
+        worksheet.mergeCells(`A${currentRow}:G${currentRow}`);
+        const nameCell = worksheet.getCell(`A${currentRow}`);
+        nameCell.value = `${studentIndex + 1}. ${student.fullName}`;
+        nameCell.font = { bold: true, size: 12 };
+        nameCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6F0FA' }};
+        nameCell.alignment = { horizontal: 'left' };
+        currentRow++;
+
+        // Headers de columnas
+        const headerRow = worksheet.getRow(currentRow);
+        headers.forEach((header, colIndex) => {
+          const cell = headerRow.getCell(colIndex + 1);
+          cell.value = header;
+          cell.font = { bold: true };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6E6FA' }};
           cell.border = {
             top: { style: 'thin' },
             left: { style: 'thin' },
             bottom: { style: 'thin' },
             right: { style: 'thin' }
           };
+          cell.alignment = { horizontal: 'center' };
+        });
+        currentRow++;
+
+        // Materias del estudiante
+        if (student.subjects.length === 0) {
+          const noDataRow = worksheet.getRow(currentRow);
+          worksheet.mergeCells(`A${currentRow}:G${currentRow}`);
+          const noDataCell = noDataRow.getCell(1);
+          noDataCell.value = 'No hay calificaciones registradas';
+          noDataCell.font = { italic: true };
+          noDataCell.alignment = { horizontal: 'center' };
+          noDataCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF0F0' }};
+          currentRow++;
+        } else {
+          student.subjects.forEach((subject, subjectIndex) => {
+            const dataRow = worksheet.getRow(currentRow);
+            
+            // Nombre de la asignatura
+            const subjectCell = dataRow.getCell(1);
+            subjectCell.value = subject.subjectName;
+            subjectCell.border = {
+              top: { style: 'thin' },
+              left: { style: 'thin' },
+              bottom: { style: 'thin' },
+              right: { style: 'thin' }
+            };
+
+            // Notas por parcial
+            reportData.partials.forEach((partial, partialIndex) => {
+              const gradeCell = dataRow.getCell(partialIndex + 2);
+              gradeCell.value = subject.partials[partial];
+              gradeCell.border = {
+                top: { style: 'thin' },
+                left: { style: 'thin' },
+                bottom: { style: 'thin' },
+                right: { style: 'thin' }
+              };
+              gradeCell.alignment = { horizontal: 'center' };
+            });
+
+            // Promedio anual de la materia
+            const avgCell = dataRow.getCell(reportData.partials.length + 2);
+            avgCell.value = subject.annualAverage;
+            avgCell.border = {
+              top: { style: 'thin' },
+              left: { style: 'thin' },
+              bottom: { style: 'thin' },
+              right: { style: 'thin' }
+            };
+            avgCell.alignment = { horizontal: 'center' };
+
+            currentRow++;
+          });
+
+          // Fila de promedio general del estudiante
+          const avgRow = worksheet.getRow(currentRow);
+          worksheet.mergeCells(`A${currentRow}:B${currentRow}`);
+          const avgLabelCell = avgRow.getCell(1);
+          avgLabelCell.value = 'Promedio General del Estudiante:';
+          avgLabelCell.font = { bold: true };
+          avgLabelCell.alignment = { horizontal: 'right' };
+          avgLabelCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF0F8FF' }};
+          avgLabelCell.border = {
+            top: { style: 'thin' },
+            left: { style: 'thin' },
+            bottom: { style: 'thin' },
+            right: { style: 'thin' }
+          };
+
+          const avgValueCell = avgRow.getCell(3);
+          avgValueCell.value = student.overallAverage;
+          avgValueCell.font = { bold: true };
+          avgValueCell.alignment = { horizontal: 'center' };
+          avgValueCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF0F8FF' }};
+          avgValueCell.border = {
+            top: { style: 'thin' },
+            left: { style: 'thin' },
+            bottom: { style: 'thin' },
+            right: { style: 'thin' }
+          };
+
+          // Combinar celdas restantes
+          for (let i = 4; i <= headers.length; i++) {
+            const cell = avgRow.getCell(i);
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF0F8FF' }};
+            cell.border = {
+              top: { style: 'thin' },
+              left: { style: 'thin' },
+              bottom: { style: 'thin' },
+              right: { style: 'thin' }
+            };
+          }
+          worksheet.mergeCells(`C${currentRow}:G${currentRow}`);
+
+          currentRow += 2; // Espacio entre estudiantes
         }
       });
 
       // Ajustar columnas
       worksheet.columns = [
-        { width: 8 },  // No
-        { width: 30 }, // Nombre
-        ...reportData.subjects.map(() => ({ width: 15 })), // Cada materia
-        { width: 15 }  // Promedio General
+        { width: 30 },  // Asignatura
+        { width: 15 },  // I P
+        { width: 15 },  // II P
+        { width: 15 },  // III P
+        { width: 15 },  // IV P
+        { width: 20 }   // Promedio Anual
       ];
     }
 
@@ -323,7 +400,6 @@ async function generateGradeReportsExcel(reportData, res) {
   }
 }
 
-// REPORTE DE BOLETINES - PDF (CON MANEJO DE CASOS VACÍOS)
 async function generateGradeReportsPDF(reportData, res) {
   try {
     const doc = new PDFDocument({ margin: 50 });
@@ -337,8 +413,8 @@ async function generateGradeReportsPDF(reportData, res) {
     doc.fontSize(16).font('Helvetica-Bold').text('PRIMER TEMPLO BÍBLICO', { align: 'center' });
     doc.fontSize(14).text('REPORTE DE BOLETINES', { align: 'center' });
     doc.fontSize(10).text(`Grado: ${reportData.grade} | Año: ${reportData.year}`, { align: 'center' });
-    doc.text(`Generado: ${reportData.generatedDate} | Estudiantes: ${reportData.totalStudents} | Materias: ${reportData.subjects.length}`, { align: 'center' });
-    doc.moveDown(1);
+    doc.text(`Generado: ${reportData.generatedDate} | Estudiantes: ${reportData.totalStudents}`, { align: 'center' });
+    doc.moveDown(0.5);
 
     // VERIFICAR SI HAY DATOS
     if (reportData.totalStudents === 0 || reportData.reportData.length === 0) {
@@ -346,75 +422,94 @@ async function generateGradeReportsPDF(reportData, res) {
          .text(reportData.message || 'No hay datos disponibles para los filtros aplicados', { align: 'center' });
       doc.fillColor('black');
     } else {
-      // Tabla
-      let yPosition = doc.y;
-      const pageWidth = 500;
-      const columnWidths = [
-        30,  // No
-        150, // Nombre
-        ...reportData.subjects.map(() => 40), // Cada materia
-        60   // Promedio General
-      ];
+      const startX = 50;
+      const colWidths = [150, 40, 40, 40, 40, 60]; // Asignatura, I P, II P, III P, IV P, Promedio Anual
+      const totalWidth = colWidths.reduce((sum, width) => sum + width, 0);
 
-      // Headers
-      doc.font('Helvetica-Bold').fontSize(8);
-      let xPosition = 50;
-      const headers = ['No', 'Nombre del Estudiante', ...reportData.subjects, 'Promedio Gen.'];
-      
-      headers.forEach((header, i) => {
-        doc.text(header, xPosition, yPosition, { 
-          width: columnWidths[i], 
-          align: 'center' 
-        });
-        xPosition += columnWidths[i];
-      });
-
-      yPosition += 15;
-      doc.moveTo(50, yPosition).lineTo(50 + pageWidth, yPosition).stroke();
-      yPosition += 5;
-
-      // Datos
-      doc.font('Helvetica').fontSize(7);
-      
-      reportData.reportData.forEach((student, index) => {
+      reportData.reportData.forEach((student, studentIndex) => {
         // Verificar si necesita nueva página
-        if (yPosition > 700) {
+        if (doc.y > 650) {
           doc.addPage();
-          yPosition = 50;
-          
-          // Redibujar headers
-          doc.font('Helvetica-Bold').fontSize(8);
-          xPosition = 50;
-          headers.forEach((header, i) => {
-            doc.text(header, xPosition, yPosition, { 
-              width: columnWidths[i], 
-              align: 'center' 
-            });
-            xPosition += columnWidths[i];
-          });
-          yPosition += 15;
-          doc.moveTo(50, yPosition).lineTo(50 + pageWidth, yPosition).stroke();
-          yPosition += 5;
-          doc.font('Helvetica').fontSize(7);
         }
 
-        const rowData = [
-          (index + 1).toString(),
-          student.fullName.length > 25 ? student.fullName.substring(0, 22) + '...' : student.fullName,
-          ...reportData.subjects.map(subject => student.subjectAverages[subject] || 'N/A'),
-          student.overallAverage
-        ];
+        // Nombre del estudiante
+        doc.fontSize(12).font('Helvetica-Bold')
+           .fillColor('black')
+           .text(`${studentIndex + 1}. ${student.fullName}`, startX, doc.y);
+        doc.moveDown(0.3);
 
-        yPosition += 12;
-        xPosition = 50;
-        
-        rowData.forEach((cell, i) => {
-          doc.text(cell, xPosition, yPosition, { 
-            width: columnWidths[i], 
-            align: i === 1 ? 'left' : 'center'
+        // Headers de la tabla
+        const headers = ['Asignatura', 'I P', 'II P', 'III P', 'IV P', 'Promedio Anual'];
+        let currentX = startX;
+        let headerY = doc.y;
+
+        doc.fontSize(8).font('Helvetica-Bold');
+        headers.forEach((header, index) => {
+          doc.text(header, currentX, headerY, { 
+            width: colWidths[index], 
+            align: 'center' 
           });
-          xPosition += columnWidths[i];
+          currentX += colWidths[index];
         });
+
+        // Línea debajo de los headers
+        const lineY = headerY + 12;
+        doc.moveTo(startX, lineY).lineTo(startX + totalWidth, lineY).stroke();
+        doc.y = lineY + 5;
+
+        // Materias del estudiante
+        doc.fontSize(8).font('Helvetica');
+        
+        if (student.subjects.length === 0) {
+          doc.text('No hay calificaciones registradas', startX, doc.y, {
+            width: totalWidth,
+            align: 'center'
+          });
+          doc.y += 15;
+        } else {
+          student.subjects.forEach((subject) => {
+            if (doc.y > 700) {
+              doc.addPage();
+              doc.y = 50;
+            }
+
+            currentX = startX;
+            
+            // Nombre de la asignatura
+            doc.text(subject.subjectName, currentX, doc.y, { 
+              width: colWidths[0], 
+              align: 'left' 
+            });
+            currentX += colWidths[0];
+
+            // Notas por parcial
+            reportData.partials.forEach((partial) => {
+              doc.text(subject.partials[partial].toString(), currentX, doc.y, { 
+                width: colWidths[1], 
+                align: 'center' 
+              });
+              currentX += colWidths[1];
+            });
+
+            // Promedio anual de la materia
+            doc.text(subject.annualAverage.toString(), currentX, doc.y, { 
+              width: colWidths[5], 
+              align: 'center' 
+            });
+
+            doc.y += 12;
+          });
+
+          // Promedio general del estudiante
+          doc.y += 5;
+          doc.fontSize(9).font('Helvetica-Bold');
+          doc.text(`Promedio General del Estudiante: ${student.overallAverage}`, startX, doc.y, {
+            width: totalWidth,
+            align: 'right'
+          });
+        }
+
+        doc.y += 20; // Espacio entre estudiantes
       });
     }
 

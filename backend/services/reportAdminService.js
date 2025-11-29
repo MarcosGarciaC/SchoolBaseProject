@@ -1,6 +1,6 @@
 import supabase from '../config/db.js'
 
-// --- REPORTE DE BOLETINES (por alumno o por grado) ---
+// --- REPORTE DE BOLETINES (ESTRUCTURA POR ESTUDIANTE Y MATERIAS) ---
 export async function getGradeReports(filters = {}) {
   try {
     console.log('🔍 getGradeReports llamado con:', filters);
@@ -53,6 +53,7 @@ export async function getGradeReports(filters = {}) {
           grade: grade || 'Todos los grados',
           year: year || new Date().getFullYear().toString(),
           subjects: [],
+          partials: ['I P', 'II P', 'III P', 'IV P'],
           totalStudents: 0,
           reportData: [],
           generatedDate: new Date().toLocaleDateString('es-ES'),
@@ -84,6 +85,7 @@ export async function getGradeReports(filters = {}) {
         grade: grade || 'Todos los grados',
         year: year || new Date().getFullYear().toString(),
         subjects: [],
+        partials: ['I P', 'II P', 'III P', 'IV P'],
         totalStudents: 0,
         reportData: [],
         generatedDate: new Date().toLocaleDateString('es-ES'),
@@ -116,7 +118,7 @@ export async function getGradeReports(filters = {}) {
 
     console.log('👤 Estudiantes encontrados:', studentsData?.length || 0);
 
-    // Obtener notas - CON MÁS DETALLES PARA DEBUGGING
+    // Obtener notas - CON INFORMACIÓN DE PARCIALES
     const { data: gradesData, error: gradesError } = await supabase
       .from('grades')
       .select(`
@@ -141,127 +143,17 @@ export async function getGradeReports(filters = {}) {
 
     console.log('📊 Notas encontradas:', gradesData?.length || 0);
 
-    // VERIFICACIÓN CRÍTICA: Si hay estudiantes pero no hay notas
-    if (!gradesData || gradesData.length === 0) {
-      console.log('⚠️ Se encontraron estudiantes pero NO hay notas registradas');
-      
-      // Procesar estudiantes sin notas
-      const reportDataWithoutGrades = tuitionData.map(tuition => {
-        const student = studentsData.find(s => s.studentid === tuition.studentid);
-        
-        if (!student) {
-          console.warn(`⚠️ No se encontró estudiante para studentid: ${tuition.studentid}`);
-          return null;
-        }
-
-        const fullName = [
-          student.first_name,
-          student.middle_name,
-          student.last_name,
-          student.second_last_name
-        ].filter(Boolean).map(n => n.trim()).join(' ');
-
-        const currentGrade = tuition.school_levels;
-
-        return {
-          studentId: student.studentid,
-          fullName,
-          currentGrade: currentGrade ? `${currentGrade.grade} - ${currentGrade.level}` : 'N/A',
-          enrollmentYear: tuition.tuition_date ? new Date(tuition.tuition_date).getFullYear() : 'N/A',
-          subjectAverages: {}, // Vacío porque no hay notas
-          subjectGrades: {},   // Vacío porque no hay notas
-          overallAverage: 'N/A',
-          totalSubjects: 0,
-          subjectsWithGrades: 0,
-          _debug: {
-            studentTuitionId: tuition.student_tuitionid,
-            totalStudentGrades: 0,
-            uniqueSubjectsCount: 0,
-            hasGrades: false
-          }
-        };
-      }).filter(Boolean);
-
-      return {
-        grade: grade || 'Todos los grados',
-        year: year || new Date().getFullYear().toString(),
-        subjects: [],
-        totalStudents: reportDataWithoutGrades.length,
-        reportData: reportDataWithoutGrades,
-        generatedDate: new Date().toLocaleDateString('es-ES'),
-        message: 'Se encontraron estudiantes pero no hay notas registradas para este grado/año'
-      };
-    }
-
-    // VERIFICACIÓN: Mostrar detalles de las notas para debugging
-    console.log('🔍 Detalles de notas encontradas:');
-    gradesData.forEach((grade, index) => {
-      console.log(`  ${index + 1}. StudentTuitionID: ${grade.student_tuitionid}, Materia: ${grade.level_classes?.class_name || 'N/A'}, Nota: ${grade.grade}`);
-    });
-
-    // Obtener todas las materias únicas para este grado - CON MEJOR VALIDACIÓN
+    // Obtener todas las materias únicas para este grado
     const validGrades = gradesData.filter(grade => grade.level_classes?.class_name);
     console.log('📚 Notas válidas (con clase):', validGrades.length);
 
     const uniqueSubjects = [...new Set(validGrades.map(grade => grade.level_classes.class_name))].sort();
     console.log('📚 Materias únicas encontradas:', uniqueSubjects);
 
-    // VERIFICACIÓN CRÍTICA: Si hay notas pero no se pueden mapear a materias
-    if (uniqueSubjects.length === 0) {
-      console.log('⚠️ Se encontraron notas pero NO se pudieron identificar las materias (level_classes es null)');
-      
-      const reportDataWithoutSubjects = tuitionData.map(tuition => {
-        const student = studentsData.find(s => s.studentid === tuition.studentid);
-        
-        if (!student) return null;
+    // Definir parciales estándar
+    const standardPartials = ['I P', 'II P', 'III P', 'IV P'];
 
-        const fullName = [
-          student.first_name,
-          student.middle_name,
-          student.last_name,
-          student.second_last_name
-        ].filter(Boolean).map(n => n.trim()).join(' ');
-
-        const currentGrade = tuition.school_levels;
-
-        // Contar notas del estudiante aunque no tengan materia asignada
-        const studentGrades = gradesData.filter(grade => 
-          grade.student_tuitionid === tuition.student_tuitionid
-        );
-
-        return {
-          studentId: student.studentid,
-          fullName,
-          currentGrade: currentGrade ? `${currentGrade.grade} - ${currentGrade.level}` : 'N/A',
-          enrollmentYear: tuition.tuition_date ? new Date(tuition.tuition_date).getFullYear() : 'N/A',
-          subjectAverages: { 'Notas sin materia asignada': `${studentGrades.length} notas` },
-          subjectGrades: {},
-          overallAverage: 'N/A',
-          totalSubjects: 0,
-          subjectsWithGrades: 0,
-          _debug: {
-            studentTuitionId: tuition.student_tuitionid,
-            totalStudentGrades: studentGrades.length,
-            uniqueSubjectsCount: 0,
-            hasGrades: true,
-            gradesWithoutSubjects: studentGrades.length
-          }
-        };
-      }).filter(Boolean);
-
-      return {
-        grade: grade || 'Todos los grados',
-        year: year || new Date().getFullYear().toString(),
-        subjects: ['Notas sin materia asignada'],
-        totalStudents: reportDataWithoutSubjects.length,
-        reportData: reportDataWithoutSubjects,
-        generatedDate: new Date().toLocaleDateString('es-ES'),
-        message: 'Se encontraron notas pero no están asociadas a materias específicas'
-      };
-    }
-
-    // ... el resto del código original para procesar datos CON notas y materias ...
-    // Procesar datos para el reporte (solo si hay notas y materias válidas)
+    // Procesar datos para el reporte con nueva estructura
     const reportData = tuitionData.map(tuition => {
       const student = studentsData.find(s => s.studentid === tuition.studentid);
       
@@ -286,45 +178,63 @@ export async function getGradeReports(filters = {}) {
 
       console.log(`📝 Estudiante ${fullName}: ${studentGrades.length} notas encontradas`);
 
-      // Calcular promedio por materia
-      const subjectAverages = {};
-      const subjectGrades = {};
+      // Calcular notas por materia para cada parcial
+      const studentSubjects = [];
 
       uniqueSubjects.forEach(subject => {
-        const subjectNotes = studentGrades.filter(grade => 
-          grade.level_classes?.class_name === subject
-        );
+        const subjectData = {
+          subjectName: subject,
+          partials: {},
+          annualAverage: 'N/A'
+        };
 
-        if (subjectNotes.length > 0) {
-          const validGrades = subjectNotes.filter(g => g.grade !== null && g.grade_max > 0);
-          if (validGrades.length > 0) {
-            const average = validGrades.reduce((sum, g) => sum + (g.grade / g.grade_max * 100), 0) / validGrades.length;
-            subjectAverages[subject] = average.toFixed(1) + '%';
-            
-            subjectGrades[subject] = subjectNotes.map(grade => ({
-              type: grade.evaluation_type,
-              grade: grade.grade,
-              max: grade.grade_max,
-              percentage: grade.grade_max > 0 ? ((grade.grade / grade.grade_max) * 100).toFixed(1) + '%' : 'N/A',
-              cut: grade.evaluative_cut
-            }));
-          } else {
-            subjectAverages[subject] = 'N/A';
-            subjectGrades[subject] = [];
+        // Inicializar todos los parciales con 'N/A'
+        standardPartials.forEach(partial => {
+          subjectData.partials[partial] = 'N/A';
+        });
+
+        // Procesar notas por parcial para esta materia
+        let hasGrades = false;
+        const partialGrades = [];
+
+        standardPartials.forEach(partial => {
+          const partialNotes = studentGrades.filter(grade => 
+            grade.level_classes?.class_name === subject && 
+            grade.evaluative_cut === partial
+          );
+
+          if (partialNotes.length > 0) {
+            // Calcular promedio del parcial para esta materia
+            const validGrades = partialNotes.filter(g => g.grade !== null && g.grade_max > 0);
+            if (validGrades.length > 0) {
+              const average = validGrades.reduce((sum, g) => sum + (g.grade / g.grade_max * 100), 0) / validGrades.length;
+              const roundedAverage = Math.round(average);
+              subjectData.partials[partial] = roundedAverage;
+              partialGrades.push(roundedAverage);
+              hasGrades = true;
+            }
           }
-        } else {
-          subjectAverages[subject] = 'N/A';
-          subjectGrades[subject] = [];
+        });
+
+        // Calcular promedio anual de la materia
+        if (partialGrades.length > 0) {
+          subjectData.annualAverage = Math.round(
+            partialGrades.reduce((sum, grade) => sum + grade, 0) / partialGrades.length
+          );
+        }
+
+        if (hasGrades) {
+          studentSubjects.push(subjectData);
         }
       });
 
-      // Calcular promedio general
-      const allValidAverages = Object.values(subjectAverages)
-        .filter(avg => avg !== 'N/A')
-        .map(avg => parseFloat(avg));
+      // Calcular promedio general del estudiante
+      const validAnnualAverages = studentSubjects
+        .map(subject => subject.annualAverage)
+        .filter(avg => avg !== 'N/A' && typeof avg === 'number');
 
-      const overallAverage = allValidAverages.length > 0 
-        ? (allValidAverages.reduce((sum, avg) => sum + parseFloat(avg), 0) / allValidAverages.length).toFixed(1) + '%'
+      const overallAverage = validAnnualAverages.length > 0 
+        ? Math.round(validAnnualAverages.reduce((sum, avg) => sum + avg, 0) / validAnnualAverages.length)
         : 'N/A';
 
       return {
@@ -332,17 +242,13 @@ export async function getGradeReports(filters = {}) {
         fullName,
         currentGrade: currentGrade ? `${currentGrade.grade} - ${currentGrade.level}` : 'N/A',
         enrollmentYear: tuition.tuition_date ? new Date(tuition.tuition_date).getFullYear() : 'N/A',
-        subjectAverages,
-        subjectGrades,
+        subjects: studentSubjects,
         overallAverage,
-        totalSubjects: uniqueSubjects.length,
-        subjectsWithGrades: Object.values(subjectAverages).filter(avg => avg !== 'N/A').length,
+        totalSubjects: studentSubjects.length,
         _debug: {
           studentTuitionId: tuition.student_tuitionid,
           totalStudentGrades: studentGrades.length,
-          uniqueSubjectsCount: uniqueSubjects.length,
-          hasGrades: studentGrades.length > 0,
-          gradesWithSubjects: studentGrades.filter(g => g.level_classes?.class_name).length
+          hasGrades: studentGrades.length > 0
         }
       };
     }).filter(Boolean);
@@ -350,7 +256,7 @@ export async function getGradeReports(filters = {}) {
     const reportWithGradeInfo = {
       grade: grade || 'Todos los grados',
       year: year || new Date().getFullYear().toString(),
-      subjects: uniqueSubjects,
+      partials: standardPartials,
       totalStudents: reportData.length,
       reportData: reportData,
       generatedDate: new Date().toLocaleDateString('es-ES'),
@@ -360,9 +266,9 @@ export async function getGradeReports(filters = {}) {
     console.log('📋 RESUMEN FINAL - Reporte de boletines:');
     console.log(`• Grado: ${reportWithGradeInfo.grade}`);
     console.log(`• Año: ${reportWithGradeInfo.year}`);
-    console.log(`• Materias: ${uniqueSubjects.join(', ')}`);
+    console.log(`• Parciales: ${standardPartials.join(', ')}`);
     console.log(`• Total estudiantes: ${reportData.length}`);
-    console.log(`• Estudiantes con datos: ${reportData.filter(s => s.subjectsWithGrades > 0).length}`);
+    console.log(`• Estudiantes con datos: ${reportData.filter(s => s.totalSubjects > 0).length}`);
     console.log(`• Mensaje: ${reportWithGradeInfo.message}`);
     
     return reportWithGradeInfo;
