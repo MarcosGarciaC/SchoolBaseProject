@@ -136,41 +136,45 @@ const SchoolContextProvider = (prop) => {
     }
   }, [url]);
 
- const addNewTeacherWithAssignments = useCallback(async ({ 
-  teacher, 
-  file, 
-  homeroomLevelId = null,  // Cambia el nombre aquí
-  levelClassIds = [] 
-}) => {
-  try {
-    // El backend espera JSON en req.body (no multipart) para esta ruta.
-    // Enviar payload como JSON: { teacherData, schoolLevelId, levelClassIds }
-    const payload = {
-      teacherData: teacher,
-      schoolLevelId: homeroomLevelId || null,
-      levelClassIds: levelClassIds || []
-    };
+  const addNewTeacherWithAssignments = useCallback(async ({
+    teacher,
+    file,
+    homeroomLevelId = null,  // Cambia el nombre aquí
+    levelClassIds = []
+  }) => {
+    try {
+      // El backend espera JSON en req.body (no multipart) para esta ruta.
+      // Enviar payload como JSON: { teacherData, schoolLevelId, levelClassIds }
+      const payload = {
+        teacherData: teacher,
+        schoolLevelId: homeroomLevelId || null,
+        levelClassIds: levelClassIds || []
+      };
 
-    const response = await axios.post(
-      `${url}/api/teacher-classes/teachers-with-classes`,
-      payload,
-      {
-        headers: {
-          'Content-Type': 'application/json'
+      const response = await axios.post(
+        `${url}/api/teacher-classes/teachers-with-classes`,
+        payload,
+        {
+          headers: {
+            'Content-Type': 'application/json'
+          }
         }
-      }
-    );
+      );
 
-    await fetchTeachers();
-    await fetchTeachersGenders();
+      await fetchTeachers();
+      await fetchTeachersGenders();
 
-    return response.data;
-  } catch (error) {
-    console.error('Error adding new teacher with assignments:', error);
-    throw error;
-  }
-}, [url, fetchTeachers, fetchTeachersGenders]);
+      return response.data;
+    } catch (error) {
+      console.error('Error adding new teacher with assignments:', error);
+      throw error;
+    }
+  }, [url, fetchTeachers, fetchTeachersGenders]);
 
+  const [debtors, setDebtors] = useEffect([]);
+  const fetchDebtors = useCallback(async (yearFilter, gradeFilter, statusFilter)=>{
+
+  }, [url])
 
   const contextValue = {
     genders,
