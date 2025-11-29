@@ -48,10 +48,11 @@ export async function generateGradeReports(req, res) {
 export async function generateStudentsTutorsReport(req, res) {
   try {
     const { format } = req.params;
+    const { grade, year } = req.query;
     
-    console.log('🎯 generateStudentsTutorsReport llamado con:', { format });
+    console.log('🎯 generateStudentsTutorsReport llamado con:', { format, grade, year });
     
-    const filters = { format };
+    const filters = { grade, year, format };
     const reportData = await getStudentsTutorsReport(filters);
     
     if (format === 'excel') {
@@ -226,75 +227,90 @@ async function generateGradeReportsExcel(reportData, res) {
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet('Boletines');
 
-    // Información del reporte
-    worksheet.mergeCells('A1:F1');
+    // Información del reporte en encabezado
+    worksheet.mergeCells('A1:G1');
     worksheet.getCell('A1').value = 'PRIMER TEMPLO BÍBLICO - REPORTE DE BOLETINES';
     worksheet.getCell('A1').font = { bold: true, size: 16 };
     worksheet.getCell('A1').alignment = { horizontal: 'center' };
 
-    worksheet.mergeCells('A2:F2');
-    worksheet.getCell('A2').value = `Generado el: ${new Date().toLocaleDateString('es-ES')}`;
+    worksheet.mergeCells('A2:G2');
+    worksheet.getCell('A2').value = `Grado: ${reportData.grade} | Año: ${reportData.year} | Generado: ${reportData.generatedDate}`;
     worksheet.getCell('A2').alignment = { horizontal: 'center' };
 
-    worksheet.mergeCells('A3:F3');
-    worksheet.getCell('A3').value = `Total de estudiantes: ${reportData.length}`;
+    worksheet.mergeCells('A3:G3');
+    worksheet.getCell('A3').value = `Total de estudiantes: ${reportData.totalStudents} | Materias: ${reportData.subjects.length}`;
     worksheet.getCell('A3').alignment = { horizontal: 'center' };
 
     // Espacio
     worksheet.getRow(5).height = 5;
 
-    // Headers (SIN ID)
-    const headers = ['Nombre Completo', 'Grado Actual', 'Año Matrícula', 'Promedio General', 'Total Notas', 'Cortes Evaluativos'];
-    const headerRow = worksheet.getRow(6);
-    
-    headers.forEach((header, index) => {
-      const cell = headerRow.getCell(index + 1);
-      cell.value = header;
-      cell.font = { bold: true };
-      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6E6FA' }};
-      cell.border = {
-        top: { style: 'thin' },
-        left: { style: 'thin' },
-        bottom: { style: 'thin' },
-        right: { style: 'thin' }
-      };
-      cell.alignment = { horizontal: 'center' };
-    });
-
-    // Datos (SIN ID)
-    reportData.forEach((student, rowIndex) => {
-      const row = worksheet.getRow(7 + rowIndex);
-      const rowData = [
-        student.fullName,
-        student.currentGrade,
-        student.enrollmentYear,
-        student.averageGrade,
-        student.totalGrades,
-        student.evaluativeCuts.map(cut => `${cut.cut}: ${cut.grade}`).join(', ')
-      ];
+    // VERIFICAR SI HAY DATOS
+    if (reportData.totalStudents === 0 || reportData.reportData.length === 0) {
+      worksheet.mergeCells('A6:G6');
+      worksheet.getCell('A6').value = reportData.message || 'No hay datos disponibles para los filtros aplicados';
+      worksheet.getCell('A6').font = { bold: true, color: { argb: 'FFFF0000' } };
+      worksheet.getCell('A6').alignment = { horizontal: 'center' };
+    } else {
+      // Headers: Nombre + Cada materia + Promedio General
+      const headers = ['No', 'Nombre Completo', ...reportData.subjects, 'Promedio General'];
+      const headerRow = worksheet.getRow(6);
       
-      rowData.forEach((value, colIndex) => {
-        const cell = row.getCell(colIndex + 1);
-        cell.value = value;
+      headers.forEach((header, index) => {
+        const cell = headerRow.getCell(index + 1);
+        cell.value = header;
+        cell.font = { bold: true };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6E6FA' }};
         cell.border = {
           top: { style: 'thin' },
           left: { style: 'thin' },
           bottom: { style: 'thin' },
           right: { style: 'thin' }
         };
+        cell.alignment = { horizontal: 'center' };
+      });
+
+      // Datos
+      reportData.reportData.forEach((student, rowIndex) => {
+        const row = worksheet.getRow(7 + rowIndex);
         
-        // Centrar algunas columnas
-        if ([2, 3, 4].includes(colIndex)) {
+        // Número
+        row.getCell(1).value = rowIndex + 1;
+        
+        // Nombre completo
+        row.getCell(2).value = student.fullName;
+        
+        // Notas de cada materia
+        reportData.subjects.forEach((subject, subjectIndex) => {
+          const cell = row.getCell(3 + subjectIndex);
+          cell.value = student.subjectAverages[subject] || 'N/A';
           cell.alignment = { horizontal: 'center' };
+        });
+        
+        // Promedio general
+        const avgCell = row.getCell(3 + reportData.subjects.length);
+        avgCell.value = student.overallAverage;
+        avgCell.alignment = { horizontal: 'center' };
+        
+        // Aplicar bordes a todas las celdas
+        for (let i = 1; i <= headers.length; i++) {
+          const cell = row.getCell(i);
+          cell.border = {
+            top: { style: 'thin' },
+            left: { style: 'thin' },
+            bottom: { style: 'thin' },
+            right: { style: 'thin' }
+          };
         }
       });
-    });
 
-    // Ajustar columnas (SIN ID)
-    worksheet.columns = [
-      { width: 30 }, { width: 20 }, { width: 15 }, 
-      { width: 15 }, { width: 12 }, { width: 40 }
-    ];
+      // Ajustar columnas
+      worksheet.columns = [
+        { width: 8 },  // No
+        { width: 30 }, // Nombre
+        ...reportData.subjects.map(() => ({ width: 15 })), // Cada materia
+        { width: 15 }  // Promedio General
+      ];
+    }
 
     const buffer = await workbook.xlsx.writeBuffer();
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -307,7 +323,7 @@ async function generateGradeReportsExcel(reportData, res) {
   }
 }
 
-// REPORTE DE BOLETINES - PDF (SIN ID)
+// REPORTE DE BOLETINES - PDF (CON MANEJO DE CASOS VACÍOS)
 async function generateGradeReportsPDF(reportData, res) {
   try {
     const doc = new PDFDocument({ margin: 50 });
@@ -320,36 +336,87 @@ async function generateGradeReportsPDF(reportData, res) {
     // Encabezado
     doc.fontSize(16).font('Helvetica-Bold').text('PRIMER TEMPLO BÍBLICO', { align: 'center' });
     doc.fontSize(14).text('REPORTE DE BOLETINES', { align: 'center' });
-    doc.fontSize(10).text(`Generado el: ${new Date().toLocaleDateString('es-ES')}`, { align: 'center' });
-    doc.text(`Total de estudiantes: ${reportData.length}`, { align: 'center' });
+    doc.fontSize(10).text(`Grado: ${reportData.grade} | Año: ${reportData.year}`, { align: 'center' });
+    doc.text(`Generado: ${reportData.generatedDate} | Estudiantes: ${reportData.totalStudents} | Materias: ${reportData.subjects.length}`, { align: 'center' });
     doc.moveDown(1);
 
-    doc.fontSize(10).font('Helvetica');
-    
-    reportData.forEach((student, index) => {
-      // Verificar si necesita nueva página
-      if (index > 0 && doc.y > 700) {
-        doc.addPage();
-        doc.fontSize(10);
-      }
+    // VERIFICAR SI HAY DATOS
+    if (reportData.totalStudents === 0 || reportData.reportData.length === 0) {
+      doc.fontSize(12).font('Helvetica-Bold').fillColor('red')
+         .text(reportData.message || 'No hay datos disponibles para los filtros aplicados', { align: 'center' });
+      doc.fillColor('black');
+    } else {
+      // Tabla
+      let yPosition = doc.y;
+      const pageWidth = 500;
+      const columnWidths = [
+        30,  // No
+        150, // Nombre
+        ...reportData.subjects.map(() => 40), // Cada materia
+        60   // Promedio General
+      ];
 
-      // Información del estudiante (SIN ID)
-      doc.font('Helvetica-Bold').text(`${student.fullName}`);
-      doc.font('Helvetica').text(`Grado: ${student.currentGrade} - Año matrícula: ${student.enrollmentYear}`);
-      doc.text(`Promedio general: ${student.averageGrade} - Total de notas: ${student.totalGrades}`);
+      // Headers
+      doc.font('Helvetica-Bold').fontSize(8);
+      let xPosition = 50;
+      const headers = ['No', 'Nombre del Estudiante', ...reportData.subjects, 'Promedio Gen.'];
       
-      // Cortes evaluativos
-      if (student.evaluativeCuts.length > 0) {
-        doc.text('Cortes evaluativos:');
-        student.evaluativeCuts.forEach(cut => {
-          doc.text(`  • ${cut.cut}: ${cut.grade} - ${cut.className}`, { indent: 20 });
+      headers.forEach((header, i) => {
+        doc.text(header, xPosition, yPosition, { 
+          width: columnWidths[i], 
+          align: 'center' 
         });
-      }
+        xPosition += columnWidths[i];
+      });
+
+      yPosition += 15;
+      doc.moveTo(50, yPosition).lineTo(50 + pageWidth, yPosition).stroke();
+      yPosition += 5;
+
+      // Datos
+      doc.font('Helvetica').fontSize(7);
       
-      doc.moveDown(0.8);
-      doc.moveTo(50, doc.y).lineTo(550, doc.y).stroke();
-      doc.moveDown(0.5);
-    });
+      reportData.reportData.forEach((student, index) => {
+        // Verificar si necesita nueva página
+        if (yPosition > 700) {
+          doc.addPage();
+          yPosition = 50;
+          
+          // Redibujar headers
+          doc.font('Helvetica-Bold').fontSize(8);
+          xPosition = 50;
+          headers.forEach((header, i) => {
+            doc.text(header, xPosition, yPosition, { 
+              width: columnWidths[i], 
+              align: 'center' 
+            });
+            xPosition += columnWidths[i];
+          });
+          yPosition += 15;
+          doc.moveTo(50, yPosition).lineTo(50 + pageWidth, yPosition).stroke();
+          yPosition += 5;
+          doc.font('Helvetica').fontSize(7);
+        }
+
+        const rowData = [
+          (index + 1).toString(),
+          student.fullName.length > 25 ? student.fullName.substring(0, 22) + '...' : student.fullName,
+          ...reportData.subjects.map(subject => student.subjectAverages[subject] || 'N/A'),
+          student.overallAverage
+        ];
+
+        yPosition += 12;
+        xPosition = 50;
+        
+        rowData.forEach((cell, i) => {
+          doc.text(cell, xPosition, yPosition, { 
+            width: columnWidths[i], 
+            align: i === 1 ? 'left' : 'center'
+          });
+          xPosition += columnWidths[i];
+        });
+      });
+    }
 
     doc.end();
   } catch (error) {
@@ -358,81 +425,92 @@ async function generateGradeReportsPDF(reportData, res) {
   }
 }
 
-// REPORTE DE ESTUDIANTES Y TUTORES - EXCEL (SIN ID)
+// REPORTE DE ESTUDIANTES Y TUTORES - EXCEL (NUEVO FORMATO)
 async function generateStudentsTutorsExcel(reportData, res) {
   try {
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet('Estudiantes y Tutores');
 
-    // Información del reporte
-    worksheet.mergeCells('A1:G1');
+    // Información del reporte en encabezado
+    worksheet.mergeCells('A1:F1');
     worksheet.getCell('A1').value = 'PRIMER TEMPLO BÍBLICO - REPORTE DE ESTUDIANTES Y TUTORES';
     worksheet.getCell('A1').font = { bold: true, size: 16 };
     worksheet.getCell('A1').alignment = { horizontal: 'center' };
 
-    worksheet.mergeCells('A2:G2');
-    worksheet.getCell('A2').value = `Generado el: ${new Date().toLocaleDateString('es-ES')}`;
+    worksheet.mergeCells('A2:F2');
+    worksheet.getCell('A2').value = `Grado: ${reportData.grade} | Año: ${reportData.year} | Generado: ${reportData.generatedDate}`;
     worksheet.getCell('A2').alignment = { horizontal: 'center' };
 
-    worksheet.mergeCells('A3:G3');
-    worksheet.getCell('A3').value = `Total de estudiantes: ${reportData.length}`;
+    worksheet.mergeCells('A3:F3');
+    worksheet.getCell('A3').value = `Total de estudiantes: ${reportData.totalStudents}`;
     worksheet.getCell('A3').alignment = { horizontal: 'center' };
 
     // Espacio
     worksheet.getRow(5).height = 5;
 
-    // Headers (SIN ID)
-    const headers = ['Nombre Estudiante', 'Género', 'Fecha Nac.', 'Teléfono', 'Tutores', 'Años Matrícula', 'Grado Actual'];
-    const headerRow = worksheet.getRow(6);
-    
-    headers.forEach((header, index) => {
-      const cell = headerRow.getCell(index + 1);
-      cell.value = header;
-      cell.font = { bold: true };
-      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6F0FA' }};
-      cell.border = {
-        top: { style: 'thin' },
-        left: { style: 'thin' },
-        bottom: { style: 'thin' },
-        right: { style: 'thin' }
-      };
-      cell.alignment = { horizontal: 'center' };
-    });
-
-    // Datos (SIN ID)
-    reportData.forEach((student, rowIndex) => {
-      const row = worksheet.getRow(7 + rowIndex);
-      const rowData = [
-        student.fullName,
-        student.gender,
-        formatDate(student.birthDate),
-        student.phone,
-        student.tutors.map(t => `${t.fullName} (${t.relationship})`).join('; '),
-        student.enrollmentYears.join(', '),
-        student.currentGrade
-      ];
+    // VERIFICAR SI HAY DATOS
+    if (reportData.totalStudents === 0 || reportData.reportData.length === 0) {
+      worksheet.mergeCells('A6:F6');
+      worksheet.getCell('A6').value = reportData.message || 'No hay datos disponibles para los filtros aplicados';
+      worksheet.getCell('A6').font = { bold: true, color: { argb: 'FFFF0000' } };
+      worksheet.getCell('A6').alignment = { horizontal: 'center' };
+    } else {
+      // Headers (sin Grado Actual y Años Matrícula como columnas separadas)
+      const headers = ['No', 'Nombre Estudiante', 'Género', 'Fecha Nac.', 'Teléfono', 'Tutores'];
+      const headerRow = worksheet.getRow(6);
       
-      rowData.forEach((value, colIndex) => {
-        const cell = row.getCell(colIndex + 1);
-        cell.value = value;
+      headers.forEach((header, index) => {
+        const cell = headerRow.getCell(index + 1);
+        cell.value = header;
+        cell.font = { bold: true };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6F0FA' }};
         cell.border = {
           top: { style: 'thin' },
           left: { style: 'thin' },
           bottom: { style: 'thin' },
           right: { style: 'thin' }
         };
-        
-        if ([1].includes(colIndex)) {
-          cell.alignment = { horizontal: 'center' };
-        }
+        cell.alignment = { horizontal: 'center' };
       });
-    });
 
-    // Ajustar columnas (SIN ID)
-    worksheet.columns = [
-      { width: 30 }, { width: 10 }, { width: 12 },
-      { width: 15 }, { width: 35 }, { width: 20 }, { width: 20 }
-    ];
+      // Datos
+      reportData.reportData.forEach((student, rowIndex) => {
+        const row = worksheet.getRow(7 + rowIndex);
+        const rowData = [
+          rowIndex + 1,
+          student.fullName,
+          student.gender,
+          formatDate(student.birthDate),
+          student.phone,
+          student.tutors.map(t => `${t.fullName} (${t.relationship})`).join('; ')
+        ];
+        
+        rowData.forEach((value, colIndex) => {
+          const cell = row.getCell(colIndex + 1);
+          cell.value = value;
+          cell.border = {
+            top: { style: 'thin' },
+            left: { style: 'thin' },
+            bottom: { style: 'thin' },
+            right: { style: 'thin' }
+          };
+          
+          if ([0, 2, 3].includes(colIndex)) {
+            cell.alignment = { horizontal: 'center' };
+          }
+        });
+      });
+
+      // Ajustar columnas
+      worksheet.columns = [
+        { width: 8 },   // No
+        { width: 30 },  // Nombre Estudiante
+        { width: 10 },  // Género
+        { width: 12 },  // Fecha Nac.
+        { width: 15 },  // Teléfono
+        { width: 40 }   // Tutores
+      ];
+    }
 
     const buffer = await workbook.xlsx.writeBuffer();
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -445,7 +523,7 @@ async function generateStudentsTutorsExcel(reportData, res) {
   }
 }
 
-// REPORTE DE ESTUDIANTES Y TUTORES - PDF
+// REPORTE DE ESTUDIANTES Y TUTORES - PDF (NUEVO FORMATO)
 async function generateStudentsTutorsPDF(reportData, res) {
   try {
     const doc = new PDFDocument({ margin: 50 });
@@ -458,40 +536,82 @@ async function generateStudentsTutorsPDF(reportData, res) {
     // Encabezado
     doc.fontSize(16).font('Helvetica-Bold').text('PRIMER TEMPLO BÍBLICO', { align: 'center' });
     doc.fontSize(14).text('REPORTE DE ESTUDIANTES Y TUTORES', { align: 'center' });
-    doc.fontSize(10).text(`Generado el: ${new Date().toLocaleDateString('es-ES')}`, { align: 'center' });
-    doc.text(`Total de estudiantes: ${reportData.length}`, { align: 'center' });
+    doc.fontSize(10).text(`Grado: ${reportData.grade} | Año: ${reportData.year}`, { align: 'center' });
+    doc.text(`Generado: ${reportData.generatedDate} | Total estudiantes: ${reportData.totalStudents}`, { align: 'center' });
     doc.moveDown(1);
 
-    doc.fontSize(10).font('Helvetica');
-    
-    reportData.forEach((student, index) => {
-      if (index > 0 && doc.y > 650) {
-        doc.addPage();
-        doc.fontSize(10);
-      }
+    // VERIFICAR SI HAY DATOS
+    if (reportData.totalStudents === 0 || reportData.reportData.length === 0) {
+      doc.fontSize(12).font('Helvetica-Bold').fillColor('red')
+         .text(reportData.message || 'No hay datos disponibles para los filtros aplicados', { align: 'center' });
+      doc.fillColor('black');
+    } else {
+      // Tabla
+      let yPosition = doc.y;
+      const columnWidths = [30, 120, 50, 60, 70, 120]; // Ajustado para nueva estructura
 
-      doc.font('Helvetica-Bold').text(`${student.fullName}`, { continued: true });
-      doc.font('Helvetica').text(` - ID: ${student.studentId}`);
-      doc.text(`Género: ${student.gender} - Fecha nacimiento: ${formatDate(student.birthDate)}`);
-      doc.text(`Teléfono: ${student.phone}`);
-      doc.text(`Grado actual: ${student.currentGrade}`);
-      doc.text(`Años de matrícula: ${student.enrollmentYears.join(', ')}`);
+      // Headers
+      doc.font('Helvetica-Bold').fontSize(8);
+      let xPosition = 50;
+      const headers = ['No', 'Nombre Estudiante', 'Género', 'Fecha Nac.', 'Teléfono', 'Tutores'];
       
-      // Tutores
-      if (student.tutors.length > 0) {
-        doc.text('Tutores:');
-        student.tutors.forEach(tutor => {
-          doc.text(`  • ${tutor.fullName} - ${tutor.relationship}`, { indent: 20 });
-          doc.text(`    Tel: ${tutor.phone} - Email: ${tutor.email || 'N/A'}`, { indent: 20 });
+      headers.forEach((header, i) => {
+        doc.text(header, xPosition, yPosition, { 
+          width: columnWidths[i], 
+          align: 'center' 
         });
-      } else {
-        doc.text('Tutores: No registrados');
-      }
+        xPosition += columnWidths[i];
+      });
+
+      yPosition += 15;
+      doc.moveTo(50, yPosition).lineTo(50 + 450, yPosition).stroke();
+      yPosition += 5;
+
+      // Datos
+      doc.font('Helvetica').fontSize(7);
       
-      doc.moveDown(0.8);
-      doc.moveTo(50, doc.y).lineTo(550, doc.y).stroke();
-      doc.moveDown(0.5);
-    });
+      reportData.reportData.forEach((student, index) => {
+        if (yPosition > 700) {
+          doc.addPage();
+          yPosition = 50;
+          
+          // Redibujar headers
+          doc.font('Helvetica-Bold').fontSize(8);
+          xPosition = 50;
+          headers.forEach((header, i) => {
+            doc.text(header, xPosition, yPosition, { 
+              width: columnWidths[i], 
+              align: 'center' 
+            });
+            xPosition += columnWidths[i];
+          });
+          yPosition += 15;
+          doc.moveTo(50, yPosition).lineTo(50 + 450, yPosition).stroke();
+          yPosition += 5;
+          doc.font('Helvetica').fontSize(7);
+        }
+
+        const rowData = [
+          (index + 1).toString(),
+          student.fullName.length > 20 ? student.fullName.substring(0, 17) + '...' : student.fullName,
+          student.gender,
+          formatDate(student.birthDate),
+          student.phone,
+          student.tutors.map(t => `${t.fullName} (${t.relationship})`).join(', ')
+        ];
+
+        yPosition += 12;
+        xPosition = 50;
+        
+        rowData.forEach((cell, i) => {
+          doc.text(cell, xPosition, yPosition, { 
+            width: columnWidths[i], 
+            align: i === 1 || i === 5 ? 'left' : 'center' // Nombres alineados a la izquierda
+          });
+          xPosition += columnWidths[i];
+        });
+      });
+    }
 
     doc.end();
   } catch (error) {
@@ -1189,5 +1309,33 @@ function formatDate(dateString) {
     });
   } catch (error) {
     return 'Fecha inválida';
+  }
+}
+
+// --- ENDPOINT DE DIAGNÓSTICO ---
+export async function diagnoseGradeProblems(req, res) {
+  try {
+    const { grade } = req.query;
+    
+    if (!grade) {
+      return res.status(400).json({
+        success: false,
+        error: 'El parámetro grade es requerido'
+      });
+    }
+
+    const diagnosis = await diagnoseGradeIssues(grade);
+    
+    res.json({
+      success: true,
+      data: diagnosis
+    });
+
+  } catch (error) {
+    console.error('❌ Error en diagnoseGradeProblems:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Error en diagnóstico: ' + error.message
+    });
   }
 }

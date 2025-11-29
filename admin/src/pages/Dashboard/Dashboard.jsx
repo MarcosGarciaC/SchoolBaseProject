@@ -9,7 +9,8 @@ const Dashboard = () => {
   const {
     genders, fetchGenders,
     teachersGenders, fetchTeachersGenders,
-    schooLevels, fetchSchoolLevels
+    schooLevels, fetchSchoolLevels,
+    students, fetchStudents
   } = useContext(SchoolContext);
 
   const { studentsGradesReport, fetchStudentsGradesReport } = useContext(SchoolContext);
@@ -23,79 +24,77 @@ const Dashboard = () => {
   const [selectedReportType, setSelectedReportType] = useState(null);
   const [generatingReport, setGeneratingReport] = useState(null);
   const [reportFilters, setReportFilters] = useState({
-    studentName: '',
     grade: '',
-    year: '',
+    year: new Date().getFullYear().toString(),
     month: ''
   });
 
   // Estados para datos de filtros
   const [availableGrades, setAvailableGrades] = useState([]);
   const [availableStudents, setAvailableStudents] = useState([]);
-  const [filteredStudents, setFilteredStudents] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
+    console.log('🔄 Iniciando Dashboard - Cargando datos del contexto');
     fetchGenders();
     fetchTeachersGenders();
     fetchSchoolLevels();
-    fetchAvailableGrades();
-    fetchAvailableStudents();
-  }, [fetchGenders, fetchTeachersGenders, fetchSchoolLevels]);
+    fetchStudents(); // Esto cargará los estudiantes en el contexto
+  }, [fetchGenders, fetchTeachersGenders, fetchSchoolLevels, fetchStudents]);
 
-  // Obtener grados disponibles
-  const fetchAvailableGrades = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('school_levels')
-        .select('grade')
-        .order('grade');
-      
-      if (!error && data) {
-        const uniqueGrades = [...new Set(data.map(item => item.grade))].sort();
-        setAvailableGrades(uniqueGrades);
-      }
-    } catch (error) {
-      console.error('Error fetching grades:', error);
-    }
-  };
-
-  // Obtener estudiantes disponibles para búsqueda
-  const fetchAvailableStudents = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('students')
-        .select('studentid, first_name, middle_name, last_name, second_last_name')
-        .eq('status', true)
-        .order('first_name');
-      
-      if (!error && data) {
-        setAvailableStudents(data);
-      }
-    } catch (error) {
-      console.error('Error fetching students:', error);
-    }
-  };
-
-  // Filtrar estudiantes según búsqueda
+  // Obtener grados disponibles DESDE EL CONTEXTO
   useEffect(() => {
-    if (reportFilters.studentName) {
-      const filtered = availableStudents.filter(student => {
-        const fullName = `${student.first_name} ${student.middle_name} ${student.last_name} ${student.second_last_name}`
-          .toLowerCase()
-          .normalize("NFD").replace(/[\u0300-\u036f]/g, ""); // Remover acentos
-        const searchTerm = reportFilters.studentName
-          .toLowerCase()
-          .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        return fullName.includes(searchTerm);
-      });
-      setFilteredStudents(filtered);
+    if (schooLevels && schooLevels.length > 0) {
+      console.log('📋 Obteniendo grados desde el contexto...', schooLevels);
+      
+      // Extraer grados únicos y ordenarlos
+      const uniqueGrades = [...new Set(schooLevels.map(level => level.grade))]
+        .sort((a, b) => {
+          // Ordenar numéricamente si son números, alfabéticamente si no
+          const numA = parseInt(a);
+          const numB = parseInt(b);
+          if (!isNaN(numA) && !isNaN(numB)) {
+            return numA - numB;
+          }
+          return a.localeCompare(b);
+        });
+      
+      console.log('✅ Grados disponibles desde contexto:', uniqueGrades);
+      setAvailableGrades(uniqueGrades);
     } else {
-      setFilteredStudents([]);
+      console.log('⏳ Esperando que se carguen los grados en el contexto...');
+      setAvailableGrades([]);
     }
-  }, [reportFilters.studentName, availableStudents]);
+  }, [schooLevels]);
+
+  // Obtener estudiantes disponibles DESDE EL CONTEXTO
+  useEffect(() => {
+    if (students && students.length > 0) {
+      console.log('👥 Obteniendo estudiantes desde el contexto...', students);
+      
+      // Mapear los estudiantes al formato esperado
+      const formattedStudents = students.map(student => ({
+        studentid: student.studentid,
+        first_name: student.first_name || '',
+        middle_name: student.middle_name || '',
+        last_name: student.last_name || '',
+        second_last_name: student.second_last_name || ''
+      }));
+      
+      console.log(`✅ ${formattedStudents.length} estudiantes disponibles desde contexto`);
+      setAvailableStudents(formattedStudents);
+    } else {
+      console.log('⏳ Esperando que se carguen los estudiantes en el contexto...');
+      setAvailableStudents([]);
+    }
+  }, [students]);
 
   const loadReport = async () => {
-    if (!schoolLevelId) return;
+    if (!schoolLevelId) {
+      console.log('⚠️ Selecciona un aula primero');
+      return;
+    }
+    console.log('📊 Cargando boletín para aula:', schoolLevelId);
     await fetchStudentsGradesReport(Number(schoolLevelId));
   };
 
@@ -143,65 +142,79 @@ const Dashboard = () => {
 
   const totalTeachers = teachersGenders?.totalTeachers ?? 0;
 
-  // --- FUNCIONES PARA REPORTES ADMINISTRATIVOS ---
+  // --- FUNCIONES PARA REPORTES ADMINISTRATIVOS MEJORADAS ---
   const openReportModal = (reportType) => {
     setSelectedReportType(reportType);
     setShowReportModal(true);
     // Resetear filtros al abrir el modal
     setReportFilters({
-      studentName: '',
       grade: '',
       year: new Date().getFullYear().toString(),
       month: ''
     });
+    console.log(`📊 Abriendo modal para: ${reportType}`);
+    console.log(`📊 Grados disponibles en modal:`, availableGrades);
   };
 
   const closeReportModal = () => {
     setShowReportModal(false);
     setSelectedReportType(null);
     setGeneratingReport(null);
-    setFilteredStudents([]);
+    setIsLoading(false);
   };
 
-  const handleStudentSelect = (student) => {
-    setReportFilters(prev => ({
-      ...prev,
-      studentName: `${student.first_name} ${student.middle_name} ${student.last_name} ${student.second_last_name}`
-    }));
-    setFilteredStudents([]);
+  // Función auxiliar para descripción de grados
+  const getGradeLevelDescription = (grade) => {
+    const levels = {
+      '1': 'Primaria',
+      '2': 'Primaria', 
+      '3': 'Primaria',
+      '4': 'Primaria',
+      '5': 'Primaria',
+      '6': 'Primaria',
+      '7': 'Secundaria',
+      '8': 'Secundaria',
+      '9': 'Secundaria',
+      '10': 'Bachillerato',
+      '11': 'Bachillerato'
+    };
+    return levels[grade] || '';
   };
 
+  // FUNCIÓN MEJORADA PARA GENERAR REPORTES
   const generateAdminReport = async (format) => {
     if (!selectedReportType) return;
 
+    setIsLoading(true);
     setGeneratingReport(format);
+    
     try {
       const baseUrl = import.meta.env.VITE_LOCAL_HOST_API_URL;
       let endpoint = '';
       let filename = '';
 
-      // Construir query string con filtros
+      // Construir query string con filtros - MEJORADO
       const queryParams = new URLSearchParams();
       
-      // Agregar filtros según el tipo de reporte
-      if (reportFilters.studentName && (selectedReportType === 'grade-reports' || selectedReportType === 'students-tutors')) {
-        // Buscar el studentId basado en el nombre
-        const selectedStudent = availableStudents.find(student => {
-          const fullName = `${student.first_name} ${student.middle_name} ${student.last_name} ${student.second_last_name}`;
-          return fullName === reportFilters.studentName;
-        });
-        if (selectedStudent) {
-          queryParams.append('studentId', selectedStudent.studentid);
-        }
-      }
+      console.log('🔍 Filtros aplicados:', reportFilters);
+      console.log('📋 Grados disponibles:', availableGrades);
+
+      // SOLO filtros de grado y año - CON VALIDACIÓN MEJORADA
       if (reportFilters.grade && (selectedReportType === 'grade-reports' || selectedReportType === 'students-tutors')) {
-        queryParams.append('grade', reportFilters.grade);
+        // Asegurarse de que el grado esté limpio
+        const cleanGrade = reportFilters.grade.trim();
+        queryParams.append('grade', cleanGrade);
+        console.log('🎯 Filtro grado aplicado (limpio):', cleanGrade);
       }
+      
       if (reportFilters.year) {
         queryParams.append('year', reportFilters.year);
+        console.log('🎯 Filtro año aplicado:', reportFilters.year);
       }
+      
       if (reportFilters.month && selectedReportType === 'payments') {
         queryParams.append('month', reportFilters.month);
+        console.log('🎯 Filtro mes aplicado:', reportFilters.month);
       }
 
       const queryString = queryParams.toString();
@@ -234,7 +247,7 @@ const Dashboard = () => {
       }
 
       const fullUrl = `${baseUrl}${endpoint}`;
-      console.log('🔗 Generando reporte:', fullUrl);
+      console.log('🔗 Generando reporte URL completa:', fullUrl);
 
       const response = await fetch(fullUrl, {
         method: 'GET',
@@ -247,6 +260,14 @@ const Dashboard = () => {
 
       if (!response.ok) {
         const errorText = await response.text();
+        console.error('❌ Error en respuesta:', response.status, errorText);
+        
+        // Manejar específicamente el caso de "no data"
+        if (response.status === 200 && errorText.includes('No hay datos')) {
+          alert('⚠️ No se encontraron datos para los filtros aplicados');
+          return;
+        }
+        
         throw new Error(`Error ${response.status}: ${response.statusText}`);
       }
 
@@ -256,13 +277,28 @@ const Dashboard = () => {
         throw new Error('El archivo recibido está vacío');
       }
 
+      console.log('✅ Archivo recibido, tamaño:', blob.size, 'bytes');
+
       // Crear enlace de descarga
       const urlBlob = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = urlBlob;
+      
       // Determinar la extensión correcta
-const extension = format === 'excel' ? 'xlsx' : format;
-link.setAttribute('download', `${filename}-${new Date().toISOString().split('T')[0]}.${extension}`);
+      const extension = format === 'excel' ? 'xlsx' : 'pdf';
+      const timestamp = new Date().toISOString().split('T')[0];
+      
+      // Agregar información del filtro al nombre del archivo
+      let filterInfo = '';
+      if (reportFilters.grade) {
+        filterInfo = `-${reportFilters.grade.replace(/\s+/g, '')}`;
+      }
+      if (reportFilters.year) {
+        filterInfo += `-${reportFilters.year}`;
+      }
+      
+      link.setAttribute('download', `${filename}${filterInfo}-${timestamp}.${extension}`);
+      
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -273,12 +309,19 @@ link.setAttribute('download', `${filename}-${new Date().toISOString().split('T')
       }, 100);
 
       console.log('✅ Reporte administrativo descargado exitosamente');
-      alert(`Reporte ${getReportTypeName(selectedReportType)} generado exitosamente`);
+      alert(`✅ Reporte ${getReportTypeName(selectedReportType)} generado exitosamente`);
       closeReportModal();
     } catch (error) {
       console.error(`❌ Error generando reporte administrativo:`, error);
-      alert(`Error al generar el reporte: ${error.message}`);
+      
+      // Mensaje más específico para el usuario
+      if (error.message.includes('No se encontraron')) {
+        alert(`⚠️ ${error.message}`);
+      } else {
+        alert(`❌ Error al generar el reporte: ${error.message}`);
+      }
     } finally {
+      setIsLoading(false);
       setGeneratingReport(null);
     }
   };
@@ -300,6 +343,7 @@ link.setAttribute('download', `${filename}-${new Date().toISOString().split('T')
       ...prev,
       [filterName]: value
     }));
+    console.log(`🔧 Filtro actualizado: ${filterName} = ${value}`);
   };
 
   // Obtener años para el filtro (últimos 5 años)
@@ -459,7 +503,7 @@ link.setAttribute('download', `${filename}-${new Date().toISOString().split('T')
         </div>
       </div>
 
-      {/* Modal para Reportes Administrativos */}
+      {/* Modal para Reportes Administrativos MEJORADO */}
       {showReportModal && (
         <div className="modal-overlay">
           <div className="modal-content">
@@ -469,53 +513,74 @@ link.setAttribute('download', `${filename}-${new Date().toISOString().split('T')
             </div>
             <div className="modal-body">
               
-              {/* Filtros específicos para cada tipo de reporte */}
+              {/* Filtros específicos para cada tipo de reporte - MEJORADO */}
               {(selectedReportType === 'grade-reports' || selectedReportType === 'students-tutors') && (
                 <div className="filters-section">
                   <p className="filters-instruction">Filtros opcionales:</p>
                   <div className="filter-inputs">
                     
-                    {/* Búsqueda por nombre de estudiante */}
-                    <div className="filter-input-group">
-                      <label>Nombre del Estudiante:</label>
-                      <div className="search-input-wrapper">
-                        <input
-                          type="text"
-                          value={reportFilters.studentName}
-                          onChange={(e) => handleFilterChange('studentName', e.target.value)}
-                          className="filter-input"
-                          placeholder="Buscar por nombre..."
-                        />
-                        {filteredStudents.length > 0 && (
-                          <div className="search-results">
-                            {filteredStudents.slice(0, 5).map(student => (
-                              <div 
-                                key={student.studentid}
-                                className="search-result-item"
-                                onClick={() => handleStudentSelect(student)}
-                              >
-                                {student.first_name} {student.middle_name} {student.last_name} {student.second_last_name}
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Selector de grado */}
+                    {/* Selector de grado - MEJORADO */}
                     <div className="filter-input-group">
                       <label>Grado:</label>
                       <select
                         value={reportFilters.grade}
                         onChange={(e) => handleFilterChange('grade', e.target.value)}
                         className="filter-input"
+                        disabled={isLoading}
                       >
                         <option value="">Todos los grados</option>
-                        {availableGrades.map(grade => (
-                          <option key={grade} value={grade}>{grade}</option>
+                        {availableGrades.length > 0 ? (
+                          availableGrades.map(grade => (
+                            <option key={grade} value={grade}>
+                              {grade} {getGradeLevelDescription(grade)}
+                            </option>
+                          ))
+                        ) : (
+                          <option value="" disabled>
+                            {schooLevels && schooLevels.length === 0 ? 'No hay grados disponibles' : 'Cargando grados...'}
+                          </option>
+                        )}
+                      </select>
+                      <small style={{
+                        color: availableGrades.length === 0 ? 'orange' : 'green', 
+                        display: 'block', 
+                        marginTop: '5px',
+                        fontSize: '0.8rem'
+                      }}>
+                        {availableGrades.length === 0 
+                          ? (schooLevels && schooLevels.length === 0 ? 'No hay grados en el sistema' : 'Cargando grados...')
+                          : `${availableGrades.length} grados disponibles`}
+                      </small>
+                    </div>
+
+                    {/* Filtro de año */}
+                    <div className="filter-input-group">
+                      <label>Año:</label>
+                      <select
+                        value={reportFilters.year}
+                        onChange={(e) => handleFilterChange('year', e.target.value)}
+                        className="filter-input"
+                        disabled={isLoading}
+                      >
+                        {years.map(year => (
+                          <option key={year} value={year}>{year}</option>
                         ))}
                       </select>
                     </div>
+                  </div>
+                  
+                  {/* Información de depuración */}
+                  <div style={{ 
+                    marginTop: '10px', 
+                    padding: '8px', 
+                    backgroundColor: '#f5f5f5', 
+                    borderRadius: '4px',
+                    fontSize: '0.8rem'
+                  }}>
+                    <strong>Información de filtros:</strong><br/>
+                    • Grado seleccionado: {reportFilters.grade || 'Todos'}<br/>
+                    • Año seleccionado: {reportFilters.year}<br/>
+                    • Grados disponibles en sistema: {schooLevels?.length || 0}
                   </div>
                 </div>
               )}
@@ -530,6 +595,7 @@ link.setAttribute('download', `${filename}-${new Date().toISOString().split('T')
                         value={reportFilters.year}
                         onChange={(e) => handleFilterChange('year', e.target.value)}
                         className="filter-input"
+                        disabled={isLoading}
                       >
                         {years.map(year => (
                           <option key={year} value={year}>{year}</option>
@@ -543,6 +609,7 @@ link.setAttribute('download', `${filename}-${new Date().toISOString().split('T')
                         value={reportFilters.month}
                         onChange={(e) => handleFilterChange('month', e.target.value)}
                         className="filter-input"
+                        disabled={isLoading}
                       >
                         <option value="">Todos los meses</option>
                         {Array.from({ length: 12 }, (_, i) => (
@@ -556,12 +623,21 @@ link.setAttribute('download', `${filename}-${new Date().toISOString().split('T')
                 </div>
               )}
 
+              {/* Reportes sin filtros */}
+              {(selectedReportType === 'teachers-classes' || selectedReportType === 'debtors') && (
+                <div className="filters-section">
+                  <p className="filters-instruction">
+                    Este reporte no requiere filtros. Se generará con todos los datos disponibles.
+                  </p>
+                </div>
+              )}
+
               <p>Selecciona el formato de descarga:</p>
               <div className="format-options">
                 <button 
                   className={`format-btn ${generatingReport === 'excel' ? 'loading' : ''}`}
                   onClick={() => generateAdminReport('excel')}
-                  disabled={generatingReport}
+                  disabled={generatingReport || isLoading}
                 >
                   {generatingReport === 'excel' ? (
                     <>
@@ -585,7 +661,7 @@ link.setAttribute('download', `${filename}-${new Date().toISOString().split('T')
                 <button 
                   className={`format-btn ${generatingReport === 'pdf' ? 'loading' : ''}`}
                   onClick={() => generateAdminReport('pdf')}
-                  disabled={generatingReport}
+                  disabled={generatingReport || isLoading}
                 >
                   {generatingReport === 'pdf' ? (
                     <>
@@ -606,6 +682,14 @@ link.setAttribute('download', `${filename}-${new Date().toISOString().split('T')
                   )}
                 </button>
               </div>
+
+              {/* Estado de carga general */}
+              {isLoading && (
+                <div className="loading-overlay">
+                  <div className="spinner"></div>
+                  <p>Procesando solicitud...</p>
+                </div>
+              )}
             </div>
           </div>
         </div>

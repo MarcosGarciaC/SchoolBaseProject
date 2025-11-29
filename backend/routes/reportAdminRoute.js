@@ -5,7 +5,8 @@ import {
   generateTeachersClassesReport,
   generateIndividualGradesReport,
   generatePaymentsReport,
-  generateDebtorsReport
+  generateDebtorsReport,
+  diagnoseGradeProblems
 } from '../controllers/reportAdminController.js'
 
 const router = express.Router()
@@ -31,5 +32,8 @@ router.get('/payments/:format', generatePaymentsReport);
 
 // Reporte de deudores
 router.get('/debtors/:format', generateDebtorsReport);
+
+// En tu archivo de rutas
+router.get('/diagnose-grade', diagnoseGradeProblems);
 
 export default router;

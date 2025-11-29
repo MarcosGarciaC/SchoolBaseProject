@@ -390,7 +390,7 @@ function formatDate(dateString) {
   });
 }
 
-// --- REPORTE DE NOTAS PROMEDIO ---
+// --- REPORTE DE NOTAS PROMEDIO (SIMPLIFICADO - 2 COLUMNAS) ---
 export async function getAverageGradesReport(levelClassId) {
   try {
     console.log('🔍 getAverageGradesReport llamado con levelClassId:', levelClassId);
@@ -399,28 +399,52 @@ export async function getAverageGradesReport(levelClassId) {
       throw new Error('levelClassId es requerido');
     }
 
+    // Obtener el reporte completo de asignaciones
     const assignmentReport = await getAssignmentGradesReport(levelClassId);
     
-    // Simplificar para solo promedios
-    const simplifiedData = assignmentReport.students.map(student => ({
-      fullName: student.fullName,
-      averageGrade: student.averageGrade,
-      completedAssignments: student.completedAssignments,
-      totalAssignments: student.totalAssignments,
-      completionRate: student.totalAssignments > 0 ? 
-        ((student.completedAssignments / student.totalAssignments) * 100).toFixed(1) + '%' : '0%'
-    }));
+    if (!assignmentReport || !assignmentReport.students) {
+      throw new Error('No se pudieron obtener los datos de estudiantes');
+    }
 
-    // Ordenar por promedio (mayor a menor)
-    simplifiedData.sort((a, b) => {
-      if (a.averageGrade === 'N/A') return 1;
-      if (b.averageGrade === 'N/A') return -1;
-      return parseFloat(b.averageGrade) - parseFloat(a.averageGrade);
+    // Procesar datos para promedios - SOLO 2 COLUMNAS
+    const simplifiedData = assignmentReport.students.map(student => {
+      // Calcular la nota total sumando todas las asignaciones
+      let totalGrade = 0;
+      let hasGrades = false;
+
+      if (student.assignmentScores) {
+        Object.values(student.assignmentScores).forEach(score => {
+          if (score.score !== null && score.score !== undefined) {
+            totalGrade += parseFloat(score.score);
+            hasGrades = true;
+          }
+        });
+      }
+
+      return {
+        fullName: student.fullName,
+        totalGrade: hasGrades ? totalGrade.toFixed(1) : 'N/A',
+        numericGrade: hasGrades ? totalGrade : 0 // Para ordenamiento
+      };
+    });
+
+    // ORDENAR POR NOMBRE (ALFABÉTICO) - SOLO 2 COLUMNAS
+    const sortedData = [...simplifiedData].sort((a, b) => 
+      a.fullName.localeCompare(b.fullName)
+    );
+
+    console.log('📊 Reporte de notas promedio (simplificado):', {
+      totalEstudiantes: sortedData.length,
+      columnas: ['Nombre', 'Nota Total'],
+      orden: 'alfabético por nombre'
     });
 
     return {
       classInfo: assignmentReport.classInfo,
-      students: simplifiedData
+      students: sortedData,
+      reportType: 'notas-promedio',
+      order: 'alphabetical',
+      columns: ['Nombre', 'Nota Total']
     };
 
   } catch (error) {
@@ -429,7 +453,7 @@ export async function getAverageGradesReport(levelClassId) {
   }
 }
 
-// --- REPORTE DE MEJORES ESTUDIANTES ---
+// --- REPORTE DE MEJORES ESTUDIANTES (SIMPLIFICADO - 2 COLUMNAS) ---
 export async function getTopStudentsReport(levelClassId, topCount = 10) {
   try {
     console.log('🔍 getTopStudentsReport llamado con levelClassId:', levelClassId);
@@ -438,17 +462,47 @@ export async function getTopStudentsReport(levelClassId, topCount = 10) {
       throw new Error('levelClassId es requerido');
     }
 
+    // Obtener el reporte de promedios
     const averageReport = await getAverageGradesReport(levelClassId);
     
-    // Filtrar solo estudiantes con promedio válido y tomar los mejores
-    const topStudents = averageReport.students
-      .filter(student => student.averageGrade !== 'N/A')
-      .slice(0, topCount);
+    if (!averageReport || !averageReport.students) {
+      throw new Error('No se pudieron obtener los datos de promedios');
+    }
+
+    // Filtrar solo estudiantes con notas válidas y ordenar por nota (mayor a menor)
+    const studentsWithValidGrades = averageReport.students
+      .filter(student => student.totalGrade !== 'N/A' && student.numericGrade > 0);
+
+    // ORDENAR POR NOTA TOTAL (MAYOR A MENOR) - SOLO 2 COLUMNAS
+    const sortedByGrade = [...studentsWithValidGrades].sort((a, b) => 
+      b.numericGrade - a.numericGrade  // Orden descendente
+    );
+
+    // Tomar los mejores (hasta topCount, o todos si hay menos)
+    const topStudents = sortedByGrade.slice(0, topCount);
+
+    console.log('🏆 Reporte de mejores estudiantes (simplificado):', {
+      totalEnRanking: topStudents.length,
+      columnas: ['Nombre', 'Nota Total'],
+      orden: 'descendente por nota total',
+      rangoNotas: topStudents.length > 0 ? 
+        `${topStudents[topStudents.length - 1].numericGrade.toFixed(1)} - ${topStudents[0].numericGrade.toFixed(1)}` : 'N/A'
+    });
 
     return {
       classInfo: averageReport.classInfo,
-      students: topStudents,
-      criteria: 'Mejores promedios académicos'
+      students: topStudents.map((student, index) => ({
+        fullName: student.fullName,
+        totalGrade: student.totalGrade,
+        position: index + 1,
+        numericGrade: student.numericGrade
+      })),
+      criteria: 'Mejores estudiantes por nota total',
+      topCount: topCount,
+      actualCount: topStudents.length,
+      reportType: 'mejores-estudiantes',
+      order: 'by-total-grade-desc',
+      columns: ['Nombre', 'Nota Total']
     };
 
   } catch (error) {
