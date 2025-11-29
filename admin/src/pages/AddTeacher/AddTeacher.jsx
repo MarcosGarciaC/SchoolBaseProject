@@ -8,8 +8,8 @@ const AddTeacher = () => {
     addNewTeacherWithAssignments,
     schooLevels,
     fetchSchoolLevels,
-    fetchTeachers, // para refrescar lista general
-    fetchTeachersWithClasses // importante: refrescar la lista con clases asignadas
+    fetchTeachers,
+    fetchTeachersWithClasses
   } = useContext(SchoolContext)
 
   const navigate = useNavigate()
@@ -29,9 +29,14 @@ const AddTeacher = () => {
   })
 
   const [file, setFile] = useState(null)
-  const [selectedSchoolLevelId, setSelectedSchoolLevelId] = useState('') // solo un nivel guía
-  const [selectedClassIds, setSelectedClassIds] = useState([]) // múltiples clases
   const [isLoading, setIsLoading] = useState(false)
+
+  // Estados para ASIGNACIÓN DE CLASES (pueden ser de cualquier nivel)
+  const [classFilterLevel, setClassFilterLevel] = useState('') // Filtro para ver clases
+  const [selectedClassIds, setSelectedClassIds] = useState([]) // Clases seleccionadas
+
+  // Estados para ASIGNACIÓN DE NIVEL COMO GUÍA
+  const [selectedHomeroomLevelId, setSelectedHomeroomLevelId] = useState('') // Solo un nivel como guía
 
   // Cargar niveles escolares al montar
   useEffect(() => {
@@ -40,13 +45,62 @@ const AddTeacher = () => {
     }
   }, [fetchSchoolLevels, schooLevels.length])
 
-  // Obtener clases disponibles por nivel seleccionado
-  const availableClasses = selectedSchoolLevelId
-    ? schooLevels
-        // asumimos que schooLevels trae level_classes
-        .find(level => level.school_levelid === Number(selectedSchoolLevelId))
-        ?.level_classes || []
-    : []
+  // Precargar datos para pruebas
+  useEffect(() => {
+    // Solo precargar si estamos en desarrollo y no hay datos
+    if (process.env.NODE_ENV === 'development') {
+      precargarDatosPrueba();
+    }
+  }, [schooLevels]);
+
+  const precargarDatosPrueba = () => {
+    // Precargar datos del teacher
+    setTeacher({
+      first_name: 'María',
+      middle_name: 'José',
+      last_name: 'García',
+      second_last_name: 'López',
+      gender: 'F',
+      phone_number: '+50581234567',
+      identification_card: '001-010185-1000A',
+      major: 'Lic. en Educación Primaria',
+      email_address: 'maria.garcia@escuela.edu',
+      status: true
+    });
+
+    // Precargar algunas clases seleccionadas (si hay clases disponibles)
+    if (schooLevels.length > 0) {
+      const todasLasClases = schooLevels.flatMap(level => level.level_classes);
+      if (todasLasClases.length > 0) {
+        // Seleccionar las primeras 2 clases disponibles
+        const clasesParaPrecargar = todasLasClases.slice(0, 2).map(cls => cls.level_classesid);
+        setSelectedClassIds(clasesParaPrecargar);
+      }
+
+      // Precargar un nivel como guía (si hay niveles disponibles sin teacher)
+      const nivelesDisponibles = schooLevels.filter(level => !level.teacherid);
+      if (nivelesDisponibles.length > 0) {
+        setSelectedHomeroomLevelId(nivelesDisponibles[0].school_levelid.toString());
+      }
+    }
+  };
+
+  // Obtener TODAS las clases disponibles para el filtro
+  const allClasses = schooLevels.flatMap(level => 
+    level.level_classes.map(cls => ({
+      ...cls,
+      level_name: `${level.grade} ${level.level}`,
+      level_id: level.school_levelid
+    }))
+  )
+
+  // Clases filtradas por nivel seleccionado
+  const filteredClasses = classFilterLevel
+    ? allClasses.filter(cls => cls.level_id === Number(classFilterLevel))
+    : allClasses
+
+  // Niveles disponibles para asignar como guía (sin teacher asignado)
+  const availableHomeroomLevels = schooLevels.filter(level => !level.teacherid)
 
   const handleFileChange = (e) => {
     setFile(e.target.files[0])
@@ -59,6 +113,62 @@ const AddTeacher = () => {
         : [...prev, classId]
     )
   }
+
+  // Función para precargar datos manualmente
+  const precargarDatosManual = () => {
+    setTeacher({
+      first_name: 'Carlos',
+      middle_name: 'Antonio',
+      last_name: 'Rodríguez',
+      second_last_name: 'Martínez',
+      gender: 'M',
+      phone_number: '+50582345678',
+      identification_card: '002-020290-2000B',
+      major: 'Lic. en Matemáticas',
+      email_address: 'carlos.rodriguez@escuela.edu',
+      status: true
+    });
+
+    // Seleccionar algunas clases aleatorias
+    if (allClasses.length > 0) {
+      const clasesAleatorias = allClasses
+        .sort(() => 0.5 - Math.random())
+        .slice(0, 3)
+        .map(cls => cls.level_classesid);
+      setSelectedClassIds(clasesAleatorias);
+    }
+
+    // Seleccionar un nivel aleatorio como guía
+    if (availableHomeroomLevels.length > 0) {
+      const nivelAleatorio = availableHomeroomLevels[
+        Math.floor(Math.random() * availableHomeroomLevels.length)
+      ];
+      setSelectedHomeroomLevelId(nivelAleatorio.school_levelid.toString());
+    }
+
+    alert('Datos de prueba cargados. Revisa el formulario antes de enviar.');
+  };
+
+  // Función para limpiar todos los datos
+  const limpiarFormulario = () => {
+    setTeacher({
+      first_name: '',
+      middle_name: '',
+      last_name: '',
+      second_last_name: '',
+      gender: 'M',
+      phone_number: '',
+      identification_card: '',
+      major: '',
+      email_address: '',
+      status: true
+    });
+    setFile(null);
+    setSelectedClassIds([]);
+    setSelectedHomeroomLevelId('');
+    setClassFilterLevel('');
+    alert('Formulario limpiado.');
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -86,17 +196,25 @@ const AddTeacher = () => {
         status: teacher.status
       }
 
+      // DEBUG: Mostrar datos que se enviarán
+      console.log('📤 Datos a enviar:', {
+        teacher: teacherData,
+        homeroomLevelId: selectedHomeroomLevelId,
+        levelClassIds: selectedClassIds,
+        file: file ? file.name : 'No file'
+      });
+
       await addNewTeacherWithAssignments({
         teacher: teacherData,
         file,
-        schoolLevelId: selectedSchoolLevelId ? Number(selectedSchoolLevelId) : null,
+        schoolLevelId: selectedHomeroomLevelId ? Number(selectedHomeroomLevelId) : null, // Cambiado a schoolLevelId
         levelClassIds: selectedClassIds
       })
 
       // Refrescar listas
       await Promise.all([
         fetchTeachers(),
-        fetchTeachersWithClasses?.() // opcional si existe
+        fetchTeachersWithClasses?.()
       ])
 
       alert('Maestro agregado exitosamente con sus asignaciones')
@@ -122,6 +240,27 @@ const AddTeacher = () => {
       <header className="add-teacher-header">
         <h1>Registrar Nuevo Maestro</h1>
         <div className="header-actions">
+          {/* Botones de utilidad para desarrollo */}
+          {process.env.NODE_ENV === 'development' && (
+            <>
+              <button 
+                type="button" 
+                className="btn secondary" 
+                onClick={precargarDatosManual}
+                disabled={isLoading}
+              >
+                Precargar Datos
+              </button>
+              <button 
+                type="button" 
+                className="btn warning" 
+                onClick={limpiarFormulario}
+                disabled={isLoading}
+              >
+                Limpiar
+              </button>
+            </>
+          )}
           <button type="button" className="btn ghost" onClick={handleCancel}>
             Cancelar
           </button>
@@ -148,6 +287,7 @@ const AddTeacher = () => {
                 onChange={e => setTeacher({ ...teacher, first_name: e.target.value })}
                 required
                 disabled={isLoading}
+                placeholder="Ej: María"
               />
             </label>
             <label>
@@ -156,6 +296,7 @@ const AddTeacher = () => {
                 value={teacher.middle_name}
                 onChange={e => setTeacher({ ...teacher, middle_name: e.target.value })}
                 disabled={isLoading}
+                placeholder="Ej: José"
               />
             </label>
           </div>
@@ -168,6 +309,7 @@ const AddTeacher = () => {
                 onChange={e => setTeacher({ ...teacher, last_name: e.target.value })}
                 required
                 disabled={isLoading}
+                placeholder="Ej: García"
               />
             </label>
             <label>
@@ -176,6 +318,7 @@ const AddTeacher = () => {
                 value={teacher.second_last_name}
                 onChange={e => setTeacher({ ...teacher, second_last_name: e.target.value })}
                 disabled={isLoading}
+                placeholder="Ej: López"
               />
             </label>
           </div>
@@ -237,6 +380,7 @@ const AddTeacher = () => {
                 onChange={e => setTeacher({ ...teacher, email_address: e.target.value })}
                 required
                 disabled={isLoading}
+                placeholder="ejemplo@escuela.edu"
               />
             </label>
           </div>
@@ -262,21 +406,21 @@ const AddTeacher = () => {
           </label>
         </section>
 
-        {/* === Asignación de Nivel y Clases === */}
+        {/* === ASIGNACIÓN DE CLASES (pueden ser de cualquier nivel) === */}
         <section className="card">
-          <h2>Asignación Académica</h2>
+          <h2>Asignación de Clases</h2>
+          <p className="section-description">
+            El maestro puede impartir clases de cualquier nivel escolar
+          </p>
 
           <label>
-            <span>Nivel Escolar como Guía (Homeroom Teacher)</span>
+            <span>Filtrar clases por nivel escolar</span>
             <select
-              value={selectedSchoolLevelId}
-              onChange={e => {
-                setSelectedSchoolLevelId(e.target.value)
-                setSelectedClassIds([]) // limpiar clases al cambiar nivel
-              }}
+              value={classFilterLevel}
+              onChange={e => setClassFilterLevel(e.target.value)}
               disabled={isLoading}
             >
-              <option value="">Seleccionar nivel (opcional)</option>
+              <option value="">Todos los niveles</option>
               {schooLevels.map(level => (
                 <option key={level.school_levelid} value={level.school_levelid}>
                   {level.grade} {level.level}
@@ -285,26 +429,79 @@ const AddTeacher = () => {
             </select>
           </label>
 
-          {selectedSchoolLevelId && (
-            <div className="classes-selection">
-              <h3>Clases que impartirá (selecciona todas las que apliquen)</h3>
-              <div className="checkbox-grid">
-                {availableClasses.length === 0 ? (
-                  <p>No hay clases definidas para este nivel.</p>
-                ) : (
-                  availableClasses.map(cls => (
-                    <label key={cls.level_classesid} className="checkbox-item">
-                      <input
-                        type="checkbox"
-                        checked={selectedClassIds.includes(cls.level_classesid)}
-                        onChange={() => toggleClassSelection(cls.level_classesid)}
-                        disabled={isLoading}
-                      />
-                      <span>{cls.class_name}</span>
-                    </label>
-                  ))
-                )}
-              </div>
+          <div className="classes-selection">
+            <h3>Clases que impartirá (selecciona todas las que apliquen)</h3>
+            <div className="checkbox-grid">
+              {filteredClasses.length === 0 ? (
+                <p>No hay clases disponibles {classFilterLevel ? 'para este nivel' : ''}.</p>
+              ) : (
+                filteredClasses.map(cls => (
+                  <label key={cls.level_classesid} className="checkbox-item">
+                    <input
+                      type="checkbox"
+                      checked={selectedClassIds.includes(cls.level_classesid)}
+                      onChange={() => toggleClassSelection(cls.level_classesid)}
+                      disabled={isLoading}
+                    />
+                    <span>
+                      {cls.class_name} 
+                      <small> ({cls.level_name})</small>
+                      {selectedClassIds.includes(cls.level_classesid) && ' ✓'}
+                    </span>
+                  </label>
+                ))
+              )}
+            </div>
+            {selectedClassIds.length > 0 && (
+              <p className="selection-count">
+                {selectedClassIds.length} clase(s) seleccionada(s)
+              </p>
+            )}
+          </div>
+        </section>
+
+        {/* === ASIGNACIÓN COMO GUÍA (HOMEROOM TEACHER) === */}
+        <section className="card">
+          <h2>Asignación como Guía (Homeroom Teacher)</h2>
+          <p className="section-description">
+            El maestro será el tutor principal de un nivel escolar (opcional)
+          </p>
+
+          <label>
+            <span>Nivel Escolar como Guía</span>
+            <select
+              value={selectedHomeroomLevelId}
+              onChange={e => setSelectedHomeroomLevelId(e.target.value)}
+              disabled={isLoading}
+            >
+              <option value="">No asignar como guía</option>
+              {availableHomeroomLevels.map(level => (
+                <option key={level.school_levelid} value={level.school_levelid}>
+                  {level.grade} {level.level}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {availableHomeroomLevels.length === 0 && (
+            <p className="info-message">
+              Todos los niveles escolares ya tienen maestros guía asignados.
+            </p>
+          )}
+
+          {selectedHomeroomLevelId && (
+            <div className="selected-homeroom">
+              <p>
+                <strong>Será guía de:</strong> {
+                  availableHomeroomLevels.find(level => 
+                    level.school_levelid === Number(selectedHomeroomLevelId)
+                  )?.grade
+                } {
+                  availableHomeroomLevels.find(level => 
+                    level.school_levelid === Number(selectedHomeroomLevelId)
+                  )?.level
+                }
+              </p>
             </div>
           )}
         </section>

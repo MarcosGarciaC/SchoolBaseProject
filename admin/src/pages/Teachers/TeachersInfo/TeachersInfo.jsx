@@ -57,14 +57,8 @@ const TeachersInfo = () => {
 
   const t = teachersInfo
 
-  // Obtener todas las clases únicas de los niveles guiados
-  const allClasses = t.guidedLevels?.flatMap(level => 
-    level.classes?.map(cls => ({
-      ...cls,
-      level_grade: level.grade,
-      level_level: level.level
-    })) || []
-  ) || []
+  // Usar taughtClasses directamente en lugar de extraer de guidedLevels
+  const taughtClasses = t.taughtClasses || []
 
   return (
     <div className="teachers-info-page">
@@ -167,7 +161,7 @@ const TeachersInfo = () => {
                       </svg>
                     </div>
                     <div className="stat-info">
-                      <span className="stat-value">{allClasses.length}</span>
+                      <span className="stat-value">{taughtClasses.length}</span>
                       <span className="stat-label">Clases Impartidas</span>
                     </div>
                   </div>
@@ -205,6 +199,37 @@ const TeachersInfo = () => {
                       <span className="professional-label">Título Profesional</span>
                       <span className="professional-value">{t.major || '—'}</span>
                     </div>
+                    <div className="professional-item">
+                      <span className="professional-label">Estado</span>
+                      <span className={`status-badge ${t.status ? 'active' : 'inactive'}`}>
+                        {t.status ? 'Activo' : 'Inactivo'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Quick Overview */}
+              <div className="content-section">
+                <h3>Vista Rápida</h3>
+                <div className="overview-grid">
+                  <div className="overview-item">
+                    <span className="overview-label">Niveles como Guía:</span>
+                    <span className="overview-value">
+                      {t.guidedLevels?.length 
+                        ? t.guidedLevels.map(level => `${level.grade} ${level.level}`).join(', ')
+                        : 'Ninguno'
+                      }
+                    </span>
+                  </div>
+                  <div className="overview-item">
+                    <span className="overview-label">Clases que Imparte:</span>
+                    <span className="overview-value">
+                      {taughtClasses.length 
+                        ? taughtClasses.map(cls => cls.class_name).join(', ')
+                        : 'Ninguna'
+                      }
+                    </span>
                   </div>
                 </div>
               </div>
@@ -214,9 +239,9 @@ const TeachersInfo = () => {
           {/* Classes Tab */}
           {activeTab === 'classes' && (
             <div className="tab-content">
-              {allClasses.length ? (
+              {taughtClasses.length ? (
                 <div className="content-section">
-                  <h3>Clases Impartidas</h3>
+                  <h3>Clases Impartidas ({taughtClasses.length})</h3>
                   <div className="classes-table">
                     <div className="table-header">
                       <span>Clase</span>
@@ -224,12 +249,12 @@ const TeachersInfo = () => {
                       <span>Nivel</span>
                       <span>Grado</span>
                     </div>
-                    {allClasses.map((c, index) => (
-                      <div key={c.level_classesid || index} className="table-row">
+                    {taughtClasses.map((c, index) => (
+                      <div key={c.teacher_classesid || c.level_classesid || index} className="table-row">
                         <span>{c.class_name}</span>
-                        <span>{c.class_description}</span>
-                        <span>{c.level_level || '—'}</span>
-                        <span>{c.level_grade || '—'}</span>
+                        <span>{c.class_description || '—'}</span>
+                        <span>{c.school_level?.level || '—'}</span>
+                        <span>{c.school_level?.grade || '—'}</span>
                       </div>
                     ))}
                   </div>
@@ -252,7 +277,7 @@ const TeachersInfo = () => {
             <div className="tab-content">
               {t.guidedLevels && t.guidedLevels.length ? (
                 <div className="content-section">
-                  <h3>Niveles Guiados</h3>
+                  <h3>Niveles Guiados ({t.guidedLevels.length})</h3>
                   <div className="levels-grid">
                     {t.guidedLevels.map(level => (
                       <div key={level.school_levelid} className="level-card">
@@ -263,7 +288,7 @@ const TeachersInfo = () => {
                         <div className="level-details">
                           <div className="level-stat">
                             <span className="stat-number">{level.classes?.length || 0}</span>
-                            <span className="stat-label">Clases</span>
+                            <span className="stat-label">Clases del Nivel</span>
                           </div>
                           <div className="level-stat">
                             <span className="stat-number">C$ {level.monthly_payment || '—'}</span>
@@ -272,7 +297,7 @@ const TeachersInfo = () => {
                         </div>
                         {level.classes && level.classes.length > 0 && (
                           <div className="level-classes">
-                            <span className="classes-label">Clases del nivel:</span>
+                            <span className="classes-label">Clases disponibles en este nivel:</span>
                             <div className="classes-list">
                               {level.classes.map(cls => (
                                 <span key={cls.level_classesid} className="class-tag">
@@ -292,7 +317,7 @@ const TeachersInfo = () => {
                     <path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke="#cbd5e1" strokeWidth="2"/>
                   </svg>
                   <h4>Sin niveles asignados</h4>
-                  <p>No se encontraron niveles asignados a este docente.</p>
+                  <p>No se encontraron niveles asignados a este docente como guía.</p>
                 </div>
               )}
             </div>

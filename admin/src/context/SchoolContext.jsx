@@ -136,38 +136,40 @@ const SchoolContextProvider = (prop) => {
     }
   }, [url]);
 
-  const addNewTeacherWithAssignments = useCallback(async ({ teacher, file, schoolLevelId = null, levelClassIds = [] }) => {
-    try {
-      const formData = new FormData();
+ const addNewTeacherWithAssignments = useCallback(async ({ 
+  teacher, 
+  file, 
+  homeroomLevelId = null,  // Cambia el nombre aquí
+  levelClassIds = [] 
+}) => {
+  try {
+    // El backend espera JSON en req.body (no multipart) para esta ruta.
+    // Enviar payload como JSON: { teacherData, schoolLevelId, levelClassIds }
+    const payload = {
+      teacherData: teacher,
+      schoolLevelId: homeroomLevelId || null,
+      levelClassIds: levelClassIds || []
+    };
 
-      // Adjuntar la foto si existe
-      if (file) {
-        formData.append('photo', file);
-      }
-
-      // Adjuntar los datos como strings JSON o valores directos
-      formData.append('teacherData', JSON.stringify(teacher));
-      if (schoolLevelId) {
-        formData.append('schoolLevelId', schoolLevelId);
-      }
-      formData.append('levelClassIds', JSON.stringify(levelClassIds));
-
-      const response = await axios.post(`${url}/api/teacher-classes/teachers-with-classes`, formData, {
+    const response = await axios.post(
+      `${url}/api/teacher-classes/teachers-with-classes`,
+      payload,
+      {
         headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
+          'Content-Type': 'application/json'
+        }
+      }
+    );
 
-      // Actualizar listas relevantes después de agregar (e.g., teachers y teachersGenders)
-      await fetchTeachers();
-      await fetchTeachersGenders();
+    await fetchTeachers();
+    await fetchTeachersGenders();
 
-      return response.data;
-    } catch (error) {
-      console.error('Error adding new teacher with assignments:', error);
-      throw error;
-    }
-  }, [url, fetchTeachers, fetchTeachersGenders]);
+    return response.data;
+  } catch (error) {
+    console.error('Error adding new teacher with assignments:', error);
+    throw error;
+  }
+}, [url, fetchTeachers, fetchTeachersGenders]);
 
 
   const contextValue = {
