@@ -30,6 +30,7 @@ const AddTeacher = () => {
 
   const [file, setFile] = useState(null)
   const [isLoading, setIsLoading] = useState(false)
+  const [errors, setErrors] = useState({})
 
   // Estados para ASIGNACIÓN DE CLASES (pueden ser de cualquier nivel)
   const [classFilterLevel, setClassFilterLevel] = useState('') // Filtro para ver clases
@@ -52,6 +53,40 @@ const AddTeacher = () => {
       precargarDatosPrueba();
     }
   }, [schooLevels]);
+
+  // Validation helpers (las mismas que en AddStudent)
+  const hasAtLeastNVowelsAndConsonants = (name, minLen = 3, minVowels = 1, minConsonants = 2) => {
+    if (!name || name.trim().length < minLen) return false;
+    const s = name.toLowerCase().replace(/[^a-záéíóúüñ]/g, '');
+    const vowels = (s.match(/[aeiouáéíóúü]/g) || []).length;
+    const consonants = (s.match(/[bcdfghjklmnpqrstvwxyzñ]/g) || []).length;
+    return vowels >= minVowels && consonants >= minConsonants;
+  }
+
+  const validatePhone = (phone) => {
+    if (!phone) return false;
+    // Formatos aceptados: +5057xxxxxxx, +5052xxxxxxx, 5055xxxxxxx
+    const re = /^(\+?505[257]\d{7})$/;
+    return re.test(phone.replace(/\s/g, ''));
+  }
+
+  const validateCedula = (ced) => {
+    if (!ced) return false;
+    // Solo validar que tenga exactamente 16 caracteres
+    return ced.length === 16;
+  }
+
+  const validateEmail = (email) => {
+    if (!email) return false;
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
+  }
+
+  const validateMajor = (major) => {
+    if (!major) return false;
+    // Validar que la especialidad tenga al menos 5 caracteres y contenga letras
+    return major.trim().length >= 5 && /[a-zA-Záéíóúüñ]/.test(major);
+  }
 
   const precargarDatosPrueba = () => {
     // Precargar datos del teacher
@@ -167,6 +202,7 @@ const AddTeacher = () => {
     setSelectedClassIds([]);
     setSelectedHomeroomLevelId('');
     setClassFilterLevel('');
+    setErrors({});
     alert('Formulario limpiado.');
   };
 
@@ -174,10 +210,52 @@ const AddTeacher = () => {
     e.preventDefault()
     if (isLoading) return
 
-    // Validaciones básicas
-    if (!teacher.first_name || !teacher.last_name || !teacher.email_address) {
-      alert('Por favor completa los campos obligatorios: nombres, apellidos y correo.')
-      return
+    // Validaciones
+    const newErrors = {};
+
+    // Validación de nombres (igual que en AddStudent)
+    if (!hasAtLeastNVowelsAndConsonants(teacher.first_name)) {
+      newErrors.first_name = 'Primer nombre inválido: mínimo 3 letras, 1 vocal y 2 consonantes.';
+    }
+    if (!hasAtLeastNVowelsAndConsonants(teacher.last_name)) {
+      newErrors.last_name = 'Primer apellido inválido: mínimo 3 letras, 1 vocal y 2 consonantes.';
+    }
+
+    // Validación de teléfono (si se proporciona)
+    if (teacher.phone_number && !validatePhone(teacher.phone_number)) {
+      newErrors.phone_number = 'Teléfono inválido. Ej: +5057xxxxxxx, +5052xxxxxxx, 5055xxxxxxx';
+    }
+
+    // Validación de cédula (si se proporciona)
+    if (teacher.identification_card && !validateCedula(teacher.identification_card)) {
+      newErrors.identification_card = 'Cédula inválida: debe tener exactamente 16 caracteres.';
+    }
+
+    // Validación de email
+    if (!teacher.email_address) {
+      newErrors.email_address = 'El correo electrónico es obligatorio.';
+    } else if (!validateEmail(teacher.email_address)) {
+      newErrors.email_address = 'Formato de correo electrónico inválido.';
+    }
+
+    // Validación de especialidad
+    if (!teacher.major) {
+      newErrors.major = 'La especialidad/título es obligatoria.';
+    } else if (!validateMajor(teacher.major)) {
+      newErrors.major = 'Especialidad inválida: mínimo 5 caracteres y debe contener texto.';
+    }
+
+    // Validación de asignaciones (al menos una clase o ser guía)
+    if (selectedClassIds.length === 0 && !selectedHomeroomLevelId) {
+      newErrors.assignments = 'Debe asignar al menos una clase o designar como guía de nivel.';
+    }
+
+    // Si hay errores, detener el envío
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      setIsLoading(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
     }
 
     setIsLoading(true)
@@ -207,7 +285,7 @@ const AddTeacher = () => {
       await addNewTeacherWithAssignments({
         teacher: teacherData,
         file,
-        schoolLevelId: selectedHomeroomLevelId ? Number(selectedHomeroomLevelId) : null, // Cambiado a schoolLevelId
+        schoolLevelId: selectedHomeroomLevelId ? Number(selectedHomeroomLevelId) : null,
         levelClassIds: selectedClassIds
       })
 
@@ -276,6 +354,13 @@ const AddTeacher = () => {
       </header>
 
       <form onSubmit={handleSubmit} className="add-teacher-grid">
+        {/* Mostrar errores generales */}
+        {errors.assignments && (
+          <div className="error-message global-error">
+            {errors.assignments}
+          </div>
+        )}
+
         {/* === Información Personal === */}
         <section className="card">
           <h2>Información Personal</h2>
@@ -288,7 +373,9 @@ const AddTeacher = () => {
                 required
                 disabled={isLoading}
                 placeholder="Ej: María"
+                className={errors.first_name ? 'error' : ''}
               />
+              {errors.first_name && <small className="error">{errors.first_name}</small>}
             </label>
             <label>
               <span>Segundo Nombre</span>
@@ -310,7 +397,9 @@ const AddTeacher = () => {
                 required
                 disabled={isLoading}
                 placeholder="Ej: García"
+                className={errors.last_name ? 'error' : ''}
               />
+              {errors.last_name && <small className="error">{errors.last_name}</small>}
             </label>
             <label>
               <span>Segundo Apellido</span>
@@ -370,7 +459,9 @@ const AddTeacher = () => {
                 onChange={e => setTeacher({ ...teacher, phone_number: e.target.value })}
                 placeholder="+50581234567"
                 disabled={isLoading}
+                className={errors.phone_number ? 'error' : ''}
               />
+              {errors.phone_number && <small className="error">{errors.phone_number}</small>}
             </label>
             <label>
               <span>Email *</span>
@@ -381,7 +472,9 @@ const AddTeacher = () => {
                 required
                 disabled={isLoading}
                 placeholder="ejemplo@escuela.edu"
+                className={errors.email_address ? 'error' : ''}
               />
+              {errors.email_address && <small className="error">{errors.email_address}</small>}
             </label>
           </div>
 
@@ -392,17 +485,21 @@ const AddTeacher = () => {
               onChange={e => setTeacher({ ...teacher, identification_card: e.target.value })}
               placeholder="001-010190-0001A"
               disabled={isLoading}
+              className={errors.identification_card ? 'error' : ''}
             />
+            {errors.identification_card && <small className="error">{errors.identification_card}</small>}
           </label>
 
           <label>
-            <span>Especialidad / Título</span>
+            <span>Especialidad / Título *</span>
             <input
               value={teacher.major}
               onChange={e => setTeacher({ ...teacher, major: e.target.value })}
               placeholder="Lic. en Matemáticas, Educación Primaria, etc."
               disabled={isLoading}
+              className={errors.major ? 'error' : ''}
             />
+            {errors.major && <small className="error">{errors.major}</small>}
           </label>
         </section>
 

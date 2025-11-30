@@ -4,7 +4,7 @@ import './AddStudent.css'
 import { SchoolContext } from '../../context/SchoolContext'
 
 const AddStudent = () => {
-  const { addNewStudentComplete } = useContext(SchoolContext)
+  const { addNewStudentComplete, schooLevels, fetchSchoolLevels, tuitions, fetchTuitions, discounts, fetchDiscounts } = useContext(SchoolContext)
 
   // Datos de prueba pre-cargados
   const mockStudentData = {
@@ -295,6 +295,13 @@ const AddStudent = () => {
     setTuitionData(prev => ({ ...prev, tuition_date: today }));
   }, [student.first_name, student.middle_name, student.last_name, student.second_last_name, student.birth_date]);
 
+  // Cargar listas que alimentan selects: niveles escolares, tarifas y descuentos
+  useEffect(() => {
+    if (fetchSchoolLevels) fetchSchoolLevels();
+    if (fetchTuitions) fetchTuitions();
+    if (fetchDiscounts) fetchDiscounts();
+  }, [fetchSchoolLevels, fetchTuitions, fetchDiscounts]);
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setIsLoading(true)
@@ -539,25 +546,22 @@ const AddStudent = () => {
                     <span>Nivel Escolar</span>
                     <select
                       className='selection-classes'
-                      value={tuitionData.school_levelid}
+                      value={tuitionData.school_levelid || ''}
                       onChange={(e) => setTuitionData({ ...tuitionData, school_levelid: e.target.value })}
                       disabled={isLoading}
                     >
-                      <option value="">Seleccione</option>
-                      {Array.from({ length: 11 }, (_, i) => i + 1).map(n => (
-                        <option key={n} value={String(n)}>{n}{n <= 6 ? '° Primaria/Grado' : n <= 9 ? '° Básico' : '° Secundaria'}</option>
-                      ))}
+                      <option value="">Seleccione Nivel Escolar</option>
+                      {Array.isArray(schooLevels) && schooLevels.length > 0 ? (
+                        schooLevels.map(level => (
+                          <option key={level.school_levelid} value={String(level.school_levelid)}>
+                            {level.grade} - {level.level}
+                          </option>
+                        ))
+                      ) : (
+                        <option value="">No hay niveles disponibles</option>
+                      )}
                     </select>
                     {errors.grade_of_entry && <small className="error">{errors.grade_of_entry}</small>}
-                  </label>
-                  <label>
-                    <span>Clase</span>
-                    <select className='selection-classes' disabled={isLoading}>
-                      <option>Seleccione</option>
-                      <option>A</option>
-                      <option>B</option>
-                      <option>C</option>
-                    </select>
                   </label>
                 </div>
                 <div className="row">
@@ -657,31 +661,49 @@ const AddStudent = () => {
             <hr style={{ marginBottom: "20px", border: "none", borderTop: "1px solid #BFBFBF" }} />
             <div className="row">
               <label>
-                <span>ID de Tarifa</span>
-                <input
-                  type="number"
-                  placeholder="Tuition ID (preexistente)"
-                  value={tuitionData.tuitionid}
-                  onChange={(e) => setTuitionData({ ...tuitionData, tuitionid: Number(e.target.value) })}
+                <span>Tarifa de matricula</span>
+                <select className='selection-classes'
+                  value={tuitionData.tuitionid || ''}
+                  onChange={(e) => setTuitionData({ ...tuitionData, tuitionid: e.target.value ? Number(e.target.value) : '' })}
                   disabled={isLoading}
-                />
+                >
+                  <option value="">Seleccione Tarifa</option>
+                  {Array.isArray(tuitions) && tuitions.length > 0 ? (
+                    tuitions.map(t => (
+                      <option key={t.tuitionid} value={t.tuitionid}>
+                        {t.tuitionid} - {t.level} - ${t.tuition_fee}
+                      </option>
+                    ))
+                  ) : (
+                    <option value="">No hay tarifas disponibles</option>
+                  )}
+                </select>
               </label>
             </div>
             <div className="row">
               <label>
-                <span>ID de Descuento (opcional)</span>
-                <input
-                  type="number"
-                  placeholder="Discount ID"
-                  value={tuitionData.discountid || ''}
+                <span>Descuento aplicado(opcional)</span>
+                <select className='selection-classes'
+                  value={tuitionData.discountid ?? ''}
                   onChange={(e) => setTuitionData({ ...tuitionData, discountid: e.target.value ? Number(e.target.value) : null })}
                   disabled={isLoading}
-                />
+                >
+                  <option value="">Ninguno</option>
+                  {Array.isArray(discounts) && discounts.length > 0 ? (
+                    discounts.map(d => (
+                      <option key={d.discountid} value={d.discountid}>
+                        {d.type} ({d.percent}%)
+                      </option>
+                    ))
+                  ) : (
+                    <option value="">No hay descuentos</option>
+                  )}
+                </select>
               </label>
             </div>
             <div className="row">
               <label>
-                <span>Fecha de Matrícula</span>
+                <span>Fecha de Matrícula (correspondiente al año lectivo de curso)</span>
                 <input
                   type="date"
                   value={tuitionData.tuition_date}
