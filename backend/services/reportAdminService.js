@@ -1,13 +1,12 @@
 import supabase from '../config/db.js'
 
-// --- REPORTE DE BOLETINES (ESTRUCTURA POR ESTUDIANTE Y MATERIAS) ---
+// --- REPORTE DE BOLETINES 
 export async function getGradeReports(filters = {}) {
   try {
     console.log('🔍 getGradeReports llamado con:', filters);
     
     const { studentId, grade, year, format = 'json' } = filters;
 
-    // Primero obtener los student_tuitionids basados en los filtros
     let tuitionQuery = supabase
       .from('student_tuitions')
       .select(`
@@ -21,13 +20,12 @@ export async function getGradeReports(filters = {}) {
         )
       `);
 
-    // Aplicar filtros a student_tuitions
     if (studentId) {
       tuitionQuery = tuitionQuery.eq('studentid', studentId);
       console.log('🎯 Filtro studentId aplicado:', studentId);
     }
 
-    // CORRECCIÓN MEJORADA: Filtrar por grado
+    // Filtrar por grado
     if (grade) {
       console.log('🎯 Buscando school_levels para grado:', grade);
       
@@ -78,7 +76,6 @@ export async function getGradeReports(filters = {}) {
     
     console.log('📊 Matrículas encontradas después de filtros:', tuitionData?.length || 0);
 
-    // VERIFICACIÓN CRÍTICA: Si hay matrículas pero no hay datos académicos
     if (!tuitionData || tuitionData.length === 0) {
       console.log('ℹ️ No se encontraron matrículas con los filtros aplicados');
       return {
@@ -99,7 +96,6 @@ export async function getGradeReports(filters = {}) {
     console.log('📝 StudentTuitionIDs:', studentTuitionIds);
     console.log('👥 StudentIDs:', studentIds);
 
-    // Obtener información de estudiantes
     const { data: studentsData, error: studentsError } = await supabase
       .from('students')
       .select(`
@@ -118,7 +114,15 @@ export async function getGradeReports(filters = {}) {
 
     console.log('👤 Estudiantes encontrados:', studentsData?.length || 0);
 
-    // Obtener notas - CON INFORMACIÓN DE PARCIALES
+    const schoolLevelId = tuitionData[0]?.school_levels?.school_levelid;
+    
+    if (!schoolLevelId) {
+      console.log('❌ No se pudo obtener school_levelid');
+      throw new Error('No se pudo identificar el nivel escolar');
+    }
+
+    console.log('🎯 Usando school_levelid:', schoolLevelId);
+
     const { data: gradesData, error: gradesError } = await supabase
       .from('grades')
       .select(`
@@ -130,11 +134,13 @@ export async function getGradeReports(filters = {}) {
         evaluative_cut,
         level_classes (
           level_classesid,
-          class_name
+          class_name,
+          class_description
         )
       `)
       .in('student_tuitionid', studentTuitionIds)
-      .not('grade', 'is', null);
+      .not('grade', 'is', null)
+      .order('evaluative_cut', { ascending: true });
 
     if (gradesError) {
       console.error('❌ Error en consulta de notas:', gradesError);
@@ -143,17 +149,22 @@ export async function getGradeReports(filters = {}) {
 
     console.log('📊 Notas encontradas:', gradesData?.length || 0);
 
-    // Obtener todas las materias únicas para este grado
-    const validGrades = gradesData.filter(grade => grade.level_classes?.class_name);
-    console.log('📚 Notas válidas (con clase):', validGrades.length);
+    const lenguaGrades = gradesData?.filter(g => 
+      g.level_classes?.class_name === 'Lengua y Literatura'
+    ) || [];
+    
+    console.log('🔍 NOTAS DE LENGUA Y LITERATURA:');
+    lenguaGrades.forEach(grade => {
+      console.log(`   - ${grade.evaluative_cut}: ${grade.grade}/${grade.grade_max} (${grade.evaluation_type})`);
+    });
 
+    const validGrades = gradesData?.filter(grade => grade.level_classes?.class_name) || [];
     const uniqueSubjects = [...new Set(validGrades.map(grade => grade.level_classes.class_name))].sort();
+
     console.log('📚 Materias únicas encontradas:', uniqueSubjects);
 
-    // Definir parciales estándar
     const standardPartials = ['I P', 'II P', 'III P', 'IV P'];
 
-    // Procesar datos para el reporte con nueva estructura
     const reportData = tuitionData.map(tuition => {
       const student = studentsData.find(s => s.studentid === tuition.studentid);
       
@@ -171,31 +182,26 @@ export async function getGradeReports(filters = {}) {
 
       const currentGrade = tuition.school_levels;
 
-      // Procesar notas para este estudiante
       const studentGrades = gradesData?.filter(grade => 
         grade.student_tuitionid === tuition.student_tuitionid
       ) || [];
 
       console.log(`📝 Estudiante ${fullName}: ${studentGrades.length} notas encontradas`);
 
-      // Calcular notas por materia para cada parcial
       const studentSubjects = [];
 
       uniqueSubjects.forEach(subject => {
         const subjectData = {
           subjectName: subject,
           partials: {},
-          annualAverage: 'N/A'
+          annualAverage: 0
         };
 
-        // Inicializar todos los parciales con 'N/A'
         standardPartials.forEach(partial => {
-          subjectData.partials[partial] = 'N/A';
+          subjectData.partials[partial] = '-';
         });
 
-        // Procesar notas por parcial para esta materia
-        let hasGrades = false;
-        const partialGrades = [];
+        const partialAverages = [];
 
         standardPartials.forEach(partial => {
           const partialNotes = studentGrades.filter(grade => 
@@ -204,38 +210,41 @@ export async function getGradeReports(filters = {}) {
           );
 
           if (partialNotes.length > 0) {
-            // Calcular promedio del parcial para esta materia
-            const validGrades = partialNotes.filter(g => g.grade !== null && g.grade_max > 0);
+            const validGrades = partialNotes.filter(g => g.grade !== null);
+            
             if (validGrades.length > 0) {
-              const average = validGrades.reduce((sum, g) => sum + (g.grade / g.grade_max * 100), 0) / validGrades.length;
-              const roundedAverage = Math.round(average);
-              subjectData.partials[partial] = roundedAverage;
-              partialGrades.push(roundedAverage);
-              hasGrades = true;
+              const sum = validGrades.reduce((total, g) => total + parseFloat(g.grade), 0);
+              const average = sum / validGrades.length;
+
+              const formattedGrade = Math.round(average * 100) / 100;
+              subjectData.partials[partial] = formattedGrade;
+              partialAverages.push(formattedGrade);
+              
+              console.log(`   📊 ${subject} - ${partial}: ${formattedGrade} (de ${validGrades.length} notas)`);
             }
           }
         });
 
-        // Calcular promedio anual de la materia
-        if (partialGrades.length > 0) {
-          subjectData.annualAverage = Math.round(
-            partialGrades.reduce((sum, grade) => sum + grade, 0) / partialGrades.length
-          );
+        if (partialAverages.length > 0) {
+          const annualAvg = partialAverages.reduce((sum, grade) => sum + grade, 0) / partialAverages.length;
+          subjectData.annualAverage = Math.round(annualAvg * 100) / 100;
+          console.log(`   📈 ${subject} - Promedio anual: ${subjectData.annualAverage}`);
         }
 
-        if (hasGrades) {
+        if (partialAverages.length > 0) {
           studentSubjects.push(subjectData);
         }
       });
 
-      // Calcular promedio general del estudiante
       const validAnnualAverages = studentSubjects
         .map(subject => subject.annualAverage)
-        .filter(avg => avg !== 'N/A' && typeof avg === 'number');
+        .filter(avg => avg > 0);
 
       const overallAverage = validAnnualAverages.length > 0 
-        ? Math.round(validAnnualAverages.reduce((sum, avg) => sum + avg, 0) / validAnnualAverages.length)
-        : 'N/A';
+        ? Math.round(validAnnualAverages.reduce((sum, avg) => sum + avg, 0) / validAnnualAverages.length * 100) / 100
+        : '-';
+
+      console.log(`   🎯 ${fullName} - Promedio general: ${overallAverage}`);
 
       return {
         studentId: student.studentid,
@@ -248,7 +257,7 @@ export async function getGradeReports(filters = {}) {
         _debug: {
           studentTuitionId: tuition.student_tuitionid,
           totalStudentGrades: studentGrades.length,
-          hasGrades: studentGrades.length > 0
+          subjectCount: studentSubjects.length
         }
       };
     }).filter(Boolean);
@@ -256,6 +265,7 @@ export async function getGradeReports(filters = {}) {
     const reportWithGradeInfo = {
       grade: grade || 'Todos los grados',
       year: year || new Date().getFullYear().toString(),
+      subjects: uniqueSubjects,
       partials: standardPartials,
       totalStudents: reportData.length,
       reportData: reportData,
@@ -266,6 +276,7 @@ export async function getGradeReports(filters = {}) {
     console.log('📋 RESUMEN FINAL - Reporte de boletines:');
     console.log(`• Grado: ${reportWithGradeInfo.grade}`);
     console.log(`• Año: ${reportWithGradeInfo.year}`);
+    console.log(`• Materias: ${uniqueSubjects.join(', ')}`);
     console.log(`• Parciales: ${standardPartials.join(', ')}`);
     console.log(`• Total estudiantes: ${reportData.length}`);
     console.log(`• Estudiantes con datos: ${reportData.filter(s => s.totalSubjects > 0).length}`);
@@ -287,7 +298,6 @@ export async function getStudentsTutorsReport(filters = {}) {
 
     const { grade, year, format = 'json' } = filters;
 
-    // Primero obtener las matrículas filtradas por grado y año
     let tuitionQuery = supabase
       .from('student_tuitions')
       .select(`
@@ -301,7 +311,6 @@ export async function getStudentsTutorsReport(filters = {}) {
         )
       `);
 
-    // CORRECCIÓN MEJORADA: Filtrar por grado
     if (grade) {
       console.log('🎯 Buscando school_levels para grado:', grade);
       
@@ -334,7 +343,6 @@ export async function getStudentsTutorsReport(filters = {}) {
       }
     }
 
-    // Aplicar filtros de año
     if (year) {
       tuitionQuery = tuitionQuery.gte('tuition_date', `${year}-01-01`)
                  .lte('tuition_date', `${year}-12-31`);
@@ -361,11 +369,9 @@ export async function getStudentsTutorsReport(filters = {}) {
       };
     }
 
-    // Obtener los studentids de las matrículas filtradas
     const studentIds = [...new Set(tuitionData.map(t => t.studentid))];
     console.log('👥 StudentIDs después de filtros:', studentIds);
 
-    // Obtener información de estudiantes SOLO para los studentids filtrados
     const { data: studentsData, error: studentsError } = await supabase
       .from('students')
       .select(`
@@ -387,7 +393,6 @@ export async function getStudentsTutorsReport(filters = {}) {
 
     console.log('👤 Estudiantes encontrados después de filtros:', studentsData?.length || 0);
 
-    // Obtener tutores SOLO para los studentids filtrados
     const { data: tutorsData, error: tutorsError } = await supabase
       .from('student_tutors')
       .select(`
@@ -410,7 +415,6 @@ export async function getStudentsTutorsReport(filters = {}) {
 
     if (tutorsError) throw tutorsError;
 
-    // Procesar datos para agrupar por estudiante con múltiples años
     const studentsMap = new Map();
 
     studentsData.forEach(student => {
@@ -421,13 +425,11 @@ export async function getStudentsTutorsReport(filters = {}) {
         student.second_last_name
       ].filter(Boolean).map(n => n.trim()).join(' ');
 
-      // Obtener años de matrícula únicos para este estudiante (SOLO las filtradas)
       const studentTuitions = tuitionData?.filter(t => t.studentid === student.studentid) || [];
       const enrollmentYears = [...new Set(
         studentTuitions.map(t => new Date(t.tuition_date).getFullYear())
       )].sort((a, b) => b - a);
 
-      // Obtener tutores para este estudiante
       const studentTutors = tutorsData?.filter(st => st.studentid === student.studentid) || [];
       const tutors = studentTutors.map(st => {
         const tutor = st.tutors;
@@ -446,7 +448,6 @@ export async function getStudentsTutorsReport(filters = {}) {
         };
       });
 
-      // Obtener grado actual (última matrícula filtrada)
       const currentTuition = studentTuitions[0];
       const currentGrade = currentTuition?.school_levels;
 
@@ -465,7 +466,6 @@ export async function getStudentsTutorsReport(filters = {}) {
 
     const reportData = Array.from(studentsMap.values());
 
-    // Agregar información del filtro al reporte general
     const reportWithFilterInfo = {
       grade: grade || 'Todos los grados',
       year: year || 'Todos los años',
@@ -494,7 +494,6 @@ export async function getTeachersClassesReport(filters = {}) {
 
     const { format = 'json' } = filters;
 
-    // Obtener maestros
     const { data: teachersData, error: teachersError } = await supabase
       .from('teachers')
       .select(`
@@ -513,7 +512,6 @@ export async function getTeachersClassesReport(filters = {}) {
 
     if (teachersError) throw teachersError;
 
-    // Obtener clases de maestros
     const teacherIds = teachersData.map(t => t.teacherid);
     
     const { data: teacherClassesData, error: teacherClassesError } = await supabase
@@ -536,7 +534,6 @@ export async function getTeachersClassesReport(filters = {}) {
 
     if (teacherClassesError) throw teacherClassesError;
 
-    // Obtener grados dirigidos por maestros
     const { data: schoolLevelsData, error: schoolLevelsError } = await supabase
       .from('school_levels')
       .select(`
@@ -557,7 +554,6 @@ export async function getTeachersClassesReport(filters = {}) {
         teacher.second_last_name
       ].filter(Boolean).map(n => n.trim()).join(' ');
 
-      // Clases que imparte
       const teacherClasses = teacherClassesData?.filter(tc => 
         tc.teacherid === teacher.teacherid
       ) || [];
@@ -573,7 +569,6 @@ export async function getTeachersClassesReport(filters = {}) {
         };
       });
 
-      // Grados que dirige (si es director de grado)
       const directedGrades = schoolLevelsData?.filter(sl => 
         sl.teacherid === teacher.teacherid
       ).map(sl => ({
@@ -616,7 +611,6 @@ export async function getIndividualGradesReport(studentId, filters = {}) {
 
     const { format = 'json' } = filters;
 
-    // Obtener información del estudiante
     const { data: studentData, error: studentError } = await supabase
       .from('students')
       .select(`
@@ -631,7 +625,6 @@ export async function getIndividualGradesReport(studentId, filters = {}) {
 
     if (studentError) throw studentError;
 
-    // Obtener matrículas del estudiante
     const { data: tuitionData, error: tuitionError } = await supabase
       .from('student_tuitions')
       .select(`
@@ -653,7 +646,6 @@ export async function getIndividualGradesReport(studentId, filters = {}) {
       throw new Error('No se encontró matrícula para el estudiante');
     }
 
-    // Obtener notas del estudiante
     const { data: gradesData, error: gradesError } = await supabase
       .from('grades')
       .select(`
@@ -679,7 +671,6 @@ export async function getIndividualGradesReport(studentId, filters = {}) {
 
     if (gradesError) throw gradesError;
 
-    // Procesar datos del estudiante
     const fullName = [
       studentData.first_name,
       studentData.middle_name,
@@ -689,7 +680,6 @@ export async function getIndividualGradesReport(studentId, filters = {}) {
 
     const currentGrade = tuitionData[0]?.school_levels;
 
-    // Procesar notas
     const gradesByCut = {};
     
     gradesData.forEach(grade => {
@@ -711,7 +701,6 @@ export async function getIndividualGradesReport(studentId, filters = {}) {
       });
     });
 
-    // Calcular promedios por corte
     const cutAverages = {};
     Object.keys(gradesByCut).forEach(cut => {
       const cutGrades = gradesByCut[cut].filter(g => g.grade !== null && g.maxGrade > 0);
@@ -784,7 +773,6 @@ export async function getPaymentsReport(filters = {}) {
       `)
       .order('payment_date', { ascending: false });
 
-    // Aplicar filtros de fecha
     if (year) {
       const startDate = `${year}-01-01`;
       const endDate = `${year}-12-31`;
@@ -813,7 +801,6 @@ export async function getPaymentsReport(filters = {}) {
       const gradeInfo = payment.student_tuitions?.school_levels;
       const discount = payment.student_tuitions?.discount;
 
-      // Calcular monto con descuento
       const originalAmount = parseFloat(payment.payment_amount) || 0;
       const discountPercent = discount?.percent || 0;
       const discountAmount = originalAmount * (discountPercent / 100);
@@ -836,7 +823,6 @@ export async function getPaymentsReport(filters = {}) {
       };
     });
 
-    // Calcular totales
     const totals = {
       totalPayments: reportData.length,
       totalAmount: reportData.reduce((sum, p) => sum + p.finalAmount, 0),
@@ -916,7 +902,6 @@ export async function getDebtorsReport(filters = {}) {
       const gradeInfo = debtor.student_tuitions?.school_levels;
       const tuitionInfo = debtor.student_tuitions?.tuitions;
 
-      // Calcular deudas
       const debts = {
         tuition: parseFloat(debtor.tuition_fee_amount) || 0,
         forniture: parseFloat(debtor.forniture_amount) || 0,
@@ -927,7 +912,6 @@ export async function getDebtorsReport(filters = {}) {
 
       const totalDebt = Object.values(debts).reduce((sum, amount) => sum + amount, 0);
 
-      // Montos originales esperados
       const expectedAmounts = {
         tuition: parseFloat(tuitionInfo?.tuition_fee) || 0,
         forniture: parseFloat(tuitionInfo?.forniture) || 0,
@@ -956,7 +940,6 @@ export async function getDebtorsReport(filters = {}) {
       };
     });
 
-    // Calcular totales generales
     const totals = {
       totalDebtors: reportData.length,
       totalDebtAmount: reportData.reduce((sum, d) => sum + d.totalDebt, 0),
