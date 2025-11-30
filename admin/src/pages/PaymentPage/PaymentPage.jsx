@@ -3,7 +3,7 @@ import { SchoolContext } from '../../context/SchoolContext';
 import './PaymentPage.css';
 
 const PaymentPage = () => {
-  const { debtors, fetchDebtors, students } = useContext(SchoolContext);
+  const { debtors, fetchDebtors, activeStudents, fetchActiveStudents } = useContext(SchoolContext);
 
   // Estado de la tabla de deudores (ahora usando datos reales)
   const [deudores, setDeudores] = useState([]);
@@ -12,25 +12,32 @@ const PaymentPage = () => {
   const [filtroAula, setFiltroAula] = useState('');
   const [terminoBusqueda, setTerminoBusqueda] = useState('');
 
-  // Lista de estudiantes disponibles (usando datos del contexto o hardcodeado como fallback)
-  const estudiantesDisponibles = students && students.length > 0
-    ? students.map(student => ({
-      id: student.studentId,
-      nombre: student.studentName || `${student.firstName} ${student.lastName}`,
-      codigo: student.studentCode,
-      aula: student.level || 'Primaria' // Ajusta según la estructura de tus datos
-    }))
-    : [
-      { id: 1, nombre: 'Juan Pérez', codigo: 'MINED-001', aula: 'Primaria' },
-      { id: 2, nombre: 'María Gómez', codigo: 'MINED-002', aula: 'Primaria' },
-      { id: 3, nombre: 'Carlos López', codigo: 'MINED-003', aula: 'Secundaria' },
-      { id: 4, nombre: 'Ana Martínez', codigo: 'MINED-004', aula: 'Primaria' },
-      { id: 5, nombre: 'Luis Hernández', codigo: 'MINED-005', aula: 'Secundaria' },
-    ];
+  // Lista de estudiantes disponibles usando activeStudents del contexto.
+  // Mapear la estructura esperada (ver muestra en la petición del usuario).
+  const estudiantesDisponibles = (activeStudents && activeStudents.length > 0)
+    ? activeStudents.map(s => {
+      const tuition = Array.isArray(s.current_tuitions) && s.current_tuitions.length > 0
+        ? s.current_tuitions[0]
+        : null;
+
+      const schoolLevel = tuition?.school_level || null;
+
+      return {
+        id: s.studentid,
+        nombre: [s.first_name, s.middle_name, s.last_name, s.second_last_name].filter(Boolean).join(' '),
+        codigo: s.code_MINED ?? s.code_mined ?? s.code ?? '',
+        aula: schoolLevel ? `${schoolLevel.grade} - ${schoolLevel.level}` : 'Sin aula',
+        tuition: tuition || null,
+        raw: s
+      };
+    })
+    : [];
 
   // Cargar deudores al montar el componente
   useEffect(() => {
     fetchDebtors();
+    // también cargar estudiantes activos inicialmente
+    fetchActiveStudents();
   }, [fetchDebtors]);
 
   // Actualizar deudores cuando cambien los datos del contexto
@@ -77,10 +84,17 @@ const PaymentPage = () => {
   // Manejar selección de estudiante
   const handleEstudianteChange = (e) => {
     const id = e.target.value;
-    const estudiante = estudiantesDisponibles.find(est => est.id === parseInt(id));
+    const estudiante = estudiantesDisponibles.find(est => String(est.id) === String(id));
     setEstudianteSeleccionado(estudiante || null);
     setNuevoDeudor({ ...nuevoDeudor, estudianteId: id });
   };
+
+  // Cuando se abre el modal, refrescar la lista de estudiantes activos
+  useEffect(() => {
+    if (modalOpen) {
+      fetchActiveStudents();
+    }
+  }, [modalOpen, fetchActiveStudents]);
 
   // Manejar cambios en inputs
   const handleInputChange = (e) => {

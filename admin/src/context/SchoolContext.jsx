@@ -216,6 +216,19 @@ const fetchTutors = useCallback(async () => {
     }
   }, [url]);
 
+  const [activeStudents, setActiveStudents] = useState([]);
+  const fetchActiveStudents = useCallback(async () =>{
+    try {
+      const response = await axios.get(`${url}/api/student-tuitions`)
+      // Algunas rutas devuelven { data: [...] } o [...] según implementación
+      const data = response.data?.data ?? response.data ?? []
+      setActiveStudents(data)
+    } catch (error) {
+      console.error('Error fetching active students:', error);
+      setActiveStudents([]);
+    }
+  }, [url])
+
   const contextValue = {
     genders,
     fetchGenders,
@@ -241,7 +254,9 @@ const fetchTutors = useCallback(async () => {
     toggleteacherStatus,
     fetchDebtors,
     tutors,
-    fetchTutors
+    fetchTutors,
+    activeStudents,
+    fetchActiveStudents
   };
 
   return (
