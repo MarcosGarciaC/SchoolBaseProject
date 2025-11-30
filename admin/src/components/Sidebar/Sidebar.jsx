@@ -1,5 +1,5 @@
 // src/components/Sidebar/sidebar.jsx
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import './Sidebar.css';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 
@@ -9,9 +9,12 @@ import PeopleIcon from '../../assets/PeopleIcon.jsx';
 import CoinIcon from '../../assets/CoinIcon.jsx';
 import EnvelopIcon from '../../assets/EnvelopIcon.jsx';
 import GearIcon from '../../assets/GearIcon.jsx';
+import { AuthContext } from '../../context/AuthContext.jsx';
 
 const Sidebar = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { logout } = useContext(AuthContext); // Añadir el contexto de autenticación
   const [activeLink, setActiveLink] = useState('home');
   const [paymentsOpen, setPaymentsOpen] = useState(false);
 
@@ -25,6 +28,47 @@ const Sidebar = () => {
   const togglePayments = () => {
     setPaymentsOpen(!paymentsOpen);
     setActiveLink('payments'); // Marca "Pagos" como activo al abrir
+  };
+
+  // Función para cerrar sesión
+  const handleLogout = () => {
+    try {
+      console.log('Iniciando proceso de logout...');
+      
+      // Limpiar sessionStorage
+      sessionStorage.removeItem('adminID');
+      sessionStorage.removeItem('isLoggedIn');
+      sessionStorage.removeItem('userType');
+      sessionStorage.removeItem('adminUsername');
+      
+      console.log('sessionStorage limpiado');
+
+      // Limpiar localStorage también por si acaso
+      localStorage.removeItem('adminID');
+      localStorage.removeItem('isLoggedIn');
+      localStorage.removeItem('userType');
+      localStorage.removeItem('adminUsername');
+      
+      console.log('localStorage limpiado');
+
+      // Llamar a la función logout del contexto si existe
+      if (logout) {
+        logout();
+        console.log('Función logout del contexto ejecutada');
+      }
+
+      // Forzar la redirección
+      console.log('Redirigiendo a /login...');
+      navigate('/login', { replace: true }); // Añadir replace: true
+      
+      // Forzar recarga para limpiar estado (opcional, como último recurso)
+      // window.location.href = '/login';
+      
+    } catch (error) {
+      console.error('Error durante el logout:', error);
+      // Si hay error, redirigir de todas formas
+      navigate('/login', { replace: true });
+    }
   };
 
   return (
@@ -104,44 +148,36 @@ const Sidebar = () => {
             {/* Submenú */}
             {paymentsOpen && (
               <div className="submenu-wrapper">
-
-                {/* Barra vertical única */}
                 <div className={`submenu-bar 
-      ${location.pathname === "/payments" ? "top-active" : ""}
-      ${location.pathname.startsWith("/payments/monthly-payments") ? "bottom-active" : ""}
-    `}></div>
+                  ${location.pathname === "/payments" ? "top-active" : ""}
+                  ${location.pathname.startsWith("/payments/monthly-payments") ? "bottom-active" : ""}
+                `}></div>
 
                 <ul className="sidebar-box__submenu">
-
                   <li>
                     <Link
                       to="/payments"
-                      className={`sidebar-box__link submenu-item ${location.pathname === "/payments" ? "submenu-active" : ""
-                        }`}
+                      className={`sidebar-box__link submenu-item ${location.pathname === "/payments" ? "submenu-active" : ""}`}
                     >
                       Matrículas
                     </Link>
                   </li>
-
                   <li>
                     <Link
                       to="/payments/monthly-payments"
-                      className={`sidebar-box__link submenu-item ${location.pathname.startsWith("/payments/monthly-payments") ? "submenu-active" : ""
-                        }`}
+                      className={`sidebar-box__link submenu-item ${location.pathname.startsWith("/payments/monthly-payments") ? "submenu-active" : ""}`}
                     >
                       Mensualidades
                     </Link>
                   </li>
-
                 </ul>
               </div>
             )}
-
           </li>
 
           <li className="sidebar-box__item">
             <Link
-              to="/emails"  // Nueva ruta para correos
+              to="/emails"
               onClick={() => handleLinkClick('emails')}
               className={`sidebar-box__link ${activeLink === 'emails' ? 'active' : ''}`}
             >
@@ -162,7 +198,11 @@ const Sidebar = () => {
           </li>
         </ul>
 
-        <button className="sidebar-box__logout-button">
+        {/* Botón de cerrar sesión con funcionalidad */}
+        <button 
+          className="sidebar-box__logout-button"
+          onClick={handleLogout}
+        >
           <span>Cerrar Sesión</span>
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-box-arrow-right" viewBox="0 0 16 16">
             <path fillRule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0v2z" />

@@ -1,10 +1,15 @@
 import React, { useContext, useEffect, useState, useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
 import './Dashboard.css'
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
 import { SchoolContext } from '../../context/SchoolContext';
+import { AuthContext } from '../../context/AuthContext';
 
 const Dashboard = () => {
+
+const { isAuthenticated, loading: authLoading } = useContext(AuthContext);
+  const navigate = useNavigate();
 
   const {
     genders, fetchGenders,
@@ -14,6 +19,29 @@ const Dashboard = () => {
   } = useContext(SchoolContext);
 
   const { studentsGradesReport, fetchStudentsGradesReport } = useContext(SchoolContext);
+
+   // Verificar autenticación al cargar el componente
+  useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      console.log('🔐 No autenticado, redirigiendo al login...');
+      navigate('/admin/login');
+    }
+  }, [isAuthenticated, authLoading, navigate]);
+
+  // Si está cargando la autenticación, mostrar loading
+  if (authLoading) {
+    return (
+      <div className="loading-container">
+        <div className="spinner"></div>
+        <p>Verificando autenticación...</p>
+      </div>
+    );
+  }
+
+  // Si no está autenticado, no renderizar nada (será redirigido)
+  if (!isAuthenticated) {
+    return null;
+  }
 
   const [schoolLevelId, setSchoolLevelId] = useState('');
   const [classFilter, setClassFilter] = useState('');

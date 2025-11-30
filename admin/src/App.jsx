@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useContext } from 'react'
 import './App.css'
 import { Route, Routes, Navigate } from 'react-router-dom'
 
@@ -13,39 +13,59 @@ import TeachersInfo from './pages/Teachers/TeachersInfo/TeachersInfo';
 import AddTeacher from './pages/AddTeacher/AddTeacher';
 import PaymentPage from './pages/PaymentPage/PaymentPage';
 import MonthlyPayments from './pages/PaymentPage/MonthlyPayments/MonthlyPayments';
-
 import EmailSection from './pages/EmailSection/EmailSection';
-
 import EditStudent from './pages/EditStudent/EditStudent';
-
+import LoginPage from './pages/LoginPage/LoginPage.jsx';
+import { AuthContext } from './context/AuthContext.jsx'
 
 function App() {
+  const { isAuthenticated, loading } = useContext(AuthContext);
+
+  // Mostrar loading mientras verifica autenticación
+  if (loading) {
+    return (
+      <div className="loading-container">
+        <div className="spinner"></div>
+        <p>Cargando...</p>
+      </div>
+    );
+  }
 
   return (
     <div className='app'>
-      <Sidebar />
-      <div className="main-area with-sidebar">
-        <div className='header'>
-          <Header/>
-        </div>
-        <div className="content">
-          <Routes>
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path='/students' element={<Students/>}/>
-            <Route path='/students/add' element={<AddStudent/>}/>
-            <Route path='/students/:id' element={<StudentsInfo/>}/>
-            <Route path="/students/edit/:id" element={<EditStudent />} />
-            <Route path='/teachers' element={<Teachers/>}/>
-            <Route path='/teachers/:id' element={<TeachersInfo/>}/>
-            <Route path='/teachers/add' element={<AddTeacher/>}/>
-            <Route path='/payments' element={<PaymentPage/>}/>
-            <Route path='/payments/monthly-payments' element={<MonthlyPayments/>}/>
-            <Route path="/emails" element={<EmailSection />} />
-            <Route path="*" element={<Navigate to="/dashboard" />} />
-          </Routes>
-        </div>
-
-      </div>
+      {/* Mostrar Sidebar y Header solo si está autenticado */}
+      {isAuthenticated ? (
+        <>
+          <Sidebar />
+          <div className="main-area with-sidebar">
+            <div className='header'>
+              <Header/>
+            </div>
+            <div className="content">
+              <Routes>
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path='/students' element={<Students/>}/>
+                <Route path='/students/add' element={<AddStudent/>}/>
+                <Route path='/students/:id' element={<StudentsInfo/>}/>
+                <Route path="/students/edit/:id" element={<EditStudent />} />
+                <Route path='/teachers' element={<Teachers/>}/>
+                <Route path='/teachers/:id' element={<TeachersInfo/>}/>
+                <Route path='/teachers/add' element={<AddTeacher/>}/>
+                <Route path='/payments' element={<PaymentPage/>}/>
+                <Route path='/payments/monthly-payments' element={<MonthlyPayments/>}/>
+                <Route path="/emails" element={<EmailSection />} />
+                <Route path="*" element={<Navigate to="/dashboard" />} />
+              </Routes>
+            </div>
+          </div>
+        </>
+      ) : (
+        // Si no está autenticado, mostrar solo la página de login
+        <Routes>
+          <Route path="/admin/login" element={<LoginPage />} />
+          <Route path="*" element={<Navigate to="/admin/login" />} />
+        </Routes>
+      )}
     </div>
   )
 }
