@@ -729,7 +729,12 @@ link.setAttribute('download', `${filename}-${new Date().toISOString().split('T')
                   <input
                     type="date"
                     value={formatInputDate(selectedDate)}
-                    onChange={(e) => setSelectedDate(new Date(e.target.value))}
+                    onChange={(e) => {
+                      // Por si a un pipo le pica a borrar
+                      if (e.target.value) {
+                        setSelectedDate(new Date(e.target.value));
+                      }
+                    }}
                     className="date-input-hidden"
                   />
                   <button

@@ -372,26 +372,6 @@ const AssignmentPage = () => {
           )}
         </div>
 
-         <div className="report-boxa">
-          {loading ? (
-            <ReportSkeleton />
-          ) : (
-            <div className="report-carda">
-              <div className="card-headera">
-                <h4>Generar reportes de notas</h4>
-              </div>
-              <div className="report-optionsa">
-                <div className="report-option__carda">
-                  <h2 className="Reporta">Reporte en Excel</h2>
-                </div>
-                <div className="report-option__carda">
-                  <h2 className="Reporta">Reporte en PDF</h2>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
       </div>
 
 
