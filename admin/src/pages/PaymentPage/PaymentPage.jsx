@@ -1,33 +1,67 @@
-import React, { useState } from 'react';
+import React, { useState, useContext, useEffect } from 'react';
+import { SchoolContext } from '../../context/SchoolContext';
 import './PaymentPage.css';
 
 const PaymentPage = () => {
-  // Lista de estudiantes disponibles (puedes conectarlo a una API después)
-  const estudiantesDisponibles = [
-    { id: 1, nombre: 'Juan Pérez', codigo: 'MINED-001', aula: 'Primaria' },
-    { id: 2, nombre: 'María Gómez', codigo: 'MINED-002', aula: 'Primaria' },
-    { id: 3, nombre: 'Carlos López', codigo: 'MINED-003', aula: 'Secundaria' },
-    { id: 4, nombre: 'Ana Martínez', codigo: 'MINED-004', aula: 'Primaria' },
-    { id: 5, nombre: 'Luis Hernández', codigo: 'MINED-005', aula: 'Secundaria' },
-  ];
+  const { debtors, fetchDebtors, students } = useContext(SchoolContext);
 
-  // Estado de la tabla de deudores
-  const [deudores, setDeudores] = useState([
-    {
-      nombre: 'Juan Pérez',
-      codigo: 'MINED-001',
-      aula: 'Primaria',
-      matricula: 200,
-      infraestructura: 50,
-      tecnologia: 30,
-      biblioteca: 20,
-      seguro: 10,
-      pendiente: 310,
-      fechaPago: '13 nov. 2025',
-    },
-  ]);
+  // Estado de la tabla de deudores (ahora usando datos reales)
+  const [deudores, setDeudores] = useState([]);
 
-  // Estado del modal y formulario
+  // Estados para filtros y búsqueda
+  const [filtroAula, setFiltroAula] = useState('');
+  const [terminoBusqueda, setTerminoBusqueda] = useState('');
+
+  // Lista de estudiantes disponibles (usando datos del contexto o hardcodeado como fallback)
+  const estudiantesDisponibles = students && students.length > 0
+    ? students.map(student => ({
+      id: student.studentId,
+      nombre: student.studentName || `${student.firstName} ${student.lastName}`,
+      codigo: student.studentCode,
+      aula: student.level || 'Primaria' // Ajusta según la estructura de tus datos
+    }))
+    : [
+      { id: 1, nombre: 'Juan Pérez', codigo: 'MINED-001', aula: 'Primaria' },
+      { id: 2, nombre: 'María Gómez', codigo: 'MINED-002', aula: 'Primaria' },
+      { id: 3, nombre: 'Carlos López', codigo: 'MINED-003', aula: 'Secundaria' },
+      { id: 4, nombre: 'Ana Martínez', codigo: 'MINED-004', aula: 'Primaria' },
+      { id: 5, nombre: 'Luis Hernández', codigo: 'MINED-005', aula: 'Secundaria' },
+    ];
+
+  // Cargar deudores al montar el componente
+  useEffect(() => {
+    fetchDebtors();
+  }, [fetchDebtors]);
+
+  // Actualizar deudores cuando cambien los datos del contexto
+  useEffect(() => {
+    if (debtors && debtors.length > 0) {
+      setDeudores(debtors);
+    }
+  }, [debtors]);
+
+  // Filtrar deudores por aula y búsqueda
+  const deudoresFiltrados = deudores.filter(deudor => {
+    const coincideAula = !filtroAula || deudor.level === filtroAula;
+    const coincideBusqueda = !terminoBusqueda ||
+      deudor.studentName.toLowerCase().includes(terminoBusqueda.toLowerCase()) ||
+      deudor.studentCode.toLowerCase().includes(terminoBusqueda.toLowerCase());
+
+    return coincideAula && coincideBusqueda;
+  });
+
+  // Formatear fecha
+  const formatearFecha = (fecha) => {
+    if (!fecha) return 'Sin fecha';
+    const date = new Date(fecha);
+    return date.toLocaleDateString('es-ES', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    });
+  };
+
+  // Estados del modal
   const [modalOpen, setModalOpen] = useState(false);
   const [estudianteSeleccionado, setEstudianteSeleccionado] = useState(null);
   const [nuevoDeudor, setNuevoDeudor] = useState({
@@ -54,7 +88,7 @@ const PaymentPage = () => {
     setNuevoDeudor({ ...nuevoDeudor, [name]: value });
   };
 
-  // Guardar nuevo deudor
+  // Guardar nuevo deudor (para demo - en producción esto haría una llamada API)
   const guardarDeudor = () => {
     if (!estudianteSeleccionado) {
       alert('Por favor selecciona un estudiante');
@@ -82,6 +116,7 @@ const PaymentPage = () => {
       fechaPago: nuevoDeudor.fechaPago || 'Sin fecha',
     };
 
+    // Esto es solo para demo - en producción harías una llamada API
     setDeudores([...deudores, nuevo]);
     cerrarModal();
   };
@@ -113,16 +148,25 @@ const PaymentPage = () => {
           <div className="attendance-tools">
             <div className="report-load">
               <label>Seleccionar Aula:</label>
-              <select className="school-level-select">
+              <select
+                className="school-level-select"
+                value={filtroAula}
+                onChange={(e) => setFiltroAula(e.target.value)}
+              >
                 <option value="">Todas las aulas</option>
-                <option value="primaria">Primaria</option>
-                <option value="secundaria">Secundaria</option>
+                <option value="Primaria">Primaria</option>
+                <option value="Secundaria">Secundaria</option>
               </select>
-              <button>Cargar</button>
+              <button onClick={fetchDebtors}>Actualizar</button>
             </div>
 
             <div className="search-wrapper_tb">
-              <input className="search-box_tb" placeholder="Buscar por nombre" />
+              <input
+                className="search-box_tb"
+                placeholder="Buscar por nombre"
+                value={terminoBusqueda}
+                onChange={(e) => setTerminoBusqueda(e.target.value)}
+              />
               <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="gray" viewBox="0 0 16 16">
                 <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
               </svg>
@@ -152,27 +196,29 @@ const PaymentPage = () => {
             </tr>
           </thead>
           <tbody>
-            {deudores.length === 0 ? (
+            {deudoresFiltrados.length === 0 ? (
               <tr>
-                <td colSpan="11" style={{ textAlign: 'center', color: '#999', padding: '30px' }}>
-                  No hay deudores registrados
+                <td colSpan="12" style={{ textAlign: 'center', color: '#999', padding: '30px' }}>
+                  {debtors.length === 0 ? 'Cargando deudores...' : 'No hay deudores que coincidan con los filtros'}
                 </td>
               </tr>
             ) : (
-              deudores.map((deudor, index) => (
-                <tr key={index}>
-                  <td>{deudor.nombre}</td>
-                  <td>{deudor.codigo}</td>
-                  <td>{deudor.aula}</td>
-                  <td>${deudor.matricula}</td>
-                  <td>${deudor.infraestructura}</td>
-                  <td>${deudor.tecnologia}</td>
-                  <td>${deudor.biblioteca}</td>
-                  <td>${deudor.seguro}</td>
-                  <td style={{ fontWeight: 'bold', color: '#FF414B'}}>
-                    <p style={{  borderRadius:'18px', background:'#FFF4F9', display: 'flex', alignItems: 'center', justifyContent: 'center', padding:'3px'}}>${deudor.pendiente}</p>
+              deudoresFiltrados.map((deudor, index) => (
+                <tr key={deudor.debtorid || index}>
+                  <td>{deudor.studentName}</td>
+                  <td>{deudor.studentCode}</td>
+                  <td>{deudor.grade} - {deudor.level}</td>
+                  <td>${deudor.tuitionFee}</td>
+                  <td>${deudor.forniture}</td>
+                  <td>${deudor.technology}</td>
+                  <td>${deudor.library}</td>
+                  <td>${deudor.ensurance}</td>
+                  <td style={{ fontWeight: 'bold', color: '#FF414B' }}>
+                    <p style={{ borderRadius: '18px', background: '#FFF4F9', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '3px' }}>
+                      ${deudor.totalDebt}
+                    </p>
                   </td>
-                  <td>{deudor.fechaPago}</td>
+                  <td>{formatearFecha(deudor.payday)}</td>
                   <td style={{ display: 'flex', gap: '8px' }}>
                     <button className="send-reminder-btn" title="Enviar recordatorio">
                       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
@@ -259,6 +305,7 @@ const PaymentPage = () => {
           </div>
         </div>
       )}
+
 
       <div className="debtors-section">
         <div className="debtors-header">

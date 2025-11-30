@@ -183,6 +183,7 @@ const SchoolContextProvider = (prop) => {
       setDebtors([]);
     }
   }, [url]);
+
   const toggleStudentStatus = useCallback(async (studentid) => {
   try {
     const response = await axios.put(`${url}/api/students/students/${studentid}/status`);
@@ -203,6 +204,17 @@ const toggleteacherStatus = useCallback(async (teacherid) => {
   }
 }, [url]);
 
+const [tutors, setTutors] = useState([]);
+const fetchTutors = useCallback(async () => {
+    try {
+      const response = await axios.get(`${url}/api/tutors`);
+      setTutors(response.data);
+    }
+    catch (error) {
+      console.error('Error fetching tutors:', error);
+      setTutors([]);
+    }
+  }, [url]);
 
   const contextValue = {
     genders,
@@ -227,7 +239,9 @@ const toggleteacherStatus = useCallback(async (teacherid) => {
     fetchDebtors,
     toggleStudentStatus,
     toggleteacherStatus,
-    fetchDebtors
+    fetchDebtors,
+    tutors,
+    fetchTutors
   };
 
   return (

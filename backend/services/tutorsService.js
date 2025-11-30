@@ -19,13 +19,31 @@ export async function getAllTutors() {
       relationship,
       home_address,
       email_address,
-      phone_number
+      phone_number,
+      student_tutors(
+        student_tutorid,
+        students(
+          studentid,
+          first_name,
+          middle_name,
+          last_name,
+          second_last_name,
+          gender,
+          birth_date,
+          home_address,
+          illnesses,
+          phone_number,
+          photo,
+          status,
+          code_MINED
+        )
+      )
     `)
     .order('tutorid', { ascending: true }); 
 
   if (error) throw error;
 
-  // Opcional: mantener el orden de campos en el objeto
+  // Procesar los datos para estructurar mejor la relación
   const tutors = data.map(tutor => ({
     tutorid: tutor.tutorid,
     first_name: tutor.first_name,
@@ -39,7 +57,9 @@ export async function getAllTutors() {
     relationship: tutor.relationship,
     home_address: tutor.home_address,
     email_address: tutor.email_address,
-    phone_number: tutor.phone_number
+    phone_number: tutor.phone_number,
+    // Extraer solo los estudiantes de la relación
+    students: tutor.student_tutors?.map(st => st.students) || []
   }));
 
   return tutors;
