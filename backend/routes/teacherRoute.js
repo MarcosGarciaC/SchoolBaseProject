@@ -20,7 +20,8 @@ import {
   removeTeacherFromClassController,
   getAvailableSchoolLevelsController,
   getAvailableClassesController,
-  getTeachersForSelectorController
+  getTeachersForSelectorController,
+  changeTeacherStatusController
 } from '../controllers/teacherController.js'
 
 const router = express.Router()
@@ -53,5 +54,5 @@ router.post('/assign-school-level', assignTeacherToSchoolLevelController);
 router.delete('/remove-school-level/:schoolLevelId', removeTeacherFromSchoolLevelController);
 router.post('/assign-class', assignTeacherToClassController);
 router.delete('/remove-class/:teacherClassesId', removeTeacherFromClassController);
-
+router.patch('/status/:teacherid', changeTeacherStatusController);
 export default router;

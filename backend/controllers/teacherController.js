@@ -16,7 +16,8 @@ import {
   removeTeacherFromClass,
   getAvailableSchoolLevels,
   getAvailableClasses,
-  getTeachersForSelector
+  getTeachersForSelector,
+  ChangeStatusTeacher,
 } from '../services/teachersServices.js'
 
 // Importar supabase para usar en getTeacherClassesByUserId
@@ -242,3 +243,30 @@ export async function getTeachersForSelectorController(req, res) {
     res.status(500).json({ error: error.message })
   }
 }
+
+export const changeTeacherStatusController = async (req, res) => {
+  const { teacherid } = req.params;
+
+  try {
+    const result = await ChangeStatusTeacher(teacherid);
+
+    if (!result.success) {
+      // Si el teacher no se encontró
+      if (result.message.includes("no encontrado")) {
+        return res.status(404).json({ message: result.message });
+      }
+      // Otro error
+      return res.status(400).json({ message: result.message });
+    }
+
+    // Éxito
+    res.json({
+      message: result.message,
+      newStatus: result.newStatus,
+    });
+
+  } catch (error) {
+    console.error("Error completo en changeTeacherStatusController:", error);
+    res.status(500).json({ message: "Error interno del servidor" });
+  }
+};

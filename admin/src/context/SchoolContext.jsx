@@ -136,41 +136,71 @@ const SchoolContextProvider = (prop) => {
     }
   }, [url]);
 
- const addNewTeacherWithAssignments = useCallback(async ({ 
-  teacher, 
-  file, 
-  homeroomLevelId = null,  // Cambia el nombre aquí
-  levelClassIds = [] 
-}) => {
-  try {
-    // El backend espera JSON en req.body (no multipart) para esta ruta.
-    // Enviar payload como JSON: { teacherData, schoolLevelId, levelClassIds }
-    const payload = {
-      teacherData: teacher,
-      schoolLevelId: homeroomLevelId || null,
-      levelClassIds: levelClassIds || []
-    };
+  const addNewTeacherWithAssignments = useCallback(async ({
+    teacher,
+    file,
+    homeroomLevelId = null,  // Cambia el nombre aquí
+    levelClassIds = []
+  }) => {
+    try {
+      // El backend espera JSON en req.body (no multipart) para esta ruta.
+      // Enviar payload como JSON: { teacherData, schoolLevelId, levelClassIds }
+      const payload = {
+        teacherData: teacher,
+        schoolLevelId: homeroomLevelId || null,
+        levelClassIds: levelClassIds || []
+      };
 
-    const response = await axios.post(
-      `${url}/api/teacher-classes/teachers-with-classes`,
-      payload,
-      {
-        headers: {
-          'Content-Type': 'application/json'
+      const response = await axios.post(
+        `${url}/api/teacher-classes/teachers-with-classes`,
+        payload,
+        {
+          headers: {
+            'Content-Type': 'application/json'
+          }
         }
-      }
-    );
+      );
 
-    await fetchTeachers();
-    await fetchTeachersGenders();
+      await fetchTeachers();
+      await fetchTeachersGenders();
 
+      return response.data;
+    } catch (error) {
+      console.error('Error adding new teacher with assignments:', error);
+      throw error;
+    }
+  }, [url, fetchTeachers, fetchTeachersGenders]);
+
+  const [debtors, setDebtors] = useState([]);
+  const fetchDebtors = useCallback(async () => {
+    try {
+      const response = await axios.get(`${url}/api/debtors/details/all`);
+      setDebtors(response.data);
+    }
+    catch (error) {
+      console.error('Error fetching debtors:', error);
+      setDebtors([]);
+    }
+  }, [url]);
+  const toggleStudentStatus = useCallback(async (studentid) => {
+  try {
+    const response = await axios.put(`${url}/api/students/students/${studentid}/status`);
     return response.data;
   } catch (error) {
-    console.error('Error adding new teacher with assignments:', error);
-    throw error;
+    console.error("Error al cambiar estado del estudiante:", error);
+    return { success: false };
   }
-}, [url, fetchTeachers, fetchTeachersGenders]);
+}, [url]);
 
+const toggleteacherStatus = useCallback(async (teacherid) => {
+  try {
+    const response = await axios.patch(`${url}/api/teachers/status/${teacherid}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error al cambiar estado del estudiante:", error);
+    return { success: false };
+  }
+}, [url]);
 
   const contextValue = {
     genders,
@@ -191,6 +221,10 @@ const SchoolContextProvider = (prop) => {
     teachersInfo,
     fetchTeachersInfo,
     addNewTeacherWithAssignments,
+    debtors,
+    fetchDebtors,
+    toggleStudentStatus,
+    toggleteacherStatus
   };
 
   return (

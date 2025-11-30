@@ -13,7 +13,11 @@ import TeachersInfo from './pages/Teachers/TeachersInfo/TeachersInfo';
 import AddTeacher from './pages/AddTeacher/AddTeacher';
 import PaymentPage from './pages/PaymentPage/PaymentPage';
 import MonthlyPayments from './pages/PaymentPage/MonthlyPayments/MonthlyPayments';
+
 import EmailSection from './pages/EmailSection/EmailSection';
+
+import EditStudent from './pages/EditStudent/EditStudent';
+
 
 function App() {
 
@@ -30,6 +34,7 @@ function App() {
             <Route path='/students' element={<Students/>}/>
             <Route path='/students/add' element={<AddStudent/>}/>
             <Route path='/students/:id' element={<StudentsInfo/>}/>
+            <Route path="/students/edit/:id" element={<EditStudent />} />
             <Route path='/teachers' element={<Teachers/>}/>
             <Route path='/teachers/:id' element={<TeachersInfo/>}/>
             <Route path='/teachers/add' element={<AddTeacher/>}/>

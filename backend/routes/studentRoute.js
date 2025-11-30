@@ -14,7 +14,10 @@ import {
   getGenderCountByClassIdController ,
   getStudentsGenderCountController,
   getStudentsWithTuitionAndLevelInfoController,
-  createCompleteStudent
+  createCompleteStudent,
+  updateStudentCompleteController,
+  fetchStudentCompleteController,
+  ChangeStatusStudentController
 } from '../controllers/studentController.js'
 
 const router = express.Router()
@@ -41,5 +44,15 @@ router.get('/last/:studentid', getLastTuitionAndPayments);
 router.get('/gender-count/:classid', getGenderCountByClassIdController);
 
 router.post('/complete', upload.single('photo'), createCompleteStudent);
+//para editar el student completo 
+router.put(
+  "/student/update-complete/:id",
+  upload.single("file"),  // si no subís archivo, no pasa nada
+  updateStudentCompleteController
+);
+/// obtiene todo
+router.get("/student/complete/:id", fetchStudentCompleteController);
+//
+router.put("/students/:studentid/status", ChangeStatusStudentController);
 
 export default router;

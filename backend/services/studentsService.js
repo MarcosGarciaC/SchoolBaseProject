@@ -1024,3 +1024,294 @@ export async function addNewStudentComplete({ student, file, tutors = [], academ
     throw err;
   }
 }
+
+/// updatestudentcomplete
+export async function updateStudentCompleteById(
+  studentId,
+  { student, file, tutors = [], academicData, tuitionData, user }
+) {
+  try {
+    const cleanValue = (value) => {
+      if (value === null || value === undefined) return null;
+      if (typeof value === "string") return value.trim();
+      return value;
+    };
+
+    // -------------------------------------------------------------
+    // LIMPIAR DATOS
+    // -------------------------------------------------------------
+    const cleanStudent = {};
+    for (const [key, value] of Object.entries(student)) {
+      cleanStudent[key.trim()] = cleanValue(value);
+    }
+
+    // -------------------------------------------------------------
+    // 1. ACTUALIZAR ESTUDIANTE
+    // -------------------------------------------------------------
+    const { error: studentUpdateError } = await supabase
+      .from("students")
+      .update(cleanStudent)
+      .eq("studentid", studentId);
+
+    if (studentUpdateError) throw studentUpdateError;
+
+    // Subida de imagen si aplica
+    if (file) {
+      console.log("🔄 Subiendo nueva imagen...");
+      // Tu lógica de subida aquí...
+    }
+
+    // -------------------------------------------------------------
+    // 2. PROCESAR TUTORES
+    // -------------------------------------------------------------
+    const tutorIds = [];
+    const tutorsResult = []; // <- Para enviar los datos reales actualizados
+
+    for (const tutor of tutors) {
+      const cleanTutor = {};
+      for (const [key, value] of Object.entries(tutor)) {
+        cleanTutor[key.trim()] = cleanValue(value);
+      }
+
+      let tutorId = cleanTutor.tutorid || null;
+
+      // Buscar tutor por cédula si no trae ID
+      if (!tutorId && cleanTutor.identification_card) {
+        const { data, error } = await supabase
+          .from("tutors")
+          .select("tutorid")
+          .eq("identification_card", cleanTutor.identification_card)
+          .single();
+
+        if (error && error.code !== "PGRST116") throw error;
+        if (data) tutorId = data.tutorid;
+      }
+
+      // Actualizar tutor
+      if (tutorId) {
+        const { error: updateError } = await supabase
+          .from("tutors")
+          .update(cleanTutor)
+          .eq("tutorid", tutorId);
+
+        if (updateError) throw updateError;
+      } else {
+        // Crear tutor nuevo
+        const { data: newTutor, error: insertError } = await supabase
+          .from("tutors")
+          .insert([cleanTutor])
+          .select("*")
+          .single();
+
+        if (insertError) throw insertError;
+
+        tutorId = newTutor.tutorid;
+        tutorsResult.push(newTutor);
+      }
+
+      // Guardar ID
+      tutorIds.push(tutorId);
+
+      // Obtener tutor actualizado para retorno
+      const { data: tutorUpdated } = await supabase
+        .from("tutors")
+        .select("*")
+        .eq("tutorid", tutorId)
+        .single();
+
+      tutorsResult.push(tutorUpdated);
+    }
+
+    // -------------------------------------------------------------
+    // 3. RECONSTRUIR RELACIONES TUTORES–ESTUDIANTE
+    // -------------------------------------------------------------
+    await supabase.from("student_tutors").delete().eq("studentid", studentId);
+
+    if (tutorIds.length > 0) {
+      const links = tutorIds.map((tid) => ({
+        studentid: studentId,
+        tutorid: tid,
+      }));
+
+      const { error } = await supabase.from("student_tutors").insert(links);
+      if (error) throw error;
+    }
+
+    // -------------------------------------------------------------
+    // 4. ACTUALIZAR DATOS ACADÉMICOS
+    // -------------------------------------------------------------
+    const cleanAcademicData = {};
+    for (const [key, value] of Object.entries(academicData)) {
+      cleanAcademicData[key.trim()] = cleanValue(value);
+    }
+
+    const { data: academicUpdated, error: academicUpdateError } = await supabase
+      .from("academic_data")
+      .update(cleanAcademicData)
+      .eq("studentid", studentId)
+      .select("*")
+      .single();
+
+    if (academicUpdateError) throw academicUpdateError;
+
+    // -------------------------------------------------------------
+    // 5. ACTUALIZAR MATRÍCULA
+    // -------------------------------------------------------------
+    const cleanTuitionData = {};
+    for (const [key, value] of Object.entries(tuitionData)) {
+      cleanTuitionData[key.trim()] = cleanValue(value);
+    }
+
+    const { data: tuitionUpdated, error: tuitionUpdateError } = await supabase
+      .from("student_tuitions")
+      .update(cleanTuitionData)
+      .eq("studentid", studentId)
+      .select("*")
+      .single();
+
+    if (tuitionUpdateError) throw tuitionUpdateError;
+
+    // -------------------------------------------------------------
+    // 6. ACTUALIZAR USUARIO (OPCIONAL)
+    // -------------------------------------------------------------
+    let userUpdated = null;
+
+    if (user) {
+      const cleanUser = {};
+      for (const [key, value] of Object.entries(user)) {
+        cleanUser[key.trim()] = cleanValue(value);
+      }
+
+      const { data, error: userError } = await supabase
+        .from("users")
+        .update(cleanUser)
+        .eq("studentID", studentId)
+        .select("*")
+        .single();
+
+      if (userError) throw userError;
+
+      userUpdated = data;
+    }
+
+    // -------------------------------------------------------------
+    // 7. TRAER ESTUDIANTE ACTUALIZADO
+    // -------------------------------------------------------------
+    const { data: studentUpdated } = await supabase
+      .from("students")
+      .select("*")
+      .eq("studentid", studentId)
+      .single();
+
+    // -------------------------------------------------------------
+    // 8. RETORNO COMPLETO
+    // -------------------------------------------------------------
+    return {
+      message: "Estudiante actualizado exitosamente",
+      student: studentUpdated,
+      academic_data: academicUpdated,
+      tuition_data: tuitionUpdated,
+      tutors: tutorsResult,
+      tutorIds,
+      user: userUpdated,
+      studentId
+    };
+
+  } catch (err) {
+    console.error("updateStudentCompleteById error:", err);
+    throw err;
+  }
+}
+/// obtener toda la info
+// services/studentsService.js
+export async function getStudentCompleteById(studentId) {
+  try {
+    // 1. Traer estudiante
+    const { data: student, error: studentError } = await supabase
+      .from("students")
+      .select("*")
+      .eq("studentid", studentId)
+      .single();
+    if (studentError) throw studentError;
+
+    // 2. Traer tutores relacionados
+    const { data: tutorsData, error: tutorsError } = await supabase
+      .from("student_tutors")
+      .select("tutorid, tutors(*)")
+      .eq("studentid", studentId);
+    if (tutorsError) throw tutorsError;
+
+    const tutors = tutorsData.map(t => t.tutors);
+
+    // 3. Traer datos académicos
+    const { data: academicData, error: academicError } = await supabase
+      .from("academic_data")
+      .select("*")
+      .eq("studentid", studentId)
+      .single();
+    if (academicError) throw academicError;
+
+    // 4. Traer matrícula
+    const { data: tuitionData, error: tuitionError } = await supabase
+      .from("student_tuitions")
+      .select("*")
+      .eq("studentid", studentId)
+      .single();
+    if (tuitionError) throw tuitionError;
+
+    // 5. Traer usuario (opcional)
+    const { data: userData, error: userError } = await supabase
+      .from("users")
+      .select("*")
+      .eq("studentID", studentId)
+      .single();
+    if (userError && userError.code !== "PGRST116") throw userError;
+
+    return {
+      student,
+      tutors,
+      academicData,
+      tuitionData,
+      user: userData || null
+    };
+  } catch (err) {
+    console.error("getStudentCompleteById error:", err);
+    throw err;
+  }
+}
+
+export async function ChangeStatusStudent(studentid) {
+  try {
+    const { data, error } = await supabase
+      .from("students")
+      .select("status")
+      .eq("studentid", studentid)
+      .single();
+
+    if (error || !data) {
+      return { success: false, message: "Estudiante no encontrado" };
+    }
+
+    const newStatus = !data.status;
+
+    // 2. Actualizar el estado
+    const { error: updateError } = await supabase
+      .from("students")
+      .update({ status: newStatus })
+      .eq("studentid", studentid);
+
+    if (updateError) {
+      return { success: false, message: "No se pudo actualizar el estado" };
+    }
+
+    return {
+      success: true,
+      message: "Estado actualizado correctamente",
+      newStatus,
+    };
+
+  } catch (err) {
+    console.error("Error en ChangeStatusStudent:", err);
+    return { success: false, message: "Error interno del servidor" };
+  }
+}

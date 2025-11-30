@@ -13,7 +13,10 @@ import {
  getGenderCountByClassId,
  getStudentsGenderCount,
  getStudentsWithTuitionAndLevelInfo,
-  addNewStudentComplete
+  addNewStudentComplete,
+  updateStudentCompleteById,
+  getStudentCompleteById,
+  ChangeStatusStudent
 } from '../services/studentsService.js'
 
 export async function getStudents(req, res) {
@@ -300,4 +303,78 @@ export async function createCompleteStudent(req, res) {
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
+}
+
+////nuevo controller
+export const updateStudentCompleteController = async (req, res) => {
+  try {
+    const studentId = req.params.id;
+
+    // Datos enviados desde el frontend
+    const {
+      student,
+      tutors,
+      academicData,
+      tuitionData,
+      user
+    } = req.body;
+
+    // Archivo (foto)
+    const file = req.file || null;
+
+    const result = await updateStudentCompleteById(studentId, {
+      student,
+      tutors,
+      academicData,
+      tuitionData,
+      user,
+      file
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Estudiante actualizado correctamente",
+      data: result
+    });
+
+  } catch (error) {
+    console.error("❌ Error en updateStudentCompleteController:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Error actualizando el estudiante",
+      error: error.message
+    });
+  }
+};
+
+// nuevo contronller 
+export const fetchStudentCompleteController = async (req, res) => {
+  const studentId = req.params.id;
+  try {
+    const result = await getStudentCompleteById(studentId);
+    return res.status(200).json({
+      success: true,
+      data: result
+    });
+  } catch (err) {
+    console.error("❌ Error en fetchStudentCompleteController:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Error obteniendo la información completa del estudiante",
+      error: err.message
+    });
+  }
+};
+
+export async function ChangeStatusStudentController(req, res) {
+  const { studentid } = req.params; 
+
+  const result = await ChangeStatusStudent(studentid);
+
+  if (!result.success) {
+    return res.status(400).json(result);
+  }
+
+  return res.status(200).json(result);
 }

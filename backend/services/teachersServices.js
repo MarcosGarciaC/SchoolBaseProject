@@ -948,3 +948,40 @@ export async function getStudentsReportByTeacherClass(levelClassId, reportType =
     throw error;
   }
 }
+
+export async function ChangeStatusTeacher(teacherid) {
+  try {
+    // 1. Obtener el estado actual
+    const { data, error } = await supabase
+      .from("teachers")
+      .select("status")
+      .eq("teacherid", teacherid)
+      .single();
+
+    if (error || !data) {
+      return { success: false, message: "Teacher no encontrado" };
+    }
+
+    const newStatus = !data.status;
+
+    // 2. Actualizar el estado
+    const { error: updateError } = await supabase
+      .from("teachers")
+      .update({ status: newStatus })
+      .eq("teacherid", teacherid);
+
+    if (updateError) {
+      return { success: false, message: "No se pudo actualizar el estado" };
+    }
+
+    return {
+      success: true,
+      message: "Estado actualizado correctamente",
+      newStatus,
+    };
+
+  } catch (err) {
+    console.error("Error en ChangeStatusTeacher:", err);
+    return { success: false, message: "Error interno del servidor" };
+  }
+}
