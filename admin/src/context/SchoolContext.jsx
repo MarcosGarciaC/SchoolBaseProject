@@ -234,6 +234,26 @@ const SchoolContextProvider = (prop) => {
     }
   }, [url]);
 
+    const [activeDebtorStudents, setActiveDebtorStudents] = useState([]);
+
+  const fetchActiveDebtorStudents = useCallback(async () => {
+    try {
+      const response = await axios.get(`${url}/api/student-tuitions/notdebtor`);
+
+      const data = response.data?.data ?? response.data ?? [];
+
+      // 🔥 Filtrar solo estudiantes con status TRUE
+      const activeOnly = data.filter(student => student.status === true);
+
+      setActiveDebtorStudents(activeOnly);
+    } catch (error) {
+      console.error('Error fetching active students:', error);
+      setActiveDebtorStudents([]);
+    }
+  }, [url]);
+
+  
+
 
   // Agregar este método para crear deudores
   const addDebtor = useCallback(async (debtorData) => {
@@ -355,6 +375,8 @@ const SchoolContextProvider = (prop) => {
     fetchTutors,
     activeStudents,
     fetchActiveStudents,
+    activeDebtorStudents,
+    fetchActiveDebtorStudents,
     payments,
     fetchPayments,
     fetchUsers,

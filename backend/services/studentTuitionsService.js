@@ -90,6 +90,106 @@ export async function getAllStudentTuitions() {
 }
 
 
+//obtener todos los estudiantes que no tienen deudas segun studenttuitionid
+export async function getAllDebtorStudentTuitions() {
+  try {
+    const currentYear = new Date().getFullYear();
+
+    // 1️⃣ Obtener IDs de matrículas que tienen deuda
+    const { data: debtorTuitions, error: debtorError } = await supabase
+      .from('debtors')
+      .select('student_tuitionid');
+
+    if (debtorError) {
+      console.error("Error obteniendo matrículas en deuda:", debtorError);
+      throw new Error("No se pudieron obtener los registros de deuda");
+    }
+
+    const debtorIds = debtorTuitions.map(d => d.student_tuitionid);
+
+    // 2️⃣ Obtener matrículas del año actual que NO estén en debtors
+    const { data, error } = await supabase
+      .from("student_tuitions")
+      .select(`
+        student_tuitionid,
+        tuition_date,
+        scholarship,
+        school_levelid,
+        discountid,
+        students(
+          studentid,
+          first_name,
+          middle_name,
+          last_name,
+          second_last_name,
+          gender,
+          birth_date,
+          home_address,
+          illnesses,
+          phone_number,
+          photo,
+          status,
+          code_MINED
+        ),
+        school_levels(
+          school_levelid,
+          grade,
+          level,
+          monthly_payment
+        ),
+        discount(
+          discountid,
+          type,
+          percent
+        )
+      `)
+      .gte('tuition_date', `${currentYear}-01-01`)
+      .lte('tuition_date', `${currentYear}-12-31`)
+      .not('student_tuitionid', 'in', `(${debtorIds.join(',')})`) // <-- aquí usamos array convertido a string
+      .order('tuition_date', { ascending: false });
+
+    if (error) {
+      console.error("Error obteniendo matrículas del año actual:", error);
+      throw new Error("No se pudieron obtener las matrículas del año actual");
+    }
+
+    // 3️⃣ Agrupar por estudiante
+    const studentsMap = new Map();
+    data.forEach(tuition => {
+      const student = tuition.students;
+      if (!student) return;
+
+      if (!studentsMap.has(student.studentid)) {
+        studentsMap.set(student.studentid, {
+          ...student,
+          current_tuitions: []
+        });
+      }
+
+      studentsMap.get(student.studentid).current_tuitions.push({
+        student_tuitionid: tuition.student_tuitionid,
+        tuition_date: tuition.tuition_date,
+        scholarship: tuition.scholarship,
+        school_level: tuition.school_levels,
+        discount: tuition.discount
+      });
+    });
+
+    // 4️⃣ Convertir a array y ordenar por apellido
+    const result = Array.from(studentsMap.values()).sort((a, b) =>
+      a.last_name.localeCompare(b.last_name)
+    );
+
+    return result;
+  } catch (error) {
+    console.error("Error en getAllDebtorStudentTuitions:", error);
+    throw new Error("No se pudieron obtener los estudiantes activos del año actual sin deuda");
+  }
+}
+
+
+
+
 export async function getStudentTuitionById(id) {
   const { data, error } = await supabase.from(TABLE).select('*').eq(PK, id).single()
   if (error) throw error

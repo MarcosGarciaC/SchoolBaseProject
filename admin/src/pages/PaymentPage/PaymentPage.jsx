@@ -4,7 +4,8 @@ import './PaymentPage.css';
 
 const PaymentPage = () => {
   const { debtors, fetchDebtors, activeStudents, fetchActiveStudents, addDebtor, payments, fetchPayments,
-    tuitions, fetchTuitions, schooLevels, fetchSchoolLevels, discounts, fetchDiscounts, addStudentTuition
+    tuitions, fetchTuitions, schooLevels, fetchSchoolLevels, discounts, fetchDiscounts, addStudentTuition,
+    activeDebtorStudents, fetchActiveDebtorStudents
   } = useContext(SchoolContext);
 
   // Estado de la tabla de deudores (ahora usando datos reales)
@@ -18,6 +19,29 @@ const PaymentPage = () => {
   // Mapear la estructura esperada (ver muestra en la petición del usuario).
   const estudiantesDisponibles = (activeStudents && activeStudents.length > 0)
     ? activeStudents.map(s => {
+      const tuition = Array.isArray(s.current_tuitions) && s.current_tuitions.length > 0
+        ? s.current_tuitions[0]
+        : null;
+
+      const schoolLevel = tuition?.school_level || null;
+
+      return {
+        id: s.studentid,
+        tuitionId: tuition?.student_tuitionid ?? null,
+        nombre: [s.first_name, s.middle_name, s.last_name, s.second_last_name].filter(Boolean).join(' '),
+        codigo: s.code_MINED ?? s.code_mined ?? s.code ?? '',
+        aula: schoolLevel ? `${schoolLevel.grade} - ${schoolLevel.level}` : 'Sin aula',
+        nivel: schoolLevel?.level || 'Sin nivel',
+        grado: schoolLevel?.grade || 'Sin grado',
+        tuition: tuition || null,
+        raw: s
+      };
+    })
+    : [];
+
+  // Lista de estudiantes disponibles específicamente para crear deudores (viene de activeDebtorStudents)
+  const estudiantesDisponiblesDeudor = (activeDebtorStudents && activeDebtorStudents.length > 0)
+    ? activeDebtorStudents.map(s => {
       const tuition = Array.isArray(s.current_tuitions) && s.current_tuitions.length > 0
         ? s.current_tuitions[0]
         : null;
@@ -139,6 +163,8 @@ const PaymentPage = () => {
   useEffect(() => {
     if (modalOpen) {
       fetchActiveStudents();
+      // Also refresh the list used for the debtor modal
+      if (fetchActiveDebtorStudents) fetchActiveDebtorStudents();
       // Resetear la fecha a 15 días desde hoy cuando se abre el modal
       setNuevoDeudor(prev => ({
         ...prev,
@@ -397,7 +423,7 @@ const PaymentPage = () => {
             {deudoresFiltrados.length === 0 ? (
               <tr>
                 <td colSpan="12" style={{ textAlign: 'center', color: '#999', padding: '30px' }}>
-                  {debtors.length === 0 ? 'Cargando deudores...' : 'No hay deudores que coincidan con los filtros'}
+                  {debtors.length === 0 ? 'En hora buena! No tienes deudores : )' : 'No hay deudores que coincidan con los filtros'}
                 </td>
               </tr>
             ) : (
@@ -453,7 +479,7 @@ const PaymentPage = () => {
               <label>Seleccionar Estudiante</label>
               <select value={nuevoDeudor.estudianteId} onChange={handleEstudianteChange}>
                 <option value="">Seleccionar estudiante</option>
-                {estudiantesDisponibles.map((est) => (
+                {estudiantesDisponiblesDeudor.map((est) => (
                   <option
                     key={est.id}
                     value={est.tuitionId ?? ''}

@@ -1,6 +1,7 @@
 
 import {
   getAllStudentTuitions,
+  getAllDebtorStudentTuitions,
   getStudentTuitionById,
   addStudentTuition,
   updateStudentTuition,
@@ -33,6 +34,14 @@ export async function getStudentTuitions(req, res) {
   }
 }
 
+export async function getDebtorStudentTuitions(req, res) {
+  try {
+    const data = await getAllDebtorStudentTuitions()
+    res.json(data)
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+}
 
 export async function getStudentTuition(req, res) {
   try {
