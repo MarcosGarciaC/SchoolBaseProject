@@ -346,3 +346,33 @@ export async function getUserByUsername(user_name) {
     throw err;
   }
 }
+
+export async function GetUserIdAndUsername() {
+  try {
+    const { data, error } = await supabase
+      .from('users')
+      .select(`
+        user_name,
+        students!inner(
+          studentid,
+          first_name,
+          last_name
+        )
+      `);
+
+    if (error) {
+      throw error;
+    }
+
+    // Mapear los datos para devolver un objeto limpio
+    return data.map(item => ({
+      user_name: item.user_name,
+      studentid: item.students.studentid,
+      first_name: item.students.first_name,
+      last_name: item.students.last_name
+    }));
+  } catch (error) {
+    console.error('Error obteniendo usuarios con studentID:', error);
+    throw error;
+  }
+}

@@ -162,161 +162,7 @@ async function diagnoseTeachersEmails(req, res) {
         });
     }
 }
-async function diagnoseStudentsEmails(req, res) {
-    try {
-        // Usar URL directa del backend
-        const baseUrl = `http://localhost:${process.env.PORT || 4000}`;
-        const response = await axios.get(`${baseUrl}/api/students`);
-        
-        const students = response.data || [];
-        
-        // Crear diagnóstico por estudiante
-        const diagnosis = students.map(student => ({
-            id: student.studentid,
-            name: `${student.first_name} ${student.last_name}`,
-            email: student.email_address,
-            status: student.status,        // booleano que indica si está activo
-            isValid: emailService.isValidEmail(student.email_address),
-            isActive: student.status !== false
-        }));
 
-        // Filtrar por tipo de email o estado
-        const validActiveEmails = diagnosis.filter(s => s.isValid && s.isActive);
-        const invalidEmails = diagnosis.filter(s => !s.isValid && s.email);
-        const inactiveStudents = diagnosis.filter(s => !s.isActive);
-
-        // Responder con resumen y detalles
-        return res.status(200).json({
-            success: true,
-            summary: {
-                totalStudents: students.length,
-                activeStudents: diagnosis.filter(s => s.isActive).length,
-                validActiveEmails: validActiveEmails.length,
-                invalidEmails: invalidEmails.length,
-                inactiveStudents: inactiveStudents.length
-            },
-            details: {
-                validActiveEmails,
-                invalidEmails,
-                inactiveStudents
-            }
-        });
-
-    } catch (error) {
-        console.error("Error en diagnóstico de estudiantes:", error);
-        return res.status(500).json({
-            error: "Error al diagnosticar emails de estudiantes.",
-            detail: error.message
-        });
-    }
-}
-async function handleSendEmailStudents(req, res) {
-    const { to, subject, body, sendToAll } = req.body;
-
-    console.log('Datos recibidos:', { to, subject, body, sendToAll });
-
-    // Validación básica de campos
-    if (!subject || !body) {
-        return res.status(400).json({ 
-            error: "Faltan campos requeridos: subject y body." 
-        });
-    }
-
-    if (!sendToAll && !to) {
-        return res.status(400).json({ 
-            error: "Debe especificar un destinatario o seleccionar 'Enviar a todos'." 
-        });
-    }
-
-    try {
-        let result;
-
-        if (sendToAll) {
-            const baseUrl = `http://localhost:${process.env.PORT || 4000}`;
-            const response = await axios.get(`${baseUrl}/api/students`);
-            
-            const activeStudents = (response.data || []).filter(student => 
-                student.status !== false && student.email_address
-            );
-
-            const allEmails = activeStudents.map(student => student.email_address);
-
-            if (allEmails.length === 0) {
-                return res.status(400).json({
-                    error: "No se encontraron estudiantes activos con email registrado."
-                });
-            }
-
-            console.log('Enviando a todos los estudiantes. Total emails:', allEmails.length);
-            console.log('Emails:', allEmails);
-
-            result = await emailService.sendBulkEmail(
-                allEmails,
-                subject,
-                body,
-                `<div style="font-family: Arial, sans-serif; padding: 20px;">
-                    <h1 style="color: #333;">${subject}</h1>
-                    <div style="background: #f5f5f5; padding: 15px; border-radius: 5px;">
-                        ${body.replace(/\n/g, '<br>')}
-                    </div>
-                    <p style="color: #666; margin-top: 20px;">
-                        <small>Este es un mensaje enviado a todos los estudiantes activos del colegio.</small>
-                    </p>
-                </div>`
-            );
-
-            let message = `Correo procesado para ${result.totalRecipients} estudiantes. `;
-            
-            if (result.sentCount > 0) {
-                message += `✅ Enviado exitosamente a ${result.sentCount} estudiantes. `;
-            }
-            
-            if (result.failedCount > 0) {
-                message += `❌ Falló el envío a ${result.failedCount} estudiantes. `;
-            }
-            
-            if (result.invalidCount > 0) {
-                message += `⚠️ ${result.invalidCount} emails con formato inválido.`;
-            }
-
-            return res.status(200).json({
-                message: message,
-                details: result
-            });
-
-        } else {
-            // Envío individual
-            console.log('Enviando a estudiante individual:', to);
-
-            result = await emailService.sendEmail(
-                to,
-                subject,
-                body,
-                `<div style="font-family: Arial, sans-serif; padding: 20px;">
-                    <h1 style="color: #333;">${subject}</h1>
-                    <div style="background: #f5f5f5; padding: 15px; border-radius: 5px;">
-                        ${body.replace(/\n/g, '<br>')}
-                    </div>
-                    <p style="color: #666; margin-top: 20px;">
-                        <small>Mensaje del director</small>
-                    </p>
-                </div>`
-            );
-
-            return res.status(200).json({
-                message: "Correo enviado exitosamente.",
-                details: result
-            });
-        }
-
-    } catch (error) {
-        console.error("Error enviando correo a estudiantes:", error);
-        return res.status(500).json({
-            error: "Error interno del servidor al intentar enviar el correo.",
-            detail: error.message
-        });
-    }
-}
 async function handleSendEmailTutors(req, res) {
     const { to, subject, body, sendToAll } = req.body;
 
@@ -457,13 +303,159 @@ async function diagnoseTutorsEmails(req, res) {
     }
 }
 
+async function handleSendEmailUsers(req, res) {
+    const { to, subject, body, sendToAll } = req.body;
+
+    console.log("Datos recibidos:", { to, subject, body, sendToAll });
+
+    // Validaciones
+    if (!subject || !body) {
+        return res.status(400).json({
+            error: "Faltan campos requeridos: subject y body."
+        });
+    }
+
+    if (!sendToAll && !to) {
+        return res.status(400).json({
+            error: "Debe especificar un destinatario o seleccionar 'Enviar a todos'."
+        });
+    }
+
+    try {
+        let result;
+        const baseUrl = `http://localhost:${process.env.PORT || 4000}`;
+
+        // Obtener usuarios desde la nueva ruta
+        const response = await axios.get(`${baseUrl}/api/users-with-student`);
+        const allUsers = response.data || [];
+
+        // FILTRAR SOLO usuarios válidos
+        const validUsers = allUsers.filter(u =>
+            u.studentid &&
+            typeof u.user_name === "string" &&
+            /\S+@\S+\.\S+/.test(u.user_name) &&
+            u.user_name.toLowerCase().endsWith("@gmail.com")
+        );
+
+        if (sendToAll) {
+            if (validUsers.length === 0) {
+                return res.status(400).json({
+                    error: "No se encontraron usuarios válidos con studentid y correo Gmail."
+                });
+            }
+
+            const emails = validUsers.map(u => u.user_name);
+
+            console.log("Enviando a todos los estudiantes. Total:", emails.length);
+
+            result = await emailService.sendBulkEmail(
+                emails,
+                subject,
+                body,
+                `<div style="font-family: Arial, sans-serif; padding: 20px;">
+                    <h1 style="color: #333;">${subject}</h1>
+                    <p>Estimado(a) ${validUsers.map(u => `${u.first_name} ${u.last_name}`).join(', ')}</p>
+                    <div style="background: #f5f5f5; padding: 15px; border-radius: 5px;">
+                        ${body.replace(/\n/g, "<br>")}
+                    </div>
+                    <p style="color: #666; margin-top: 20px;">
+                        <small>Este es un mensaje enviado a todos los estudiantes.</small>
+                    </p>
+                </div>`
+            );
+
+            return res.status(200).json({
+                message: `Correos procesados: ${result.totalRecipients}. Correctos: ${result.sentCount}. Fallidos: ${result.failedCount}.`,
+                details: result
+            });
+        } else {
+            // Envío individual
+            const selectedUser = validUsers.find(u => u.user_name === to);
+
+            if (!selectedUser) {
+                return res.status(400).json({
+                    error: "El destinatario no es válido o no cumple los requisitos."
+                });
+            }
+
+            console.log("Enviando a usuario individual:", to);
+
+            result = await emailService.sendEmail(
+                to,
+                subject,
+                body,
+                `<div style="font-family: Arial, sans-serif; padding: 20px;">
+                    <h1 style="color: #333;">${subject}</h1>
+                    <p>Estimado(a) ${selectedUser.first_name} ${selectedUser.last_name}</p>
+                    <div style="background: #f5f5f5; padding: 15px; border-radius: 5px;">
+                        ${body.replace(/\n/g, "<br>")}
+                    </div>
+                    <p style="color: #666; margin-top: 20px;">
+                        <small>Mensaje del Director.</small>
+                    </p>
+                </div>`
+            );
+
+            return res.status(200).json({
+                message: "Correo enviado exitosamente.",
+                details: result
+            });
+        }
+
+    } catch (error) {
+        console.error("Error enviando correo a usuarios:", error);
+        return res.status(500).json({
+            error: "Error interno del servidor al intentar enviar el correo.",
+            detail: error.message
+        });
+    }
+}
+
+async function diagnoseUsersEmails(req, res) {
+    try {
+        const baseUrl = `http://localhost:${process.env.PORT || 4000}`;
+        const response = await axios.get(`${baseUrl}/api/users-with-student`);
+
+        const users = response.data || [];
+        const emailRegex = /\S+@\S+\.\S+/;
+
+        const diagnosis = users.map(u => ({
+            userid: u.userid,
+            username: u.user_name,
+            studentid: u.studentid,
+            first_name: u.first_name,
+            last_name: u.last_name,
+            isStudentLinked: Boolean(u.studentid),
+            isEmail: emailRegex.test(u.user_name),
+            isGmail: u.user_name?.toLowerCase().endsWith("@gmail.com"),
+            isValid: Boolean(u.studentid && emailRegex.test(u.user_name) && u.user_name.toLowerCase().endsWith("@gmail.com"))
+        }));
+
+        return res.status(200).json({
+            success: true,
+            summary: {
+                totalUsers: users.length,
+                validForEmail: diagnosis.filter(u => u.isValid).length
+            },
+            details: diagnosis
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            error: "Error diagnóstico de emails.",
+            detail: error.message
+        });
+    }
+}
+
 
 
 export default {
     handleSendEmail,
     diagnoseTeachersEmails,
-    diagnoseStudentsEmails,
-    handleSendEmailStudents,
     handleSendEmailTutors,
-    diagnoseTutorsEmails
+    diagnoseTutorsEmails,
+    handleSendEmailUsers,
+    diagnoseUsersEmails,
+    
 };

@@ -9,7 +9,8 @@ import {
   loginUser,
   loginAdminController,
   loginTeacherController,
-  loginStudentController
+  loginStudentController,
+  getUsersWithStudent
 } from '../controllers/usersController.js';
 
 const router = express.Router();
@@ -23,11 +24,14 @@ router.post('/login/student', loginStudentController);
 router.post('/login', loginByNameAndPassword);
 router.post('/login-user', loginUser);
 
+router.get('/with-student', getUsersWithStudent);
 // CRUD genérico de usuarios
 router.post('/', createUser);
 router.get('/', getUsers);
 router.get('/:id', getUser);      
 router.put('/:id', editUser);
 router.delete('/:id', removeUser);
+///
+
 
 export default router;

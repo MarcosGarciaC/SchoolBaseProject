@@ -217,17 +217,23 @@ const SchoolContextProvider = (prop) => {
   }, [url]);
 
   const [activeStudents, setActiveStudents] = useState([]);
-  const fetchActiveStudents = useCallback(async () => {
-    try {
-      const response = await axios.get(`${url}/api/student-tuitions`)
-      // Algunas rutas devuelven { data: [...] } o [...] según implementación
-      const data = response.data?.data ?? response.data ?? []
-      setActiveStudents(data)
-    } catch (error) {
-      console.error('Error fetching active students:', error);
-      setActiveStudents([]);
-    }
-  }, [url])
+
+const fetchActiveStudents = useCallback(async () => {
+  try {
+    const response = await axios.get(`${url}/api/student-tuitions`);
+
+    const data = response.data?.data ?? response.data ?? [];
+
+    // 🔥 Filtrar solo estudiantes con status TRUE
+    const activeOnly = data.filter(student => student.status === true);
+
+    setActiveStudents(activeOnly);
+  } catch (error) {
+    console.error('Error fetching active students:', error);
+    setActiveStudents([]);
+  }
+}, [url]);
+
 
   // Agregar este método para crear deudores
   const addDebtor = useCallback(async (debtorData) => {
@@ -243,6 +249,30 @@ const SchoolContextProvider = (prop) => {
       throw error;
     }
   }, [url, fetchDebtors]);
+
+  const [payments, setPayments] = useState([]);
+  const fetchPayments = useCallback(async () => {
+    try {
+      const  response = await axios.get(`${url}/api/student-tuitions/payments/report`)
+      setPayments(response.data);
+    } catch (error) {
+      console.error('Error fetching payments:', error);
+      throw error;
+    }
+  }, [url]);
+
+  const [users, setUsers] = useState([]);
+  const fetchUsers = useCallback(async () => {
+      try {
+        const response = await axios.get(`${url}/api/users/with-student`);
+        setUsers(response.data.data);
+      }
+      catch (error) {
+        console.error('Error fetching users:', error);
+        setUsers([]);
+      
+      }
+    }, [url]);
 
   const contextValue = {
     genders,
@@ -272,6 +302,10 @@ const SchoolContextProvider = (prop) => {
     fetchTutors,
     activeStudents,
     fetchActiveStudents,
+    payments,
+    fetchPayments,
+    fetchUsers,
+    users
   };
 
   return (

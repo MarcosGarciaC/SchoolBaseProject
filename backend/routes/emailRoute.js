@@ -8,11 +8,11 @@ router.post('/send', emailController.handleSendEmail);
 
 // GET /api/email/diagnose - Diagnóstico de emails
 router.get('/diagnose', emailController.diagnoseTeachersEmails);
-// get emails de estudiantes del user 
-router.get('/diagnoseStudents',emailController.diagnoseStudentsEmails)
-router.post('/send/students',emailController.handleSendEmailStudents);
 //get emails de tutors 
 router.get('/diagnoseTutors',emailController.diagnoseTutorsEmails);
-router.post('/send/tutors',emailController.diagnoseTutorsEmails);
+router.post('/send/tutors',emailController.handleSendEmailTutors);
+//get emails de student 
+router.get('/diagnoseUsers',emailController.diagnoseUsersEmails)
+router.post('/send/users',emailController.handleSendEmailUsers)
 
 export default router;

@@ -8,7 +8,8 @@ import {
   loginAdmin,
   loginTeacher,
   loginStudent,
-  getUserByUsername
+  getUserByUsername,
+  GetUserIdAndUsername,
 } from '../services/usersService.js';
 
 import bcrypt from "bcryptjs";
@@ -408,5 +409,32 @@ export async function loginByNameAndPassword(req, res) {
   } catch (err) {
     console.error("loginByNameAndPassword error:", err.message);
     return res.status(500).json({ error: "Error interno en el login" });
+  }
+}
+
+// Controller
+export async function getUsersWithStudent(req, res) {
+  try {
+    const users = await GetUserIdAndUsername();
+
+    if (!users || users.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'No se encontraron usuarios con studentID.'
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      total: users.length,
+      data: users
+    });
+  } catch (error) {
+    console.error('Error en getUsersWithStudent:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Error obteniendo usuarios con studentID.',
+      detail: error.message
+    });
   }
 }
