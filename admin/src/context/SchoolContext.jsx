@@ -268,7 +268,6 @@ const SchoolContextProvider = (prop) => {
     addDebtor,
     toggleStudentStatus,
     toggleteacherStatus,
-    fetchDebtors,
     tutors,
     fetchTutors,
     activeStudents,
