@@ -310,7 +310,7 @@ async function generateAttendanceExcel(reportData, res) {
   }
 }
 
-// REPORTE DE ASISTENCIAS - PDF (NUEVO FORMATO CON FECHAS)
+// REPORTE DE ASISTENCIAS - PDF (NUEVO FORMATO CON FECHAS) y Diseño
 async function generateAttendancePDF(reportData, res) {
   try {
     const doc = new PDFDocument({ margin: 30, size: 'A4', layout: 'landscape' });
@@ -477,7 +477,7 @@ async function generateAttendancePDF(reportData, res) {
   }
 }
 
-// FUNCIÓN AUXILIAR PARA FORMATEAR FECHAS EN PDF
+// FUNCIÓN  AUXILIAR PARA FORMATEAR FECHAS EN PDF
 function formatPDFDate(dateString) {
   try {
     const date = new Date(dateString);

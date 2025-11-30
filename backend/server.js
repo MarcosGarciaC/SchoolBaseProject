@@ -28,6 +28,7 @@ import iaRoute from './routes/iaRoute.js'
 import reportRoutes from './routes/reportRoute.js';
 import reportAdminRoutes from './routes/reportAdminRoute.js'
 import emailRoute from './routes/emailRoute.js';
+import SettingsRoute from './routes/SettingsRoute.js';
 dotenv.config();
 
 const app = express();
@@ -73,7 +74,8 @@ app.use('/api/assignments', assignmentRoute)
 app.use('/api/ia',iaRoute)
 app.use('/api/reports', reportRoutes);
 app.use('/api/admin/reports', reportAdminRoutes);
-app.use('/api/email',emailRoute)
+app.use('/api/email',emailRoute);
+app.use('/api/settings',SettingsRoute);
 app.get('/', (req, res) => {
   res.send('Server is working!');
 });

@@ -17,7 +17,7 @@ import EmailSection from './pages/EmailSection/EmailSection';
 import EditStudent from './pages/EditStudent/EditStudent';
 import LoginPage from './pages/LoginPage/LoginPage.jsx';
 import { AuthContext } from './context/AuthContext.jsx'
-
+import Settings from './pages/Settings/Settings';
 function App() {
   const { isAuthenticated, loading } = useContext(AuthContext);
 
@@ -54,6 +54,7 @@ function App() {
                 <Route path='/payments' element={<PaymentPage/>}/>
                 <Route path='/payments/monthly-payments' element={<MonthlyPayments/>}/>
                 <Route path="/emails" element={<EmailSection />} />
+                <Route path="/settings" element={<Settings/>}/> {/*nueva ruta para settings*/}
                 <Route path="*" element={<Navigate to="/dashboard" />} />
               </Routes>
             </div>

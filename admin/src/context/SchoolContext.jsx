@@ -346,6 +346,52 @@ const SchoolContextProvider = (prop) => {
       
       }
     }, [url]);
+   // obtener info tuition by level
+    const [tuitionByLevel, setTuitionByLevel] = useState(null);
+    const fetchTuitionByLevel = useCallback(async (level) => {
+  try {
+    const response = await axios.get(`${url}/api/settings/gt/${level}`);
+    setTuitionByLevel(response.data.data || null);
+    return response.data.data;
+  } catch (error) {
+    console.error("Error obteniendo tuition por level:", error);
+    setTuitionByLevel(null);
+    return null;
+  }
+}, [url]);
+//actulizar esos mismo campos
+  const updateTuitionByLevel = useCallback(async (level, updatedData) => {
+  try {
+    const response = await axios.put(`${url}/api/settings/udt/${level}`, updatedData);
+    return response.data;
+  } catch (error) {
+    console.error("Error actualizando tuition por level:", error);
+    throw error;
+  }
+}, [url]);
+//obtener todos los descuentos por type
+  const [discountByType, setDiscountByType] = useState(null);
+const fetchDiscountByType = useCallback(async (type) => {
+  try {
+    const response = await axios.get(`${url}/api/settings/discount/gt/${type}`);
+    setDiscountByType(response.data.data || null);
+    return response.data.data;
+  } catch (error) {
+    console.error("Error obteniendo discount por type:", error);
+    setDiscountByType(null);
+    return null;
+  }
+}, [url]);
+//actualizar by type
+  const updateDiscountByType = useCallback(async (type, percent) => {
+    try {
+      const response = await axios.put(`${url}/api/settings/discount/udt/${type}`, { percent });
+      return response.data;
+    } catch (error) {
+      console.error("Error actualizando discount por type:", error);
+      throw error;
+    }
+  }, [url]);
 
   const contextValue = {
     genders,
@@ -385,7 +431,13 @@ const SchoolContextProvider = (prop) => {
     tuitions,
     fetchTuitions,
     discounts,
-    fetchDiscounts
+    fetchDiscounts,
+    tuitionByLevel,
+    fetchTuitionByLevel,
+    updateTuitionByLevel, 
+    discountByType,
+    fetchDiscountByType,
+    updateDiscountByType
   };
 
   return (
