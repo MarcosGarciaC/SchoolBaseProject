@@ -305,7 +305,8 @@ const fetchActiveStudents = useCallback(async () => {
     payments,
     fetchPayments,
     fetchUsers,
-    users
+    users,
+    fetchPayments
   };
 
   return (

@@ -425,3 +425,18 @@ export async function getStudentWithDiscountsById(studentid) {
 }
 
 
+export async function getStudentPaymentsReport() {
+  try {
+    const { data, error } = await supabase.rpc("get_student_payments_report");
+
+    if (error) {
+      console.error("Error ejecutando reporte de pagos:", error);
+      throw new Error("No se pudo obtener el reporte de pagos de estudiantes");
+    }
+
+    return data;
+  } catch (err) {
+    console.error("Error en getStudentPaymentsReport:", err);
+    throw err;
+  }
+}

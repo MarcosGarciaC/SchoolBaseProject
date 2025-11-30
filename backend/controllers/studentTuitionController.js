@@ -8,9 +8,20 @@ import {
   getStudentsWithGrades,
   getStudentsWithAcademicGrades,
   getStudentsWithDiscounts,
-  getStudentWithDiscountsById
+  getStudentWithDiscountsById,
+  getStudentPaymentsReport
 } from '../services/studentTuitionsService.js'
 
+// controllers/studentPaymentsController.js
+
+export async function fetchStudentPaymentsReport(req, res) {
+  try {
+    const result = await getStudentPaymentsReport();
+    res.status(200).json({ success: true, data: result });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+}
 
 export async function getStudentTuitions(req, res) {
   try {
