@@ -166,7 +166,7 @@
 }
 
 /* Cajas de información */
-.info-box {
+.info-box-email {
   background-color: #fff3cd;
   border: 1px solid #ffeaa7;
   color: #856404;
@@ -175,13 +175,13 @@
   margin-top: 10px;
 }
 
-.info-box strong {
+.info-box-email strong {
   display: block;
   margin-bottom: 6px;
   font-size: 14px;
 }
 
-.info-box p {
+.info-box-email p {
   margin: 0;
   font-size: 13px;
   line-height: 1.4;

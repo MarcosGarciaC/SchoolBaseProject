@@ -218,14 +218,14 @@ const EmailSection = () => {
             </form>
 
             {formData.sendToAll && activeTeachers.length > 0 && (
-                <div className="info-box">
+                <div className="info-box-email">
                     <strong>📧 Enviando a todos los profesores activos</strong>
                     <p>Este mensaje será enviado a los {activeTeachers.length} profesores activos registrados en el sistema.</p>
                 </div>
             )}
 
             {!formData.sendToAll && formData.to && (
-                <div className="info-box">
+                <div className="info-box-email">
                     <strong>👤 Enviando a profesor específico</strong>
                     <p>Destinatario: {getTeacherName(formData.to)}</p>
                 </div>
