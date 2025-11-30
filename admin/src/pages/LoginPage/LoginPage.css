@@ -37,6 +37,7 @@ body {
 
 /* Main Container */
 .login-page {
+  margin-left: 425px;
   min-height: 100vh;
   display: flex;
   align-items: center;
