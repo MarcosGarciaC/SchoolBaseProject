@@ -217,17 +217,23 @@ const SchoolContextProvider = (prop) => {
   }, [url]);
 
   const [activeStudents, setActiveStudents] = useState([]);
-  const fetchActiveStudents = useCallback(async () => {
-    try {
-      const response = await axios.get(`${url}/api/student-tuitions`)
-      // Algunas rutas devuelven { data: [...] } o [...] según implementación
-      const data = response.data?.data ?? response.data ?? []
-      setActiveStudents(data)
-    } catch (error) {
-      console.error('Error fetching active students:', error);
-      setActiveStudents([]);
-    }
-  }, [url])
+
+const fetchActiveStudents = useCallback(async () => {
+  try {
+    const response = await axios.get(`${url}/api/student-tuitions`);
+
+    const data = response.data?.data ?? response.data ?? [];
+
+    // 🔥 Filtrar solo estudiantes con status TRUE
+    const activeOnly = data.filter(student => student.status === true);
+
+    setActiveStudents(activeOnly);
+  } catch (error) {
+    console.error('Error fetching active students:', error);
+    setActiveStudents([]);
+  }
+}, [url]);
+
 
   // Agregar este método para crear deudores
   const addDebtor = useCallback(async (debtorData) => {

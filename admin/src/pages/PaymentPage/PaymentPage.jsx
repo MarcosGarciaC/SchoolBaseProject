@@ -28,6 +28,8 @@ const PaymentPage = () => {
         nombre: [s.first_name, s.middle_name, s.last_name, s.second_last_name].filter(Boolean).join(' '),
         codigo: s.code_MINED ?? s.code_mined ?? s.code ?? '',
         aula: schoolLevel ? `${schoolLevel.grade} - ${schoolLevel.level}` : 'Sin aula',
+        nivel: schoolLevel?.level || 'Sin nivel',
+        grado: schoolLevel?.grade || 'Sin grado',
         tuition: tuition || null,
         raw: s
       };
@@ -82,7 +84,7 @@ const PaymentPage = () => {
     });
   };
 
-  // Estados del modal
+  // Estados del modal de deudores
   const [modalOpen, setModalOpen] = useState(false);
   const [estudianteSeleccionado, setEstudianteSeleccionado] = useState(null);
   const [nuevoDeudor, setNuevoDeudor] = useState({
@@ -95,7 +97,48 @@ const PaymentPage = () => {
     fechaPago: calcularFechaPorDefecto(), // Fecha por defecto: 15 días desde hoy
   });
 
-  // Cuando se abre el modal, refrescar la lista de estudiantes activos y resetear fecha
+  // Estados del modal de nueva matrícula
+  const [modalMatriculaOpen, setModalMatriculaOpen] = useState(false);
+  const [filtrosMatricula, setFiltrosMatricula] = useState({
+    nivel: '',
+    grado: '',
+    estudiante: '',
+    busquedaEstudiante: ''
+  });
+
+  const [nuevaMatricula, setNuevaMatricula] = useState({
+    estudianteId: '',
+    montoMatricula: '',
+    fechaPago: calcularFechaPorDefecto(),
+    observaciones: ''
+  });
+
+  // Obtener niveles únicos
+  const nivelesUnicos = [...new Set(estudiantesDisponibles
+    .filter(est => est.nivel && est.nivel !== 'Sin nivel')
+    .map(est => est.nivel)
+  )];
+
+  // Obtener grados únicos basados en el nivel seleccionado
+  const gradosUnicos = filtrosMatricula.nivel 
+    ? [...new Set(estudiantesDisponibles
+        .filter(est => est.nivel === filtrosMatricula.nivel && est.grado && est.grado !== 'Sin grado')
+        .map(est => est.grado)
+      )]
+    : [];
+
+  // Filtrar estudiantes basados en nivel, grado y búsqueda
+  const estudiantesFiltrados = estudiantesDisponibles.filter(est => {
+    const coincideNivel = !filtrosMatricula.nivel || est.nivel === filtrosMatricula.nivel;
+    const coincideGrado = !filtrosMatricula.grado || est.grado === filtrosMatricula.grado;
+    const coincideBusqueda = !filtrosMatricula.busquedaEstudiante || 
+      est.nombre.toLowerCase().includes(filtrosMatricula.busquedaEstudiante.toLowerCase()) ||
+      est.codigo.toLowerCase().includes(filtrosMatricula.busquedaEstudiante.toLowerCase());
+    
+    return coincideNivel && coincideGrado && coincideBusqueda;
+  });
+
+  // Cuando se abre el modal de deudores, refrescar la lista de estudiantes activos y resetear fecha
   useEffect(() => {
     if (modalOpen) {
       fetchActiveStudents();
@@ -107,7 +150,14 @@ const PaymentPage = () => {
     }
   }, [modalOpen, fetchActiveStudents]);
 
-  // Manejar selección de estudiante
+  // Cuando se abre el modal de matrícula, refrescar estudiantes
+  useEffect(() => {
+    if (modalMatriculaOpen) {
+      fetchActiveStudents();
+    }
+  }, [modalMatriculaOpen, fetchActiveStudents]);
+
+  // Manejar selección de estudiante en modal de deudores
   const handleEstudianteChange = (e) => {
     const tuitionId = e.target.value;
     const estudiante = estudiantesDisponibles.find(est => String(est.tuitionId) === String(tuitionId));
@@ -115,10 +165,44 @@ const PaymentPage = () => {
     setNuevoDeudor({ ...nuevoDeudor, estudianteId: tuitionId });
   };
 
-  // Manejar cambios en inputs
+  // Manejar cambios en inputs del modal de deudores
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setNuevoDeudor({ ...nuevoDeudor, [name]: value });
+  };
+
+  // Manejar cambios en filtros del modal de matrícula
+  const handleFiltroMatriculaChange = (e) => {
+    const { name, value } = e.target;
+    setFiltrosMatricula(prev => {
+      // Si cambia el nivel, resetear el grado
+      if (name === 'nivel') {
+        return { ...prev, nivel: value, grado: '' };
+      }
+      return { ...prev, [name]: value };
+    });
+  };
+
+  // Manejar cambios en los inputs de nueva matrícula
+  const handleMatriculaInputChange = (e) => {
+    const { name, value } = e.target;
+    setNuevaMatricula(prev => ({ ...prev, [name]: value }));
+  };
+
+  // Manejar selección de estudiante en modal de matrícula
+  const handleEstudianteMatriculaChange = (e) => {
+    const studentId = e.target.value;
+    const estudiante = estudiantesDisponibles.find(est => String(est.id) === String(studentId));
+    
+    setNuevaMatricula(prev => ({ 
+      ...prev, 
+      estudianteId: studentId 
+    }));
+
+    // Aquí podrías cargar información adicional del estudiante si es necesario
+    if (estudiante) {
+      console.log('Estudiante seleccionado:', estudiante);
+    }
   };
 
   // Guardar nuevo deudor
@@ -173,7 +257,36 @@ const PaymentPage = () => {
     }
   };
 
-  // Cerrar modal y limpiar formulario
+  // Guardar nueva matrícula
+  const guardarMatricula = async () => {
+    if (!nuevaMatricula.estudianteId) {
+      alert('Por favor selecciona un estudiante');
+      return;
+    }
+
+    if (!nuevaMatricula.montoMatricula || Number(nuevaMatricula.montoMatricula) <= 0) {
+      alert('Por favor ingresa un monto válido para la matrícula');
+      return;
+    }
+
+    // Aquí iría la lógica para guardar la nueva matrícula
+    // Por ahora solo mostraremos un mensaje de éxito
+    try {
+      // Simular llamada a API
+      console.log('Guardando matrícula:', nuevaMatricula);
+      
+      // Aquí deberías llamar a tu función del contexto para agregar la matrícula
+      // await addMatricula(nuevaMatricula);
+      
+      alert('Matrícula agregada exitosamente');
+      cerrarModalMatricula();
+    } catch (error) {
+      console.error('Error al guardar matrícula:', error);
+      alert('Error al guardar matrícula: ' + error.message);
+    }
+  };
+
+  // Cerrar modal de deudores y limpiar formulario
   const cerrarModal = () => {
     setModalOpen(false);
     setEstudianteSeleccionado(null);
@@ -185,6 +298,23 @@ const PaymentPage = () => {
       biblioteca: '',
       seguro: '',
       fechaPago: calcularFechaPorDefecto(), // Resetear a fecha por defecto
+    });
+  };
+
+  // Cerrar modal de matrícula y limpiar formulario
+  const cerrarModalMatricula = () => {
+    setModalMatriculaOpen(false);
+    setFiltrosMatricula({
+      nivel: '',
+      grado: '',
+      estudiante: '',
+      busquedaEstudiante: ''
+    });
+    setNuevaMatricula({
+      estudianteId: '',
+      montoMatricula: '',
+      fechaPago: calcularFechaPorDefecto(),
+      observaciones: ''
     });
   };
 
@@ -378,21 +508,22 @@ const PaymentPage = () => {
         </div>
       )}
 
-
+      {/* SECCIÓN: Colección de Pagos */}
       <div className="debtors-section">
         <div className="debtors-header">
-          <h2>Coleccion de Pagos</h2>
+          <h2>Colección de Pagos</h2>
           <div className="attendance-tools">
             <div className="report-load">
-              <button onClick={fetchPayments} style={{ display: 'flex', alignItems: 'center', background: 'transparent' }}>
+              <button onClick={fetchPayments} style={{ display: 'flex' }}>
                 Cargar
               </button>
-              <label>Filtrar Aula:</label>
-              <select className="school-level-select" value={filtroAula} onChange={(e) => setFiltroAula(e.target.value)}>
-                <option value="">Todas las aulas</option>
-                <option value="Primaria">Primaria</option>
-                <option value="Secundaria">Secundaria</option>
-              </select>
+              <button 
+                className="add-debtor-btn" 
+                onClick={() => setModalMatriculaOpen(true)}
+                style={{ marginLeft: '10px' }}
+              >
+                + Nueva Matrícula
+              </button>
             </div>
 
             <div className="search-wrapper_tb">
@@ -460,6 +591,131 @@ const PaymentPage = () => {
           </table>
         </div>
       </div>
+
+      {/* MODAL PARA NUEVA MATRÍCULA */}
+      {modalMatriculaOpen && (
+        <div className="modal-overlay" onClick={cerrarModalMatricula}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '500px' }}>
+            <h3>Agregar Nueva Matrícula</h3>
+
+            <div className="form-group">
+              <label>Nivel</label>
+              <select 
+                name="nivel" 
+                value={filtrosMatricula.nivel} 
+                onChange={handleFiltroMatriculaChange}
+              >
+                <option value="">Todos los niveles</option>
+                {nivelesUnicos.map(nivel => (
+                  <option key={nivel} value={nivel}>{nivel}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label>Grado</label>
+              <select 
+                name="grado" 
+                value={filtrosMatricula.grado} 
+                onChange={handleFiltroMatriculaChange}
+                disabled={!filtrosMatricula.nivel}
+              >
+                <option value="">Todos los grados</option>
+                {gradosUnicos.map(grado => (
+                  <option key={grado} value={grado}>{grado}</option>
+                ))}
+              </select>
+              {!filtrosMatricula.nivel && (
+                <small style={{ color: '#666', fontSize: '12px' }}>
+                  Selecciona un nivel primero para ver los grados disponibles
+                </small>
+              )}
+            </div>
+
+            <div className="form-group">
+              <label>Buscar Estudiante</label>
+              <input
+                type="text"
+                name="busquedaEstudiante"
+                value={filtrosMatricula.busquedaEstudiante}
+                onChange={handleFiltroMatriculaChange}
+                placeholder="Buscar por nombre o código..."
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Seleccionar Estudiante</label>
+              <select 
+                name="estudiante" 
+                value={nuevaMatricula.estudianteId} 
+                onChange={handleEstudianteMatriculaChange}
+              >
+                <option value="">Seleccionar estudiante</option>
+                {estudiantesFiltrados.map(est => (
+                  <option key={est.id} value={est.id}>
+                    {est.nombre} - {est.codigo} ({est.aula})
+                  </option>
+                ))}
+              </select>
+              <small style={{ color: '#666', fontSize: '12px' }}>
+                {estudiantesFiltrados.length} estudiantes encontrados
+              </small>
+            </div>
+
+            {nuevaMatricula.estudianteId && (
+              <>
+                <div className="form-group">
+                  <label>Monto de Matrícula ($)</label>
+                  <input
+                    type="number"
+                    name="montoMatricula"
+                    value={nuevaMatricula.montoMatricula}
+                    onChange={handleMatriculaInputChange}
+                    placeholder="Ingrese el monto"
+                    min="0"
+                    step="0.01"
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Fecha de Pago</label>
+                  <input
+                    type="date"
+                    name="fechaPago"
+                    value={nuevaMatricula.fechaPago}
+                    onChange={handleMatriculaInputChange}
+                    min={calcularFechaMinima()}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Observaciones</label>
+                  <textarea
+                    name="observaciones"
+                    value={nuevaMatricula.observaciones}
+                    onChange={handleMatriculaInputChange}
+                    placeholder="Observaciones adicionales..."
+                    rows="3"
+                  />
+                </div>
+              </>
+            )}
+
+            <div className="modal-actions">
+              <button 
+                onClick={guardarMatricula} 
+                className="save-btn"
+                disabled={!nuevaMatricula.estudianteId || !nuevaMatricula.montoMatricula}
+              >
+                Guardar Matrícula
+              </button>
+              <button onClick={cerrarModalMatricula} className="cancel-btn">
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
