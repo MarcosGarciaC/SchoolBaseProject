@@ -440,3 +440,64 @@ export async function getStudentPaymentsReport() {
     throw err;
   }
 }
+
+
+
+
+export async function addStudentTuitionByLevel(studentId, level, tuitionDate) {
+  // 1. Obtener school_levelid por level
+  const { data: schoolLevel } = await supabase
+    .from("school_levels")
+    .select("school_levelid, level")
+    .eq("level", level)
+    .maybeSingle();
+
+  if (!schoolLevel) {
+    throw new Error("No se encontró un grado (school_level) con ese nivel.");
+  }
+
+  // 2. Obtener tuitionid por level
+  const { data: tuition } = await supabase
+    .from("tuitions")
+    .select("tuitionid, level")
+    .eq("level", level)
+    .maybeSingle();
+
+  if (!tuition) {
+    throw new Error("No se encontró un tuition con ese nivel.");
+  }
+
+  // 3. Validar que NO esté matriculado el mismo año
+  const year = new Date(tuitionDate).getFullYear();
+
+  const { data: existingEnrollment } = await supabase
+    .from("student_tuitions")
+    .select("*")
+    .eq("studentid", studentId)
+    .gte("tuition_date", `${year}-01-01`)
+    .lte("tuition_date", `${year}-12-31`)
+    .maybeSingle();
+  if (existingEnrollment) {
+    // Si ya existe matrícula para el mismo año, no insertar y devolver mensaje informativo
+    return {
+      success: false,
+      message: "El estudiante ya está matriculado en este año.",
+      existingEnrollment
+    };
+  }
+
+  // 4. Insertar nueva matrícula
+  const { error } = await supabase.from("student_tuitions").insert({
+    studentid: studentId,
+    school_levelid: schoolLevel.school_levelid,
+    tuitionid: tuition.tuitionid,
+    tuition_date: tuitionDate,
+  });
+
+  if (error) throw error;
+
+  return {
+    success: true,
+    message: "Matrícula creada correctamente.",
+  };
+}

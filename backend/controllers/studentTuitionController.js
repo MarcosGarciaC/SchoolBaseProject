@@ -9,7 +9,8 @@ import {
   getStudentsWithAcademicGrades,
   getStudentsWithDiscounts,
   getStudentWithDiscountsById,
-  getStudentPaymentsReport
+  getStudentPaymentsReport,
+  addStudentTuitionByLevel
 } from '../services/studentTuitionsService.js'
 
 // controllers/studentPaymentsController.js
@@ -121,6 +122,34 @@ export async function getStudentWithDiscountsByIdController(req, res) {
     res.status(500).json({
       message: 'Error fetching student with discounts by ID',
       error: error.message
+    });
+  }
+}
+
+
+export async function createStudentTuitionByLevel(req, res) {
+  try {
+    const { studentid, level, tuition_date } = req.body;
+
+    // Validaciones básicas
+    if (!studentid || !level || !tuition_date) {
+      return res.status(400).json({
+        success: false,
+        message: "Faltan datos requeridos: studentid, level, tuition_date",
+      });
+    }
+
+    const result = await addStudentTuitionByLevel(studentid, level, tuition_date);
+
+    return res.status(201).json({
+      success: true,
+      message: result.message,
+    });
+
+  } catch (error) {
+    return res.status(400).json({
+      success: false,
+      error: error.message,
     });
   }
 }

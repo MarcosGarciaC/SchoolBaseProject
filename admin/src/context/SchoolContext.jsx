@@ -218,21 +218,21 @@ const SchoolContextProvider = (prop) => {
 
   const [activeStudents, setActiveStudents] = useState([]);
 
-const fetchActiveStudents = useCallback(async () => {
-  try {
-    const response = await axios.get(`${url}/api/student-tuitions`);
+  const fetchActiveStudents = useCallback(async () => {
+    try {
+      const response = await axios.get(`${url}/api/student-tuitions`);
 
-    const data = response.data?.data ?? response.data ?? [];
+      const data = response.data?.data ?? response.data ?? [];
 
-    // 🔥 Filtrar solo estudiantes con status TRUE
-    const activeOnly = data.filter(student => student.status === true);
+      // 🔥 Filtrar solo estudiantes con status TRUE
+      const activeOnly = data.filter(student => student.status === true);
 
-    setActiveStudents(activeOnly);
-  } catch (error) {
-    console.error('Error fetching active students:', error);
-    setActiveStudents([]);
-  }
-}, [url]);
+      setActiveStudents(activeOnly);
+    } catch (error) {
+      console.error('Error fetching active students:', error);
+      setActiveStudents([]);
+    }
+  }, [url]);
 
 
   // Agregar este método para crear deudores
@@ -253,7 +253,7 @@ const fetchActiveStudents = useCallback(async () => {
   const [payments, setPayments] = useState([]);
   const fetchPayments = useCallback(async () => {
     try {
-      const  response = await axios.get(`${url}/api/student-tuitions/payments/report`)
+      const response = await axios.get(`${url}/api/student-tuitions/payments/report`)
       setPayments(response.data);
     } catch (error) {
       console.error('Error fetching payments:', error);
@@ -261,7 +261,60 @@ const fetchActiveStudents = useCallback(async () => {
     }
   }, [url]);
 
-  const [users, setUsers] = useState([]);
+  const [tuitions, setTuitions] = useState([]);
+  const fetchTuitions = useCallback(async () => {
+    try {
+      const response = await axios.get(`${url}/api/tuitions`);
+      // backend may return { data: [...] } or directly array
+      const data = response.data?.data ?? response.data ?? [];
+      setTuitions(data);
+    } catch (error) {
+      console.error('Error fetching tuitions:', error);
+      setTuitions([]);
+    }
+  }, [url]);
+
+  const [discounts, setDiscounts] = useState([]);
+  const fetchDiscounts = useCallback(async () => {
+    try {
+      const response = await axios.get(`${url}/api/discounts`);
+      const data = response.data?.data ?? response.data ?? [];
+      setDiscounts(data);
+    } catch (error) {
+      console.error('Error fetching discounts:', error);
+      setDiscounts([]);
+    }
+  }, [url])
+
+  // Update addStudentTuition to post the full required payload
+  const addStudentTuition = useCallback(async ({ studentid, tuitionid, discountid = null, school_levelid, tuition_date, scholarship = false }) => {
+    try {
+      const payload = {
+        studentid,
+        tuitionid,
+        discountid,
+        school_levelid,
+        tuition_date,
+        scholarship
+      };
+
+      const response = await axios.post(`${url}/api/student-tuitions`, payload, {
+        headers: { 'Content-Type': 'application/json' }
+      });
+
+      // Refresh relevant lists
+      await fetchActiveStudents();
+      await fetchDebtors();
+      await fetchPayments();
+
+      return response.data;
+    } catch (error) {
+      console.error('Error creating student tuition:', error);
+      throw error;
+    }
+  }, [url, fetchActiveStudents, fetchDebtors, fetchPayments]);
+
+   const [users, setUsers] = useState([]);
   const fetchUsers = useCallback(async () => {
       try {
         const response = await axios.get(`${url}/api/users/with-student`);
@@ -306,7 +359,11 @@ const fetchActiveStudents = useCallback(async () => {
     fetchPayments,
     fetchUsers,
     users,
-    fetchPayments
+    addStudentTuition,
+    tuitions,
+    fetchTuitions,
+    discounts,
+    fetchDiscounts
   };
 
   return (

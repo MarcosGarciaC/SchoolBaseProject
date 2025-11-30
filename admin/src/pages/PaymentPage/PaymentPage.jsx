@@ -3,7 +3,9 @@ import { SchoolContext } from '../../context/SchoolContext';
 import './PaymentPage.css';
 
 const PaymentPage = () => {
-  const { debtors, fetchDebtors, activeStudents, fetchActiveStudents, addDebtor, payments, fetchPayments } = useContext(SchoolContext);
+  const { debtors, fetchDebtors, activeStudents, fetchActiveStudents, addDebtor, payments, fetchPayments,
+    tuitions, fetchTuitions, schooLevels, fetchSchoolLevels, discounts, fetchDiscounts, addStudentTuition
+  } = useContext(SchoolContext);
 
   // Estado de la tabla de deudores (ahora usando datos reales)
   const [deudores, setDeudores] = useState([]);
@@ -100,8 +102,8 @@ const PaymentPage = () => {
   // Estados del modal de nueva matrícula
   const [modalMatriculaOpen, setModalMatriculaOpen] = useState(false);
   const [filtrosMatricula, setFiltrosMatricula] = useState({
-    nivel: '',
-    grado: '',
+    tuition: '',
+    grade: '',
     estudiante: '',
     busquedaEstudiante: ''
   });
@@ -109,33 +111,28 @@ const PaymentPage = () => {
   const [nuevaMatricula, setNuevaMatricula] = useState({
     estudianteId: '',
     montoMatricula: '',
+    tuitionId: '',
+    school_levelid: '',
+    discountId: '',
+    scholarship: false,
     fechaPago: calcularFechaPorDefecto(),
     observaciones: ''
   });
 
-  // Obtener niveles únicos
-  const nivelesUnicos = [...new Set(estudiantesDisponibles
-    .filter(est => est.nivel && est.nivel !== 'Sin nivel')
-    .map(est => est.nivel)
-  )];
+  // Obtener niveles únicos a partir de los tuitions (si existen)
+  const nivelesUnicos = tuitions ? [...new Set(tuitions.map(t => t.level || '').filter(Boolean))] : [];
 
-  // Obtener grados únicos basados en el nivel seleccionado
-  const gradosUnicos = filtrosMatricula.nivel 
-    ? [...new Set(estudiantesDisponibles
-        .filter(est => est.nivel === filtrosMatricula.nivel && est.grado && est.grado !== 'Sin grado')
-        .map(est => est.grado)
-      )]
-    : [];
+  // Grados disponibles vienen del fetchSchoolLevels (schooLevels)
+  const gradosUnicos = schooLevels && schooLevels.length > 0 ? schooLevels : [];
 
-  // Filtrar estudiantes basados en nivel, grado y búsqueda
+  // Filtrar estudiantes basados en grado y búsqueda
   const estudiantesFiltrados = estudiantesDisponibles.filter(est => {
-    const coincideNivel = !filtrosMatricula.nivel || est.nivel === filtrosMatricula.nivel;
-    const coincideGrado = !filtrosMatricula.grado || est.grado === filtrosMatricula.grado;
+    const coincideGrado = !filtrosMatricula.grade || est.grado === filtrosMatricula.grade;
     const coincideBusqueda = !filtrosMatricula.busquedaEstudiante || 
       est.nombre.toLowerCase().includes(filtrosMatricula.busquedaEstudiante.toLowerCase()) ||
       est.codigo.toLowerCase().includes(filtrosMatricula.busquedaEstudiante.toLowerCase());
     
-    return coincideNivel && coincideGrado && coincideBusqueda;
+    return coincideGrado && coincideBusqueda;
   });
 
   // Cuando se abre el modal de deudores, refrescar la lista de estudiantes activos y resetear fecha
@@ -154,6 +151,10 @@ const PaymentPage = () => {
   useEffect(() => {
     if (modalMatriculaOpen) {
       fetchActiveStudents();
+      // Load tuitions, school levels and discounts when opening the matricula modal
+      fetchTuitions();
+      fetchSchoolLevels();
+      fetchDiscounts();
     }
   }, [modalMatriculaOpen, fetchActiveStudents]);
 
@@ -174,18 +175,16 @@ const PaymentPage = () => {
   // Manejar cambios en filtros del modal de matrícula
   const handleFiltroMatriculaChange = (e) => {
     const { name, value } = e.target;
-    setFiltrosMatricula(prev => {
-      // Si cambia el nivel, resetear el grado
-      if (name === 'nivel') {
-        return { ...prev, nivel: value, grado: '' };
-      }
-      return { ...prev, [name]: value };
-    });
+    setFiltrosMatricula(prev => ({ ...prev, [name]: value }));
   };
 
   // Manejar cambios en los inputs de nueva matrícula
   const handleMatriculaInputChange = (e) => {
-    const { name, value } = e.target;
+    const { name, value, type, checked } = e.target;
+    if (type === 'checkbox') {
+      setNuevaMatricula(prev => ({ ...prev, [name]: checked }));
+      return;
+    }
     setNuevaMatricula(prev => ({ ...prev, [name]: value }));
   };
 
@@ -263,26 +262,33 @@ const PaymentPage = () => {
       alert('Por favor selecciona un estudiante');
       return;
     }
-
-    if (!nuevaMatricula.montoMatricula || Number(nuevaMatricula.montoMatricula) <= 0) {
-      alert('Por favor ingresa un monto válido para la matrícula');
+    // Validate required IDs for backend
+    if (!nuevaMatricula.tuitionId) {
+      alert('Por favor selecciona un plan de matrícula (tuition).');
       return;
     }
 
-    // Aquí iría la lógica para guardar la nueva matrícula
-    // Por ahora solo mostraremos un mensaje de éxito
+    if (!nuevaMatricula.school_levelid) {
+      alert('Por favor selecciona el grado (school level).');
+      return;
+    }
+
     try {
-      // Simular llamada a API
-      console.log('Guardando matrícula:', nuevaMatricula);
-      
-      // Aquí deberías llamar a tu función del contexto para agregar la matrícula
-      // await addMatricula(nuevaMatricula);
-      
+      const payload = {
+        studentid: Number(nuevaMatricula.estudianteId),
+        tuitionid: Number(nuevaMatricula.tuitionId),
+        discountid: nuevaMatricula.discountId ? Number(nuevaMatricula.discountId) : null,
+        school_levelid: Number(nuevaMatricula.school_levelid),
+        tuition_date: nuevaMatricula.fechaPago,
+        scholarship: Boolean(nuevaMatricula.scholarship)
+      };
+
+      await addStudentTuition(payload);
       alert('Matrícula agregada exitosamente');
       cerrarModalMatricula();
     } catch (error) {
       console.error('Error al guardar matrícula:', error);
-      alert('Error al guardar matrícula: ' + error.message);
+      alert('Error al guardar matrícula: ' + (error.response?.data?.message || error.message || 'Error desconocido'));
     }
   };
 
@@ -305,14 +311,18 @@ const PaymentPage = () => {
   const cerrarModalMatricula = () => {
     setModalMatriculaOpen(false);
     setFiltrosMatricula({
-      nivel: '',
-      grado: '',
+      tuition: '',
+      grade: '',
       estudiante: '',
       busquedaEstudiante: ''
     });
     setNuevaMatricula({
       estudianteId: '',
       montoMatricula: '',
+      tuitionId: '',
+      school_levelid: '',
+      discountId: '',
+      scholarship: false,
       fechaPago: calcularFechaPorDefecto(),
       observaciones: ''
     });
@@ -598,39 +608,7 @@ const PaymentPage = () => {
           <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '500px' }}>
             <h3>Agregar Nueva Matrícula</h3>
 
-            <div className="form-group">
-              <label>Nivel</label>
-              <select 
-                name="nivel" 
-                value={filtrosMatricula.nivel} 
-                onChange={handleFiltroMatriculaChange}
-              >
-                <option value="">Todos los niveles</option>
-                {nivelesUnicos.map(nivel => (
-                  <option key={nivel} value={nivel}>{nivel}</option>
-                ))}
-              </select>
-            </div>
 
-            <div className="form-group">
-              <label>Grado</label>
-              <select 
-                name="grado" 
-                value={filtrosMatricula.grado} 
-                onChange={handleFiltroMatriculaChange}
-                disabled={!filtrosMatricula.nivel}
-              >
-                <option value="">Todos los grados</option>
-                {gradosUnicos.map(grado => (
-                  <option key={grado} value={grado}>{grado}</option>
-                ))}
-              </select>
-              {!filtrosMatricula.nivel && (
-                <small style={{ color: '#666', fontSize: '12px' }}>
-                  Selecciona un nivel primero para ver los grados disponibles
-                </small>
-              )}
-            </div>
 
             <div className="form-group">
               <label>Buscar Estudiante</label>
@@ -641,6 +619,16 @@ const PaymentPage = () => {
                 onChange={handleFiltroMatriculaChange}
                 placeholder="Buscar por nombre o código..."
               />
+            </div>
+
+            <div className="form-group">
+              <label>Descuento</label>
+              <select name="discountId" value={nuevaMatricula.discountId} onChange={handleMatriculaInputChange}>
+                <option value="">Sin descuento</option>
+                {discounts && discounts.map(d => (
+                  <option key={d.discountid} value={d.discountid}>{`${d.type} (${d.percent}%)`}</option>
+                ))}
+              </select>
             </div>
 
             <div className="form-group">
@@ -665,16 +653,23 @@ const PaymentPage = () => {
             {nuevaMatricula.estudianteId && (
               <>
                 <div className="form-group">
-                  <label>Monto de Matrícula ($)</label>
-                  <input
-                    type="number"
-                    name="montoMatricula"
-                    value={nuevaMatricula.montoMatricula}
-                    onChange={handleMatriculaInputChange}
-                    placeholder="Ingrese el monto"
-                    min="0"
-                    step="0.01"
-                  />
+                  <label>Plan de Matrícula Seleccionado</label>
+                  <select name="tuitionId" value={nuevaMatricula.tuitionId} onChange={handleMatriculaInputChange}>
+                    <option value="">Seleccionar plan</option>
+                    {tuitions && tuitions.map(t => (
+                      <option key={t.tuitionid} value={t.tuitionid}>{`$${t.tuition_fee} — ${t.level || 'General'}`}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label>Grado (seleccionado)</label>
+                  <select name="school_levelid" value={nuevaMatricula.school_levelid} onChange={handleMatriculaInputChange}>
+                    <option value="">Seleccionar grado</option>
+                    {schooLevels && schooLevels.map(sl => (
+                      <option key={sl.school_levelid} value={sl.school_levelid}>{`${sl.grade} — ${sl.level}`}</option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className="form-group">
@@ -688,15 +683,9 @@ const PaymentPage = () => {
                   />
                 </div>
 
-                <div className="form-group">
-                  <label>Observaciones</label>
-                  <textarea
-                    name="observaciones"
-                    value={nuevaMatricula.observaciones}
-                    onChange={handleMatriculaInputChange}
-                    placeholder="Observaciones adicionales..."
-                    rows="3"
-                  />
+                <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <input type="checkbox" name="scholarship" checked={nuevaMatricula.scholarship} onChange={handleMatriculaInputChange} />
+                  <label>¿Becado?</label>
                 </div>
               </>
             )}
@@ -705,7 +694,7 @@ const PaymentPage = () => {
               <button 
                 onClick={guardarMatricula} 
                 className="save-btn"
-                disabled={!nuevaMatricula.estudianteId || !nuevaMatricula.montoMatricula}
+                disabled={!nuevaMatricula.estudianteId || !nuevaMatricula.tuitionId || !nuevaMatricula.school_levelid}
               >
                 Guardar Matrícula
               </button>

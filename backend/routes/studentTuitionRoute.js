@@ -9,7 +9,8 @@ import {
   getAllStudentsWithAcademicGrades,
   getAllStudentsWithDiscounts,
   getStudentWithDiscountsByIdController,
-  fetchStudentPaymentsReport 
+  fetchStudentPaymentsReport,
+  createStudentTuitionByLevel
 } from '../controllers/studentTuitionController.js'
 
 const router = express.Router()
@@ -22,6 +23,7 @@ router.get('/students-with-discounts/:id', getStudentWithDiscountsByIdController
 router.get('/', getStudentTuitions)
 router.get('/:id', getStudentTuition)
 router.post('/', createStudentTuition)
+router.post("/", createStudentTuitionByLevel);
 router.put('/:id', editStudentTuition)
 router.delete('/:id', removeStudentTuition)
 
