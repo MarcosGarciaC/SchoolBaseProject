@@ -171,6 +171,7 @@ const SchoolContextProvider = (prop) => {
     }
   }, [url, fetchTeachers, fetchTeachersGenders]);
 
+
   const [debtors, setDebtors] = useState([]);
   const fetchDebtors = useCallback(async () => {
     try {
@@ -202,6 +203,7 @@ const toggleteacherStatus = useCallback(async (teacherid) => {
   }
 }, [url]);
 
+
   const contextValue = {
     genders,
     fetchGenders,
@@ -224,7 +226,8 @@ const toggleteacherStatus = useCallback(async (teacherid) => {
     debtors,
     fetchDebtors,
     toggleStudentStatus,
-    toggleteacherStatus
+    toggleteacherStatus,
+    fetchDebtors
   };
 
   return (

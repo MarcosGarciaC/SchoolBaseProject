@@ -41,11 +41,15 @@ export async function deleteDebtor(id) {
 /**
  * 🔍 Obtener deudores con información detallada (estudiante, nivel, matrícula)
  */
-export async function getDebtorsWithDetails() {
-  console.log("Iniciando getDebtorsWithDetails...")
+export async function getDebtorsWithDetails(yearFilter = null, gradeFilter = null, statusFilter = null) {
+  console.log("Iniciando getDebtorsWithDetails...", {
+    year: yearFilter,
+    grade: gradeFilter,
+    status: statusFilter
+  })
 
   try {
-    const { data, error } = await supabase
+    let query = supabase
       .from('debtors')
       .select(`
         debtorid,
@@ -58,25 +62,43 @@ export async function getDebtorsWithDetails() {
         payday,
         status,
         student_tuitions (
-          studentid,
-          tuitionid,
+          student_tuitionid,
           tuition_date,
           students (
+            studentid,
             first_name,
             middle_name,
             last_name,
-            second_last_name
+            second_last_name,
+            code_MINED
           ),
           school_levels (
+            school_levelid,
             grade,
-            level
+            level,
+            monthly_payment
           )
         )
       `)
 
+    // Aplicar filtro por año si se proporciona
+    if (yearFilter) {
+      const startDate = `${yearFilter}-01-01`
+      const endDate = `${yearFilter}-12-31`
+      query = query.gte('date', startDate).lte('date', endDate)
+    }
+
+    // Aplicar filtro por estado de pago si se proporciona
+    if (statusFilter !== null && statusFilter !== undefined) {
+      query = query.eq('status', statusFilter)
+    }
+
+    const { data, error } = await query
+
     if (error) throw error
 
-    const processed = (data || []).map(item => {
+    // Filtrar por grado a nivel de aplicación si se proporciona
+    let processed = (data || []).map(item => {
       const tuition = item.student_tuitions
       const student = tuition?.students
       const level = tuition?.school_levels
@@ -99,9 +121,13 @@ export async function getDebtorsWithDetails() {
 
       return {
         debtorid: item.debtorid,
+        studentTuitionId: tuition?.student_tuitionid,
+        studentId: student?.studentid,
         studentName: fullName || 'No registrado',
+        studentCode: student?.code_MINED || 'N/A',
         grade: level?.grade || 'N/A',
         level: level?.level || 'N/A',
+        monthlyPayment: level?.monthly_payment || 0,
         tuitionDate: tuition?.tuition_date || null,
         totalDebt,
         tuitionFee: item.tuition_fee_amount || 0,
@@ -111,14 +137,114 @@ export async function getDebtorsWithDetails() {
         ensurance: item.school_ensurence_amount || 0,
         date: item.date,
         payday: item.payday,
-        status: item.status ? 'Pagado' : 'Pendiente'
+        status: item.status ? 'Pagado' : 'Pendiente',
+        statusBoolean: item.status,
+        year: item.date ? new Date(item.date).getFullYear() : new Date().getFullYear()
       }
     })
+
+    // Aplicar filtro por grado después de procesar los datos
+    if (gradeFilter) {
+      processed = processed.filter(item => 
+        item.grade.toLowerCase().includes(gradeFilter.toLowerCase())
+      )
+    }
 
     console.log("Reporte procesado con", processed.length, "registros")
     return processed
   } catch (error) {
     console.error("Error en getDebtorsWithDetails:", error)
+    throw error
+  }
+}
+
+// Función para obtener años disponibles basados en la fecha de deuda
+export async function getAvailableYears() {
+  try {
+    const { data, error } = await supabase
+      .from('debtors')
+      .select('date')
+      .not('date', 'is', null)
+
+    if (error) throw error
+
+    const years = [...new Set((data || []).map(item => 
+      new Date(item.date).getFullYear()
+    ))].sort((a, b) => b - a)
+
+    return years
+  } catch (error) {
+    console.error("Error obteniendo años disponibles:", error)
+    return []
+  }
+}
+
+// Función para obtener grados disponibles
+export async function getAvailableGrades() {
+  try {
+    const { data, error } = await supabase
+      .from('school_levels')
+      .select('grade')
+      .order('grade')
+
+    if (error) throw error
+
+    const grades = [...new Set((data || []).map(item => item.grade))].sort()
+    return grades
+  } catch (error) {
+    console.error("Error obteniendo grados disponibles:", error)
+    return []
+  }
+}
+
+// Función para obtener estadísticas de deudores
+export async function getDebtorsStats(yearFilter = null) {
+  try {
+    const debtors = await getDebtorsWithDetails(yearFilter)
+    
+    const totalDebtors = debtors.length
+    const paidDebtors = debtors.filter(d => d.statusBoolean).length
+    const pendingDebtors = debtors.filter(d => !d.statusBoolean).length
+    const totalDebtAmount = debtors.reduce((sum, d) => sum + d.totalDebt, 0)
+    const pendingDebtAmount = debtors
+      .filter(d => !d.statusBoolean)
+      .reduce((sum, d) => sum + d.totalDebt, 0)
+
+    // Estadísticas por grado
+    const gradeStats = debtors.reduce((acc, debtor) => {
+      const grade = debtor.grade
+      if (!acc[grade]) {
+        acc[grade] = {
+          total: 0,
+          paid: 0,
+          pending: 0,
+          totalAmount: 0,
+          pendingAmount: 0
+        }
+      }
+      
+      acc[grade].total++
+      if (debtor.statusBoolean) {
+        acc[grade].paid++
+      } else {
+        acc[grade].pending++
+        acc[grade].pendingAmount += debtor.totalDebt
+      }
+      acc[grade].totalAmount += debtor.totalDebt
+      
+      return acc
+    }, {})
+
+    return {
+      totalDebtors,
+      paidDebtors,
+      pendingDebtors,
+      totalDebtAmount,
+      pendingDebtAmount,
+      gradeStats
+    }
+  } catch (error) {
+    console.error("Error obteniendo estadísticas:", error)
     throw error
   }
 }
