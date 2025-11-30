@@ -441,9 +441,6 @@ export async function getStudentPaymentsReport() {
   }
 }
 
-
-
-
 export async function addStudentTuitionByLevel(studentId, level, tuitionDate) {
   // 1. Obtener school_levelid por level
   const { data: schoolLevel } = await supabase
