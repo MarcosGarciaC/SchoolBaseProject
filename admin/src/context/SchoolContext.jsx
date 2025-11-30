@@ -185,27 +185,27 @@ const SchoolContextProvider = (prop) => {
   }, [url]);
 
   const toggleStudentStatus = useCallback(async (studentid) => {
-  try {
-    const response = await axios.put(`${url}/api/students/students/${studentid}/status`);
-    return response.data;
-  } catch (error) {
-    console.error("Error al cambiar estado del estudiante:", error);
-    return { success: false };
-  }
-}, [url]);
+    try {
+      const response = await axios.put(`${url}/api/students/students/${studentid}/status`);
+      return response.data;
+    } catch (error) {
+      console.error("Error al cambiar estado del estudiante:", error);
+      return { success: false };
+    }
+  }, [url]);
 
-const toggleteacherStatus = useCallback(async (teacherid) => {
-  try {
-    const response = await axios.patch(`${url}/api/teachers/status/${teacherid}`);
-    return response.data;
-  } catch (error) {
-    console.error("Error al cambiar estado del estudiante:", error);
-    return { success: false };
-  }
-}, [url]);
+  const toggleteacherStatus = useCallback(async (teacherid) => {
+    try {
+      const response = await axios.patch(`${url}/api/teachers/status/${teacherid}`);
+      return response.data;
+    } catch (error) {
+      console.error("Error al cambiar estado del estudiante:", error);
+      return { success: false };
+    }
+  }, [url]);
 
-const [tutors, setTutors] = useState([]);
-const fetchTutors = useCallback(async () => {
+  const [tutors, setTutors] = useState([]);
+  const fetchTutors = useCallback(async () => {
     try {
       const response = await axios.get(`${url}/api/tutors`);
       setTutors(response.data);
@@ -217,7 +217,7 @@ const fetchTutors = useCallback(async () => {
   }, [url]);
 
   const [activeStudents, setActiveStudents] = useState([]);
-  const fetchActiveStudents = useCallback(async () =>{
+  const fetchActiveStudents = useCallback(async () => {
     try {
       const response = await axios.get(`${url}/api/student-tuitions`)
       // Algunas rutas devuelven { data: [...] } o [...] según implementación
@@ -228,6 +228,21 @@ const fetchTutors = useCallback(async () => {
       setActiveStudents([]);
     }
   }, [url])
+
+  // Agregar este método para crear deudores
+  const addDebtor = useCallback(async (debtorData) => {
+    try {
+      const response = await axios.post(`${url}/api/debtors`, debtorData);
+
+      // Actualizar la lista de deudores después de agregar uno nuevo
+      await fetchDebtors();
+
+      return response.data;
+    } catch (error) {
+      console.error('Error adding debtor:', error);
+      throw error;
+    }
+  }, [url, fetchDebtors]);
 
   const contextValue = {
     genders,
@@ -250,13 +265,14 @@ const fetchTutors = useCallback(async () => {
     addNewTeacherWithAssignments,
     debtors,
     fetchDebtors,
+    addDebtor,
     toggleStudentStatus,
     toggleteacherStatus,
     fetchDebtors,
     tutors,
     fetchTutors,
     activeStudents,
-    fetchActiveStudents
+    fetchActiveStudents,
   };
 
   return (

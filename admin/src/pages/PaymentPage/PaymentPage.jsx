@@ -3,7 +3,7 @@ import { SchoolContext } from '../../context/SchoolContext';
 import './PaymentPage.css';
 
 const PaymentPage = () => {
-  const { debtors, fetchDebtors, activeStudents, fetchActiveStudents } = useContext(SchoolContext);
+  const { debtors, fetchDebtors, activeStudents, fetchActiveStudents, addDebtor } = useContext(SchoolContext);
 
   // Estado de la tabla de deudores (ahora usando datos reales)
   const [deudores, setDeudores] = useState([]);
@@ -24,6 +24,7 @@ const PaymentPage = () => {
 
       return {
         id: s.studentid,
+        tuitionId: tuition?.student_tuitionid ?? null,
         nombre: [s.first_name, s.middle_name, s.last_name, s.second_last_name].filter(Boolean).join(' '),
         codigo: s.code_MINED ?? s.code_mined ?? s.code ?? '',
         aula: schoolLevel ? `${schoolLevel.grade} - ${schoolLevel.level}` : 'Sin aula',
@@ -33,12 +34,25 @@ const PaymentPage = () => {
     })
     : [];
 
+  // Calcular fecha mínima (15 días desde hoy)
+  const calcularFechaMinima = () => {
+    const hoy = new Date();
+    const fechaMinima = new Date(hoy);
+    fechaMinima.setDate(hoy.getDate() + 15);
+    return fechaMinima.toISOString().split('T')[0];
+  };
+
+  // Calcular fecha por defecto (15 días desde hoy)
+  const calcularFechaPorDefecto = () => {
+    return calcularFechaMinima();
+  };
+
   // Cargar deudores al montar el componente
   useEffect(() => {
     fetchDebtors();
     // también cargar estudiantes activos inicialmente
     fetchActiveStudents();
-  }, [fetchDebtors]);
+  }, [fetchDebtors, fetchActiveStudents]);
 
   // Actualizar deudores cuando cambien los datos del contexto
   useEffect(() => {
@@ -78,23 +92,28 @@ const PaymentPage = () => {
     tecnologia: '',
     biblioteca: '',
     seguro: '',
-    fechaPago: '',
+    fechaPago: calcularFechaPorDefecto(), // Fecha por defecto: 15 días desde hoy
   });
 
-  // Manejar selección de estudiante
-  const handleEstudianteChange = (e) => {
-    const id = e.target.value;
-    const estudiante = estudiantesDisponibles.find(est => String(est.id) === String(id));
-    setEstudianteSeleccionado(estudiante || null);
-    setNuevoDeudor({ ...nuevoDeudor, estudianteId: id });
-  };
-
-  // Cuando se abre el modal, refrescar la lista de estudiantes activos
+  // Cuando se abre el modal, refrescar la lista de estudiantes activos y resetear fecha
   useEffect(() => {
     if (modalOpen) {
       fetchActiveStudents();
+      // Resetear la fecha a 15 días desde hoy cuando se abre el modal
+      setNuevoDeudor(prev => ({
+        ...prev,
+        fechaPago: calcularFechaPorDefecto()
+      }));
     }
   }, [modalOpen, fetchActiveStudents]);
+
+  // Manejar selección de estudiante
+  const handleEstudianteChange = (e) => {
+    const tuitionId = e.target.value;
+    const estudiante = estudiantesDisponibles.find(est => String(est.tuitionId) === String(tuitionId));
+    setEstudianteSeleccionado(estudiante || null);
+    setNuevoDeudor({ ...nuevoDeudor, estudianteId: tuitionId });
+  };
 
   // Manejar cambios en inputs
   const handleInputChange = (e) => {
@@ -102,37 +121,56 @@ const PaymentPage = () => {
     setNuevoDeudor({ ...nuevoDeudor, [name]: value });
   };
 
-  // Guardar nuevo deudor (para demo - en producción esto haría una llamada API)
-  const guardarDeudor = () => {
+  // Guardar nuevo deudor
+  const guardarDeudor = async () => {
     if (!estudianteSeleccionado) {
       alert('Por favor selecciona un estudiante');
       return;
     }
 
-    const matricula = parseFloat(nuevoDeudor.matricula) || 0;
-    const infraestructura = parseFloat(nuevoDeudor.infraestructura) || 0;
-    const tecnologia = parseFloat(nuevoDeudor.tecnologia) || 0;
-    const biblioteca = parseFloat(nuevoDeudor.biblioteca) || 0;
-    const seguro = parseFloat(nuevoDeudor.seguro) || 0;
-
-    const totalPendiente = matricula + infraestructura + tecnologia + biblioteca + seguro;
-
-    const nuevo = {
-      nombre: estudianteSeleccionado.nombre,
-      codigo: estudianteSeleccionado.codigo,
-      aula: estudianteSeleccionado.aula,
-      matricula,
-      infraestructura,
-      tecnologia,
-      biblioteca,
-      seguro,
-      pendiente: totalPendiente,
-      fechaPago: nuevoDeudor.fechaPago || 'Sin fecha',
+    // Helper: si el campo está vacío ('') devolver null, si tiene valor devolver Number
+    const parseOrNull = (v) => {
+      if (v === '' || v === null || v === undefined) return null;
+      const n = Number(v);
+      return Number.isNaN(n) ? null : n;
     };
 
-    // Esto es solo para demo - en producción harías una llamada API
-    setDeudores([...deudores, nuevo]);
-    cerrarModal();
+    const matricula = parseOrNull(nuevoDeudor.matricula);
+    const infraestructura = parseOrNull(nuevoDeudor.infraestructura);
+    const tecnologia = parseOrNull(nuevoDeudor.tecnologia);
+    const biblioteca = parseOrNull(nuevoDeudor.biblioteca);
+    const seguro = parseOrNull(nuevoDeudor.seguro);
+
+    // date = hoy (YYYY-MM-DD)
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    const dateStr = `${yyyy}-${mm}-${dd}`;
+
+    // Usar la fecha seleccionada directamente (ya está en formato YYYY-MM-DD)
+    const payday = nuevoDeudor.fechaPago || null;
+
+    const payload = {
+      student_tuitionid: Number(nuevoDeudor.estudianteId),
+      tuition_fee_amount: matricula,
+      forniture_amount: infraestructura,
+      technology_amount: tecnologia,
+      library_amount: biblioteca,
+      school_ensurence_amount: seguro,
+      date: dateStr,
+      payday: payday, // Ya está en el formato correcto YYYY-MM-DD
+      status: true
+    };
+
+    try {
+      // Llamada real al backend para crear el deudor
+      await addDebtor(payload);
+      cerrarModal();
+    } catch (err) {
+      console.error('Error creando deudor:', err);
+      alert('Error al crear deudor: ' + (err.response?.data?.message || err.message || 'Error desconocido'));
+    }
   };
 
   // Cerrar modal y limpiar formulario
@@ -146,7 +184,7 @@ const PaymentPage = () => {
       tecnologia: '',
       biblioteca: '',
       seguro: '',
-      fechaPago: '',
+      fechaPago: calcularFechaPorDefecto(), // Resetear a fecha por defecto
     });
   };
 
@@ -270,8 +308,12 @@ const PaymentPage = () => {
               <select value={nuevoDeudor.estudianteId} onChange={handleEstudianteChange}>
                 <option value="">Seleccionar estudiante</option>
                 {estudiantesDisponibles.map((est) => (
-                  <option key={est.id} value={est.id}>
-                    {est.nombre} - {est.codigo} ({est.aula})
+                  <option
+                    key={est.id}
+                    value={est.tuitionId ?? ''}
+                    disabled={!est.tuitionId}
+                  >
+                    {est.nombre} - {est.codigo} ({est.aula}){!est.tuitionId ? ' — SIN MATRICULA' : ''}
                   </option>
                 ))}
               </select>
@@ -286,32 +328,42 @@ const PaymentPage = () => {
                 <div className="form-grid">
                   <div className="form-group">
                     <label>Matrícula ($)</label>
-                    <input type="number" name="matricula" value={nuevoDeudor.matricula} onChange={handleInputChange} placeholder="200" />
+                    <input type="number" name="matricula" value={nuevoDeudor.matricula} onChange={handleInputChange} placeholder="200" disabled={!estudianteSeleccionado} />
                   </div>
                   <div className="form-group">
                     <label>Infraestructura ($)</label>
-                    <input type="number" name="infraestructura" value={nuevoDeudor.infraestructura} onChange={handleInputChange} placeholder="50" />
+                    <input type="number" name="infraestructura" value={nuevoDeudor.infraestructura} onChange={handleInputChange} placeholder="50" disabled={!estudianteSeleccionado} />
                   </div>
                   <div className="form-group">
                     <label>Tecnología ($)</label>
-                    <input type="number" name="tecnologia" value={nuevoDeudor.tecnologia} onChange={handleInputChange} placeholder="30" />
+                    <input type="number" name="tecnologia" value={nuevoDeudor.tecnologia} onChange={handleInputChange} placeholder="30" disabled={!estudianteSeleccionado} />
                   </div>
                   <div className="form-group">
                     <label>Biblioteca ($)</label>
-                    <input type="number" name="biblioteca" value={nuevoDeudor.biblioteca} onChange={handleInputChange} placeholder="20" />
+                    <input type="number" name="biblioteca" value={nuevoDeudor.biblioteca} onChange={handleInputChange} placeholder="20" disabled={!estudianteSeleccionado} />
                   </div>
                   <div className="form-group">
                     <label>Seguro Escolar ($)</label>
-                    <input type="number" name="seguro" value={nuevoDeudor.seguro} onChange={handleInputChange} placeholder="10" />
+                    <input type="number" name="seguro" value={nuevoDeudor.seguro} onChange={handleInputChange} placeholder="10" disabled={!estudianteSeleccionado} />
                   </div>
                   <div className="form-group">
                     <label>Fecha límite de pago</label>
-                    <input type="text" name="fechaPago" value={nuevoDeudor.fechaPago} onChange={handleInputChange} placeholder="30 dic. 2025" />
+                    <input 
+                      type="date" 
+                      name="fechaPago" 
+                      value={nuevoDeudor.fechaPago} 
+                      onChange={handleInputChange} 
+                      disabled={!estudianteSeleccionado}
+                      min={calcularFechaMinima()} // Fecha mínima: 15 días desde hoy
+                    />
+                    <small style={{ color: '#666', fontSize: '12px' }}>
+                      Fecha mínima: {formatearFecha(calcularFechaMinima())}
+                    </small>
                   </div>
                 </div>
 
                 <div className="modal-actions">
-                  <button onClick={guardarDeudor} className="save-btn">Guardar Deudor</button>
+                  <button onClick={guardarDeudor} className="save-btn" disabled={!estudianteSeleccionado}>Guardar Deudor</button>
                   <button onClick={cerrarModal} className="cancel-btn">Cancelar</button>
                 </div>
               </>
