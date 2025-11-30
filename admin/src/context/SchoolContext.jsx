@@ -244,6 +244,17 @@ const SchoolContextProvider = (prop) => {
     }
   }, [url, fetchDebtors]);
 
+  const [payments, setPayments] = useState([]);
+  const fetchPayments = useCallback(async () => {
+    try {
+      const  response = await axios.get(`${url}/api/student-tuitions/payments/report`)
+      setPayments(response.data);
+    } catch (error) {
+      console.error('Error fetching payments:', error);
+      throw error;
+    }
+  }, [url]);
+
   const contextValue = {
     genders,
     fetchGenders,
@@ -272,6 +283,8 @@ const SchoolContextProvider = (prop) => {
     fetchTutors,
     activeStudents,
     fetchActiveStudents,
+    payments,
+    fetchPayments
   };
 
   return (
