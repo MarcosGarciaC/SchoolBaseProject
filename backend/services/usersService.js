@@ -99,7 +99,7 @@ export async function getUserByName(user_name) {
   return data;
 }
 
-// Login específico para Student con relaciones corregidas
+// En la función loginStudent - CORREGIR
 export async function loginStudent(user_name, password) {
   try {
     // Primero obtenemos el usuario
@@ -147,6 +147,19 @@ export async function loginStudent(user_name, password) {
       .single();
 
     if (studentError) throw studentError;
+
+    // VERIFICACIÓN IMPORTANTE: La condición estaba invertida
+    // Debe verificar si el status es false (inactivo)
+    if (studentData.status === false) {
+      console.log(`Estudiante ${user_name} está INACTIVO (status: ${studentData.status})`);
+      return { 
+        inactive: true, 
+        message: "El estudiante se encuentra inactivo en el sistema",
+        studentData: studentData // Para debug
+      };
+    }
+
+    console.log(`Estudiante ${user_name} está ACTIVO (status: ${studentData.status})`);
 
     // Obtenemos los tutores del estudiante
     const { data: tutorRelations, error: tutorError } = await supabase
@@ -200,7 +213,7 @@ export async function loginStudent(user_name, password) {
   }
 }
 
-// Login específico para Teacher corregido
+// En la función loginTeacher - CORREGIR similarmente
 export async function loginTeacher(user_name, password) {
   try {
     const { data, error } = await supabase
@@ -240,12 +253,25 @@ export async function loginTeacher(user_name, password) {
         email_address,
         phone_number,
         photo,
-        identification_card
+        identification_card,
+        status
       `)
       .eq('teacherid', data.teacherid)
       .single();
 
     if (teacherError) throw teacherError;
+
+    // VERIFICACIÓN: Solo inactivo si status es false
+    if (teacherData.status === false) {
+      console.log(`Profesor ${user_name} está INACTIVO (status: ${teacherData.status})`);
+      return { 
+        inactive: true, 
+        message: "El profesor se encuentra inactivo en el sistema",
+        teacherData: teacherData
+      };
+    }
+
+    console.log(`Profesor ${user_name} está ACTIVO (status: ${teacherData.status})`);
 
     return {
       ...data,

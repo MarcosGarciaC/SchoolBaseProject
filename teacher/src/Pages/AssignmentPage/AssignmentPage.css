@@ -351,10 +351,6 @@
   box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
 }
 
-.input-cell[type="number"] {
-  -moz-appearance: textfield;
-}
-
 .input-cell[type="number"]::-webkit-outer-spin-button,
 .input-cell[type="number"]::-webkit-inner-spin-button {
   -webkit-appearance: none;
@@ -387,4 +383,78 @@
     margin-top: 3px;
     padding: 3px 6px;
   }
+}
+
+/* Agregar al AssignmentPage.css */
+.validation-total-info {
+  font-size: 0.8rem;
+  color: #666;
+  margin-top: 5px;
+  padding: 3px 8px;
+  background: #f8f9fa;
+  border-radius: 4px;
+  border-left: 3px solid #6c757d;
+}
+
+.validation-total-info.exceeded {
+  background: #fff5f5;
+  border-left-color: #dc3545;
+  color: #dc3545;
+}
+
+.validation-total-info.valid {
+  background: #f0fff4;
+  border-left-color: #28a745;
+  color: #28a745;
+}
+
+.input-with-error {
+  position: relative;
+}
+
+.assignment-error-message {
+  color: #dc3545;
+  font-size: 0.8rem;
+  margin-top: 4px;
+  padding: 4px 8px;
+  background: rgba(220, 53, 69, 0.05);
+  border-radius: 4px;
+  border-left: 2px solid #dc3545;
+}
+
+.error-input {
+  border-color: #dc3545 !important;
+  background-color: rgba(220, 53, 69, 0.05) !important;
+}
+
+.error-row {
+  background-color: rgba(220, 53, 69, 0.03) !important;
+  border-left: 3px solid #dc3545;
+}
+
+/* Estilo para mostrar totales en el header */
+.assignments-header-totals {
+  display: flex;
+  gap: 15px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.total-badge {
+  padding: 5px 10px;
+  background: #e9ecef;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.total-badge.exceeded {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.total-badge .badge-value {
+  font-weight: bold;
 }

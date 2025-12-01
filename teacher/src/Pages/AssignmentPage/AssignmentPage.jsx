@@ -2,50 +2,63 @@ import React, { useContext, useEffect, useState, useRef } from 'react';
 import './AssignmentPage.css';
 import { SchoolContext } from '../../context/SchoolContext';
 import GradesPage from '../../components/Grades/GradesPage';
+import axios from 'axios';
 
 const AssignmentPage = () => {
-  const { assignments, fetchAssignments, addAssignment, updateAssignment, deleteAssignment } = useContext(SchoolContext);
+  const { assignments, fetchAssignments } = useContext(SchoolContext);
   const [localAssignments, setLocalAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedAssignmentId, setSelectedAssignmentId] = useState(null);
   const levelClassId = localStorage.getItem('selectedClass');
   const [searchTerm, setSearchTerm] = useState("");
-  const [errors, setErrors] = useState({}); // Para manejar errores por fila
+  const [errors, setErrors] = useState({});
+  const url = import.meta.env.VITE_LOCAL_HOST_API_URL;
 
   useEffect(() => {
     const loadAssignments = async () => {
-      setLoading(true);
-      await fetchAssignments(levelClassId);
-      setLoading(false);
+      if (levelClassId) {
+        setLoading(true);
+        try {
+          await fetchAssignments(levelClassId);
+        } catch (error) {
+          console.error('Error loading assignments:', error);
+        } finally {
+          setLoading(false);
+        }
+      }
     };
     loadAssignments();
   }, [fetchAssignments, levelClassId]);
 
   useEffect(() => {
-    setLocalAssignments(assignments.map(asg => ({ ...asg, isEditing: false, isNew: false })));
+    if (assignments && Array.isArray(assignments)) {
+      setLocalAssignments(assignments.map(asg => ({ 
+        ...asg, 
+        isEditing: false, 
+        isNew: false,
+        semester_cut: asg.semester_cut || 'I P'
+      })));
+    }
   }, [assignments]);
 
-  const validateAssignment = (assignment, index) => {
+  const validateAssignment = (assignment) => {
     const newErrors = {};
     
-    // Validar título
     if (!assignment.title || assignment.title.trim() === '') {
       newErrors.title = 'El título es requerido';
     }
     
-    // Validar nota máxima
-    if (assignment.max_score !== '' && assignment.max_score !== null) {
+    if (assignment.max_score !== '' && assignment.max_score !== null && assignment.max_score !== undefined) {
       const maxScore = parseFloat(assignment.max_score);
       if (isNaN(maxScore)) {
         newErrors.max_score = 'Debe ser un número válido';
       } else if (maxScore < 0) {
         newErrors.max_score = 'No puede ser negativo';
-      } else if (maxScore > 1000) { // Límite razonable
-        newErrors.max_score = 'El valor es demasiado alto';
+      } else if (maxScore > 100) {
+        newErrors.max_score = 'El valor no puede ser mayor a 100';
       }
     }
     
-    // Validar fecha
     if (assignment.due_date) {
       const dueDate = new Date(assignment.due_date);
       const today = new Date();
@@ -59,46 +72,53 @@ const AssignmentPage = () => {
     return newErrors;
   };
 
+  // CORREGIR: Esta función es la que causa el problema
   const handleAddRow = () => {
-    const newId = localAssignments.length + 1;
+    const newId = Date.now() * -1; // Usar timestamp negativo para ID único
     const newRow = {
-      assignmentid: -newId, // ID negativo para identificar nuevos registros
+      assignmentid: newId,
       title: '',
       description: '',
       due_date: '',
       max_score: '',
-      semester_cut: '',
+      semester_cut: 'I P',
       isNew: true,
       isEditing: true,
     };
-    setLocalAssignments([...localAssignments, newRow]);
-    // Seleccionar la nueva fila para ocultar las demás
-    setSelectedAssignmentId(newRow.assignmentid);
-    // Limpiar error de la nueva fila
-    setErrors(prev => ({ ...prev, [-newId]: {} }));
+    
+    // Agregar nueva fila al principio o al final
+    setLocalAssignments(prev => [...prev, newRow]);
+    
+    // Seleccionar la nueva fila
+    setSelectedAssignmentId(newId);
+    
+    // Limpiar errores
+    setErrors(prev => ({ ...prev, [newId]: {} }));
   };
 
-  const getLocalIndexById = (assignmentId) => localAssignments.findIndex(a => a.assignmentid === assignmentId)
+  const getLocalIndexById = (assignmentId) => {
+    if (!assignmentId) return -1;
+    return localAssignments.findIndex(a => {
+      return a.assignmentid === assignmentId;
+    });
+  };
 
   const handleChange = (assignmentId, field, value) => {
-    const idx = getLocalIndexById(assignmentId)
-    if (idx === -1) return
-    const updatedAssignments = [...localAssignments]
-
-    // Para nota máxima, validar que no sea negativa
+    const idx = getLocalIndexById(assignmentId);
+    if (idx === -1) return;
+    
+    const updatedAssignments = [...localAssignments];
+    
     if (field === 'max_score') {
       if (value === '' || (!isNaN(value) && parseFloat(value) >= 0)) {
-        updatedAssignments[idx][field] = value
-      } else {
-        return
+        updatedAssignments[idx][field] = value;
       }
     } else {
-      updatedAssignments[idx][field] = value
+      updatedAssignments[idx][field] = value;
     }
 
-    setLocalAssignments(updatedAssignments)
+    setLocalAssignments(updatedAssignments);
 
-    // Limpiar error específico del campo cuando se modifica
     if (errors[assignmentId]?.[field]) {
       setErrors(prev => ({
         ...prev,
@@ -106,59 +126,99 @@ const AssignmentPage = () => {
           ...prev[assignmentId],
           [field]: ''
         }
-      }))
+      }));
     }
   };
 
   const handleEditRow = (assignmentId) => {
-    const idx = getLocalIndexById(assignmentId)
-    if (idx === -1) return
-    const updated = [...localAssignments]
-    updated[idx].isEditing = true
-    updated[idx].original = { ...updated[idx] }
-    setLocalAssignments(updated)
-    setErrors(prev => ({ ...prev, [assignmentId]: {} }))
+    const idx = getLocalIndexById(assignmentId);
+    if (idx === -1) return;
+    
+    const updated = localAssignments.map((asg, index) => {
+      if (index === idx) {
+        return { ...asg, isEditing: true, original: { ...asg } };
+      }
+      return asg;
+    });
+    
+    setLocalAssignments(updated);
+    setErrors(prev => ({ ...prev, [assignmentId]: {} }));
   };
 
   const handleCancelRow = (assignmentId) => {
-    const idx = getLocalIndexById(assignmentId)
-    if (idx === -1) return
-    const updated = [...localAssignments]
-
-    if (updated[idx].isNew) {
-      updated.splice(idx, 1)
-      setLocalAssignments(updated)
+    const idx = getLocalIndexById(assignmentId);
+    if (idx === -1) return;
+    
+    const assignment = localAssignments[idx];
+    
+    if (assignment.isNew) {
+      // Eliminar fila nueva
+      const updated = localAssignments.filter(asg => asg.assignmentid !== assignmentId);
+      setLocalAssignments(updated);
+      
+      // Limpiar selección si esta fila estaba seleccionada
+      if (selectedAssignmentId === assignmentId) {
+        setSelectedAssignmentId(null);
+      }
+      
+      // Limpiar errores
       setErrors(prev => {
-        const copy = { ...prev }
-        delete copy[assignmentId]
-        return copy
-      })
-      // if the removed row was selected, clear selection
-      if (selectedAssignmentId === assignmentId) setSelectedAssignmentId(null)
+        const copy = { ...prev };
+        delete copy[assignmentId];
+        return copy;
+      });
     } else {
-      updated[idx] = { ...updated[idx].original }
-      delete updated[idx].original
-      updated[idx].isEditing = false
-      setLocalAssignments(updated)
-      setErrors(prev => ({ ...prev, [assignmentId]: {} }))
+      // Restaurar fila existente
+      const updated = localAssignments.map((asg, index) => {
+        if (index === idx && asg.original) {
+          const { original, ...rest } = asg;
+          return { ...original, isEditing: false };
+        }
+        return asg;
+      });
+      
+      setLocalAssignments(updated);
+      setErrors(prev => ({ ...prev, [assignmentId]: {} }));
     }
   };
 
+  const validateMaxScoreInRealTime = async (assignmentId, semester_cut, max_score) => {
+    try {
+      const response = await axios.post(`${url}/api/assignments/validate-total`, {
+        level_classesid: levelClassId,
+        semester_cut: semester_cut || 'I P',
+        max_score: max_score || 0,
+        excludeAssignmentId: assignmentId > 0 ? assignmentId : null
+      });
+
+      if (response.data && response.data.success) {
+        return {
+          isValid: response.data.isValid,
+          message: response.data.message,
+          total: response.data.total
+        };
+      }
+    } catch (error) {
+      console.error('Error validating in real time:', error);
+    }
+    return null;
+  };
+
   const handleSaveRow = async (assignmentId) => {
-    const idx = getLocalIndexById(assignmentId)
-    if (idx === -1) return
-    const asg = localAssignments[idx]
-    const assignmentIdLocal = asg.assignmentid
+    const idx = getLocalIndexById(assignmentId);
+    if (idx === -1) return;
     
-    // Validar antes de guardar
-    const validationErrors = validateAssignment(asg, index);
+    const asg = localAssignments[idx];
+    
+    // Validar
+    const validationErrors = validateAssignment(asg);
     
     if (Object.keys(validationErrors).length > 0) {
       setErrors(prev => ({
         ...prev,
         [assignmentId]: validationErrors
       }));
-      return; // No guardar si hay errores
+      return;
     }
     
     const data = {
@@ -166,50 +226,100 @@ const AssignmentPage = () => {
       description: asg.description?.trim() || '',
       due_date: asg.due_date || null,
       max_score: asg.max_score ? Number(asg.max_score) : null,
-      semester_cut: asg.semester_cut || '',
+      semester_cut: asg.semester_cut || 'I P',
       level_classesid: levelClassId,
     };
 
     try {
+      let response;
       if (asg.isNew) {
-        await addAssignment(data, levelClassId);
+        response = await axios.post(`${url}/api/assignments`, data);
       } else {
-        await updateAssignment(asg.assignmentid, data, levelClassId);
+        response = await axios.put(`${url}/api/assignments/edit/${asg.assignmentid}`, data);
       }
-      await fetchAssignments(levelClassId);
-      // Limpiar errores después de guardar exitosamente
-      setErrors(prev => ({ ...prev, [assignmentIdLocal]: {} }));
+
+      if (response.data && response.data.validationError) {
+        setErrors(prev => ({
+          ...prev,
+          [assignmentId]: { 
+            ...prev[assignmentId], 
+            max_score: response.data.message,
+            validationError: true
+          }
+        }));
+        return;
+      }
+
+      if (response.data && response.data.success) {
+        // Recargar asignaciones
+        await fetchAssignments(levelClassId);
+        
+        // Limpiar selección
+        setSelectedAssignmentId(null);
+        
+        // Limpiar errores
+        setErrors(prev => ({ ...prev, [assignmentId]: {} }));
+      } else {
+        throw new Error('Error al guardar la asignación');
+      }
     } catch (error) {
       console.error('Error saving assignment:', error);
-      // Mostrar error de servidor si existe
-      setErrors(prev => ({
-        ...prev,
-        [assignmentIdLocal]: { 
-          ...prev[assignmentIdLocal], 
-          server: 'Error al guardar. Intente nuevamente.' 
-        }
-      }));
+      
+      if (error.response?.data?.validationError) {
+        setErrors(prev => ({
+          ...prev,
+          [assignmentId]: { 
+            ...prev[assignmentId], 
+            max_score: error.response.data.message,
+            validationError: true
+          }
+        }));
+      } else {
+        setErrors(prev => ({
+          ...prev,
+          [assignmentId]: { 
+            ...prev[assignmentId], 
+            server: error.response?.data?.message || 'Error al guardar. Intente nuevamente.' 
+          }
+        }));
+      }
     }
   };
 
   const handleDeleteRow = async (assignmentId) => {
-    const idx = getLocalIndexById(assignmentId)
-    if (idx === -1) return
-    const asg = localAssignments[idx]
+    const idx = getLocalIndexById(assignmentId);
+    if (idx === -1) return;
+    
+    const asg = localAssignments[idx];
 
     if (asg.isNew) {
-      const updated = [...localAssignments]
-      updated.splice(idx, 1)
-      setLocalAssignments(updated)
+      // Eliminar fila nueva del estado local
+      const updated = localAssignments.filter(item => item.assignmentid !== assignmentId);
+      setLocalAssignments(updated);
+      
+      // Limpiar selección
+      if (selectedAssignmentId === assignmentId) {
+        setSelectedAssignmentId(null);
+      }
+      
+      // Limpiar errores
       setErrors(prev => {
-        const copy = { ...prev }
-        delete copy[assignmentId]
-        return copy
-      })
-      if (selectedAssignmentId === assignmentId) setSelectedAssignmentId(null)
+        const copy = { ...prev };
+        delete copy[assignmentId];
+        return copy;
+      });
     } else {
       if (window.confirm('¿Está seguro de eliminar esta asignación?')) {
-        await deleteAssignment(asg.assignmentid, levelClassId)
+        try {
+          const response = await axios.delete(`${url}/api/assignments/${asg.assignmentid}`);
+          if (response.status === 204) {
+            // Recargar asignaciones
+            await fetchAssignments(levelClassId);
+          }
+        } catch (error) {
+          console.error('Error deleting assignment:', error);
+          alert('No se pudo eliminar la asignación');
+        }
       }
     }
   };
@@ -222,22 +332,29 @@ const AssignmentPage = () => {
     }
   };
   
-  // Mostrar sólo la(s) asignación(es) relevante(s) cuando hay una seleccionada o una nueva.
+  // Filtrar asignaciones visibles - CORREGIDO
   const visibleAssignments = (() => {
-    const matches = localAssignments.filter(asg =>
-      asg.title.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-
+    if (!Array.isArray(localAssignments)) return [];
+    
+    // Primero filtrar por término de búsqueda
+    const filtered = localAssignments.filter(asg => {
+      const title = asg.title || '';
+      return title.toLowerCase().includes(searchTerm.toLowerCase());
+    });
+    
+    // Si hay una fila seleccionada O hay filas nuevas, mostrar solo esas
     const hasNew = localAssignments.some(a => a.isNew);
-
+    
     if (selectedAssignmentId !== null || hasNew) {
-      return matches.filter(a => a.assignmentid === selectedAssignmentId || a.isNew);
+      return filtered.filter(asg => 
+        asg.assignmentid === selectedAssignmentId || asg.isNew
+      );
     }
-
-    return matches;
+    
+    return filtered;
   })();
 
-  // Componente Skeleton para la tabla
+  // Componente Skeleton
   const TableSkeleton = () => (
     <div className="table-skeleton">
       <div className="skeleton-table-header">
@@ -265,6 +382,17 @@ const AssignmentPage = () => {
     </div>
   );
 
+  if (!levelClassId) {
+    return (
+      <div className="assignments-box">
+        <h2 className="assignments-title">Asignaciones</h2>
+        <div className="no-class-selected">
+          <p>No se ha seleccionado ninguna clase. Por favor, seleccione una clase primero.</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="assignments-box">
       <h2 className="assignments-title">Asignaciones</h2>
@@ -288,7 +416,7 @@ const AssignmentPage = () => {
                       <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
                     </svg>
                   </div>
-                  <button className="add-btn" onClick={handleAddRow}>
+                  <button className="add-btn" onClick={handleAddRow} title="Agregar nueva asignación">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
                       <path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2" />
                     </svg>
@@ -339,7 +467,7 @@ const AssignmentPage = () => {
                                     type="text"
                                     className={`input-cell ${assignmentErrors.title ? 'error-input' : ''}`}
                                     placeholder="Título de la asignación"
-                                    value={asg.title}
+                                    value={asg.title || ''}
                                     onChange={(e) => handleChange(asg.assignmentid, 'title', e.target.value)}
                                     maxLength={100}
                                   />
@@ -348,7 +476,7 @@ const AssignmentPage = () => {
                                   )}
                                 </div>
                               ) : (
-                                asg.title
+                                asg.title || "—"
                               )}
                             </td>
                             <td data-label="Descripción">
@@ -357,7 +485,7 @@ const AssignmentPage = () => {
                                   type="text"
                                   className="input-cell"
                                   placeholder="Descripción"
-                                  value={asg.description}
+                                  value={asg.description || ''}
                                   onChange={(e) => handleChange(asg.assignmentid, 'description', e.target.value)}
                                   maxLength={200}
                                 />
@@ -372,14 +500,44 @@ const AssignmentPage = () => {
                                     type="number"
                                     className={`input-cell ${assignmentErrors.max_score ? 'error-input' : ''}`}
                                     placeholder="100"
-                                    value={asg.max_score}
-                                    onChange={(e) => handleChange(asg.assignmentid, 'max_score', e.target.value)}
+                                    value={asg.max_score || ''}
+                                    onChange={(e) => {
+                                      const value = e.target.value;
+                                      handleChange(asg.assignmentid, 'max_score', value);
+                                      
+                                      // Validar en tiempo real
+                                      if (asg.semester_cut && value) {
+                                        validateMaxScoreInRealTime(
+                                          asg.assignmentid,
+                                          asg.semester_cut,
+                                          value
+                                        ).then(validation => {
+                                          if (validation && !validation.isValid) {
+                                            setErrors(prev => ({
+                                              ...prev,
+                                              [asg.assignmentid]: {
+                                                ...prev[asg.assignmentid],
+                                                max_score: validation.message,
+                                                validationTotal: validation.total
+                                              }
+                                            }));
+                                          }
+                                        });
+                                      }
+                                    }}
                                     min="0"
-                                    max="1000"
+                                    max="100"
                                     step="0.01"
                                   />
                                   {assignmentErrors.max_score && (
-                                    <div className="assignment-error-message">{assignmentErrors.max_score}</div>
+                                    <div className="assignment-error-message">
+                                      {assignmentErrors.max_score}
+                                      {assignmentErrors.validationTotal && (
+                                        <span style={{fontSize: '0.75rem', display: 'block'}}>
+                                          Total acumulado: {assignmentErrors.validationTotal}/100
+                                        </span>
+                                      )}
+                                    </div>
                                   )}
                                 </div>
                               ) : (
@@ -390,7 +548,7 @@ const AssignmentPage = () => {
                               {asg.isEditing || asg.isNew ? (
                                 <select
                                   className="input-cell select-cell"
-                                  value={asg.semester_cut}
+                                  value={asg.semester_cut || 'I P'}
                                   onChange={(e) => handleChange(asg.assignmentid, 'semester_cut', e.target.value)}
                                 >
                                   <option value="">Seleccionar</option>
@@ -409,7 +567,7 @@ const AssignmentPage = () => {
                                   <input
                                     type="date"
                                     className={`input-cell ${assignmentErrors.due_date ? 'error-input' : ''}`}
-                                    value={asg.due_date}
+                                    value={asg.due_date || ''}
                                     onChange={(e) => handleChange(asg.assignmentid, 'due_date', e.target.value)}
                                     min={new Date().toISOString().split('T')[0]}
                                   />
@@ -460,7 +618,7 @@ const AssignmentPage = () => {
                   </table>
                 ) : (
                   <div className="no-assignments">
-                    <p>No hay asignaciones registradas.</p>
+                    <p>No hay asignaciones registradas. <button onClick={handleAddRow} style={{background: 'none', border: 'none', color: '#007bff', cursor: 'pointer', textDecoration: 'underline'}}>Agregar una nueva</button></p>
                   </div>
                 )}
               </div>

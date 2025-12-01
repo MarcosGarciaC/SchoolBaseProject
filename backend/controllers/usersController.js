@@ -179,6 +179,19 @@ export async function loginTeacherController(req, res) {
       });
     }
 
+    // VALIDACIÓN: Si el usuario está inactivo
+    if (user.inactive) {
+      return res.status(403).json({ 
+        error: user.message || "El profesor se encuentra inactivo en el sistema",
+        inactive: true,
+        security: {
+          failedAttempt: true,
+          user_name,
+          user_type: 'teacher'
+        }
+      });
+    }
+
     if (!user.password) {
       return res.status(401).json({ 
         error: "Credenciales inválidas - contraseña no configurada",
@@ -238,6 +251,7 @@ export async function loginTeacherController(req, res) {
       phone_number: teacher.phone_number,
       photo: teacher.photo,
       identification_card: teacher.identification_card,
+      status: teacher.status,
       user_type: user.user_type
     };
 
@@ -258,7 +272,7 @@ export async function loginTeacherController(req, res) {
   }
 }
 
-// Login para Student - Modificado para seguridad
+// En loginStudentController - Agregar logs para debug
 export async function loginStudentController(req, res) {
   try {
     const { user_name, password } = req.body;
@@ -267,9 +281,12 @@ export async function loginStudentController(req, res) {
       return res.status(400).json({ error: "Usuario y contraseña son requeridos" });
     }
 
+    console.log(`Intentando login para estudiante: ${user_name}`);
+    
     const user = await loginStudent(user_name, password);
     
     if (!user) {
+      console.log(`Usuario ${user_name} no encontrado`);
       return res.status(401).json({ 
         error: "Credenciales inválidas para estudiante",
         security: {
@@ -280,7 +297,26 @@ export async function loginStudentController(req, res) {
       });
     }
 
+    // VERIFICACIÓN: Solo es inactive si user.inactive es true
+    if (user.inactive === true) {
+      console.log(`Estudiante ${user_name} marcado como INACTIVO:`, user.message);
+      console.log('Datos del estudiante:', user.studentData);
+      
+      return res.status(403).json({ 
+        error: user.message || "El estudiante se encuentra inactivo en el sistema",
+        inactive: true,
+        security: {
+          failedAttempt: true,
+          user_name,
+          user_type: 'student'
+        }
+      });
+    }
+
+    console.log(`Estudiante ${user_name} validado como ACTIVO`);
+
     if (!user.password) {
+      console.log(`Estudiante ${user_name} sin contraseña configurada`);
       return res.status(401).json({ 
         error: "Credenciales inválidas - contraseña no configurada",
         security: {
@@ -294,6 +330,7 @@ export async function loginStudentController(req, res) {
     const match = await bcrypt.compare(password, user.password);
 
     if (!match) {
+      console.log(`Contraseña incorrecta para estudiante ${user_name}`);
       return res.status(401).json({ 
         error: "Credenciales inválidas",
         security: {
@@ -306,6 +343,7 @@ export async function loginStudentController(req, res) {
 
     // Verificar que el usuario tenga un student asociado
     if (!user.studentID || !user.students) {
+      console.log(`Estudiante ${user_name} sin datos asociados`);
       return res.status(401).json({ 
         error: "Usuario no tiene un estudiante asociado",
         security: {
@@ -318,6 +356,8 @@ export async function loginStudentController(req, res) {
 
     const student = user.students;
     const tutor = user.tutor;
+    
+    console.log(`Login exitoso para estudiante: ${user_name}, ID: ${student.studentid}, Status: ${student.status}`);
     
     // Crear nombre completo del estudiante
     const fullName = [
@@ -340,7 +380,7 @@ export async function loginStudentController(req, res) {
       home_address: student.home_address,
       phone_number: student.phone_number,
       photo: student.photo,
-      status: student.status,
+      status: student.status, // Incluir status en la respuesta para debug
       code_MINED: student.code_MINED,
       user_type: user.user_type
     };
@@ -381,6 +421,7 @@ export async function loginStudentController(req, res) {
 
   } catch (err) {
     console.error("loginStudentController error:", err.message);
+    console.error("Stack trace:", err.stack);
     return res.status(500).json({ error: "Error interno en el login de estudiante" });
   }
 }

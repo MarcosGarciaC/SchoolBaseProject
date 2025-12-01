@@ -5,7 +5,9 @@ import {
   createAssignment,
   editAssignment,
   removeAssignment,
-  getAssignmentsByClassIdController
+  getAssignmentsByClassIdController,
+  getAssignmentTotalsController,
+  validateAssignmentTotalController
 } from '../controllers/assignmentController.js';
 
 const router = express.Router();
@@ -50,5 +52,17 @@ router.delete('/:id', removeAssignment);
  * GET /api/assignments/class/:classid
  */
 router.get('/class/:classid', getAssignmentsByClassIdController);
+
+/**
+ * ✅ Obtener totales por parcial para una clase
+ * GET /api/assignments/totals/:levelClassId
+ */
+router.get('/totals/:levelClassId', getAssignmentTotalsController);
+
+/**
+ * ✅ Validar suma total antes de crear/actualizar
+ * POST /api/assignments/validate-total
+ */
+router.post('/validate-total', validateAssignmentTotalController);
 
 export default router;
