@@ -464,6 +464,36 @@ const fetchDiscountByType = useCallback(async (type) => {
       throw error;
     }
   }, [url, fetchUsers]);
+
+  // Update teacher (multipart to allow photo upload)
+  const updateTeacherById = useCallback(async (teacherid, teacherPayload = {}, file = null) => {
+    try {
+      const formData = new FormData();
+
+      // Append numeric/string fields
+      Object.keys(teacherPayload || {}).forEach(key => {
+        const val = teacherPayload[key];
+        if (val !== undefined && val !== null) formData.append(key, String(val));
+      });
+
+      // Append photo if provided
+      if (file) {
+        formData.append('photo', file);
+      }
+
+      const response = await axios.put(`${url}/api/teachers/${teacherid}`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+
+      // refresh teachers list
+      await fetchTeachers();
+
+      return response.data;
+    } catch (error) {
+      console.error('Error updating teacher:', error);
+      throw error;
+    }
+  }, [url, fetchTeachers]);
   
 const [levels, setLevels] = useState([]);
   const [grades, setGrades] = useState([]);
@@ -611,6 +641,7 @@ const updateTeacherGuide = useCallback(async (level, grade, newTeacherId) => {
     updateStudentBasic,
     updateTutorById,
     updateUserById,
+    updateTeacherById,
     levels,
     grades,
     monthlyPayment,

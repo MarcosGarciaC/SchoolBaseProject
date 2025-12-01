@@ -60,7 +60,7 @@ function App() {
                 <Route path="/emails" element={<EmailSection />} />
                 <Route path="/settings" element={<Settings/>}/> {/*nueva ruta para settings*/}
                 <Route path='/students/update/:studentId' element = {<UpdateStudent />}/>
-                <Route path='/teachers/update' element={<UpdateTeacher/>} />
+                <Route path='/teachers/update/:teacherId' element={<UpdateTeacher/>} />
                 <Route path="*" element={<Navigate to="/dashboard" />} />
               </Routes>
             </div>

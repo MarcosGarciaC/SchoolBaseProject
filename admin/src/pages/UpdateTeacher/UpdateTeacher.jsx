@@ -1,58 +1,68 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useContext } from 'react'
+import { useParams } from 'react-router-dom'
 import './UpdateTeacher.css'
+import { SchoolContext } from '../../context/SchoolContext'
 
-const UpdateTeacher = ({ teacherId }) => {
+const UpdateTeacher = () => {
+  const { teacherId } = useParams()
+  const { fetchTeacherCompleteInfo, teacherCompleteInfo } = useContext(SchoolContext)
   const [teacher, setTeacher] = useState(null)
   const [loading, setLoading] = useState(true)
   const [isEditing, setIsEditing] = useState(false)
 
-  // Datos de ejemplo - en una app real esto vendría de una API
-  const mockTeacherData = {
-    teacher_id: 1,
-    first_name: 'María',
-    middle_name: 'José',
-    last_name: 'García',
-    second_last_name: 'López',
-    gender: 'F',
-    phone_number: '+50581234567',
-    identification_card: '001-280000-1000A',
-    major: 'Matemáticas',
-    email_address: 'maria.garcia@escuela.edu',
-    photo: '/photos/teacher1.jpg',
-    teacher_status: true,
-    user_id: 101,
-    user_name: 'mgarcia',
-    password: 'password123',
-    user_type: 'teacher',
-    assigned_classes: [
-      {
-        class_assignment_id: 1,
-        level_classesid: 1,
-        class_name: 'Matemáticas Avanzadas',
-        class_description: 'Curso de matemáticas para nivel avanzado',
-        grade: '10mo',
-        level: 'Secundaria',
-        monthly_payment: 150.00
-      },
-      {
-        class_assignment_id: 2,
-        level_classesid: 3,
-        class_name: 'Geometría',
-        class_description: 'Curso de geometría básica',
-        grade: '9no',
-        level: 'Secundaria',
-        monthly_payment: 140.00
-      }
-    ]
-  }
-
+  // Load teacher complete info on mount / when teacherId changes
   useEffect(() => {
-    // Simular carga de datos
-    setTimeout(() => {
-      setTeacher(mockTeacherData)
-      setLoading(false)
-    }, 1000)
-  }, [teacherId])
+    const load = async () => {
+      setLoading(true)
+      try {
+        await fetchTeacherCompleteInfo(teacherId)
+      } catch (err) {
+        console.error('Error fetching teacher complete info:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    if (teacherId) load()
+  }, [teacherId, fetchTeacherCompleteInfo])
+
+  // When context value updates, map it to local state
+  useEffect(() => {
+    if (!teacherCompleteInfo) return
+
+    // SchoolContext sets `teacherCompleteInfo` to response.data.data (already the payload)
+    const data = teacherCompleteInfo
+    const t = data.teacher || {}
+    const u = data.user || {}
+    const classes = Array.isArray(data.assigned_classes) ? data.assigned_classes.map(c => ({
+      class_assignment_id: c.teacher_classesid,
+      level_classesid: c.level_classesid,
+      class_name: c.class_name,
+      class_description: c.class_description,
+      grade: c.school_level?.grade || '',
+      level: c.school_level?.level || '',
+      monthly_payment: c.school_level?.monthly_payment || null
+    })) : []
+
+    setTeacher({
+      teacher_id: t.teacherid,
+      first_name: t.first_name || '',
+      middle_name: t.middle_name || '',
+      last_name: t.last_name || '',
+      second_last_name: t.second_last_name || '',
+      gender: t.gender || 'M',
+      phone_number: t.phone_number || '',
+      identification_card: t.identification_card || '',
+      major: t.major || '',
+      email_address: t.email_address || '',
+      photo: t.photo || null,
+      teacher_status: typeof t.status !== 'undefined' ? t.status : true,
+      user_id: u.userid || null,
+      user_name: u.user_name || '',
+      user_type: u.user_type || '',
+      assigned_classes: classes
+    })
+  }, [teacherCompleteInfo])
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target
@@ -70,8 +80,10 @@ const UpdateTeacher = ({ teacherId }) => {
   }
 
   const handleCancel = () => {
-    // Recargar datos originales
-    setTeacher(mockTeacherData)
+    // Recargar datos originales desde el servidor
+    if (teacherId) {
+      fetchTeacherCompleteInfo(teacherId)
+    }
     setIsEditing(false)
   }
 
@@ -176,16 +188,6 @@ const UpdateTeacher = ({ teacherId }) => {
                 <option value="F">Femenino</option>
               </select>
             </div>
-
-            <div className="form-group">
-              <label>Fecha de Nacimiento</label>
-              <input
-                type="date"
-                name="birth_date"
-                // Agregar birth_date al estado si está disponible
-                disabled={!isEditing}
-              />
-            </div>
           </div>
         </div>
 
@@ -212,16 +214,6 @@ const UpdateTeacher = ({ teacherId }) => {
                 name="email_address"
                 value={teacher.email_address}
                 onChange={handleInputChange}
-                disabled={!isEditing}
-              />
-            </div>
-
-            <div className="form-group full-width">
-              <label>Dirección</label>
-              <input
-                type="text"
-                name="home_address"
-                // Agregar home_address al estado si está disponible
                 disabled={!isEditing}
               />
             </div>
