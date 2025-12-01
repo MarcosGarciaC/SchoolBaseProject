@@ -72,28 +72,32 @@ const AssignmentPage = () => {
       isEditing: true,
     };
     setLocalAssignments([...localAssignments, newRow]);
+    // Seleccionar la nueva fila para ocultar las demás
+    setSelectedAssignmentId(newRow.assignmentid);
     // Limpiar error de la nueva fila
     setErrors(prev => ({ ...prev, [-newId]: {} }));
   };
 
-  const handleChange = (index, field, value) => {
-    const updatedAssignments = [...localAssignments];
-    const assignmentId = updatedAssignments[index].assignmentid;
-    
+  const getLocalIndexById = (assignmentId) => localAssignments.findIndex(a => a.assignmentid === assignmentId)
+
+  const handleChange = (assignmentId, field, value) => {
+    const idx = getLocalIndexById(assignmentId)
+    if (idx === -1) return
+    const updatedAssignments = [...localAssignments]
+
     // Para nota máxima, validar que no sea negativa
     if (field === 'max_score') {
-      // Permitir vacío, números positivos y 0
       if (value === '' || (!isNaN(value) && parseFloat(value) >= 0)) {
-        updatedAssignments[index][field] = value;
+        updatedAssignments[idx][field] = value
       } else {
-        return; // No actualizar si es negativo
+        return
       }
     } else {
-      updatedAssignments[index][field] = value;
+      updatedAssignments[idx][field] = value
     }
-    
-    setLocalAssignments(updatedAssignments);
-    
+
+    setLocalAssignments(updatedAssignments)
+
     // Limpiar error específico del campo cuando se modifica
     if (errors[assignmentId]?.[field]) {
       setErrors(prev => ({
@@ -102,42 +106,49 @@ const AssignmentPage = () => {
           ...prev[assignmentId],
           [field]: ''
         }
-      }));
+      }))
     }
   };
 
-  const handleEditRow = (index) => {
-    const updated = [...localAssignments];
-    updated[index].isEditing = true;
-    updated[index].original = { ...updated[index] };
-    setLocalAssignments(updated);
-    // Limpiar errores al empezar a editar
-    setErrors(prev => ({ ...prev, [updated[index].assignmentid]: {} }));
+  const handleEditRow = (assignmentId) => {
+    const idx = getLocalIndexById(assignmentId)
+    if (idx === -1) return
+    const updated = [...localAssignments]
+    updated[idx].isEditing = true
+    updated[idx].original = { ...updated[idx] }
+    setLocalAssignments(updated)
+    setErrors(prev => ({ ...prev, [assignmentId]: {} }))
   };
 
-  const handleCancelRow = (index) => {
-    const updated = [...localAssignments];
-    const assignmentId = updated[index].assignmentid;
-    
-    if (updated[index].isNew) {
-      updated.splice(index, 1);
-      // Eliminar errores de la fila cancelada
-      const newErrors = { ...errors };
-      delete newErrors[assignmentId];
-      setErrors(newErrors);
+  const handleCancelRow = (assignmentId) => {
+    const idx = getLocalIndexById(assignmentId)
+    if (idx === -1) return
+    const updated = [...localAssignments]
+
+    if (updated[idx].isNew) {
+      updated.splice(idx, 1)
+      setLocalAssignments(updated)
+      setErrors(prev => {
+        const copy = { ...prev }
+        delete copy[assignmentId]
+        return copy
+      })
+      // if the removed row was selected, clear selection
+      if (selectedAssignmentId === assignmentId) setSelectedAssignmentId(null)
     } else {
-      updated[index] = { ...updated[index].original };
-      delete updated[index].original;
-      updated[index].isEditing = false;
-      // Limpiar errores al cancelar
-      setErrors(prev => ({ ...prev, [assignmentId]: {} }));
+      updated[idx] = { ...updated[idx].original }
+      delete updated[idx].original
+      updated[idx].isEditing = false
+      setLocalAssignments(updated)
+      setErrors(prev => ({ ...prev, [assignmentId]: {} }))
     }
-    setLocalAssignments(updated);
   };
 
-  const handleSaveRow = async (index) => {
-    const asg = localAssignments[index];
-    const assignmentId = asg.assignmentid;
+  const handleSaveRow = async (assignmentId) => {
+    const idx = getLocalIndexById(assignmentId)
+    if (idx === -1) return
+    const asg = localAssignments[idx]
+    const assignmentIdLocal = asg.assignmentid
     
     // Validar antes de guardar
     const validationErrors = validateAssignment(asg, index);
@@ -167,35 +178,38 @@ const AssignmentPage = () => {
       }
       await fetchAssignments(levelClassId);
       // Limpiar errores después de guardar exitosamente
-      setErrors(prev => ({ ...prev, [assignmentId]: {} }));
+      setErrors(prev => ({ ...prev, [assignmentIdLocal]: {} }));
     } catch (error) {
       console.error('Error saving assignment:', error);
       // Mostrar error de servidor si existe
       setErrors(prev => ({
         ...prev,
-        [assignmentId]: { 
-          ...prev[assignmentId], 
+        [assignmentIdLocal]: { 
+          ...prev[assignmentIdLocal], 
           server: 'Error al guardar. Intente nuevamente.' 
         }
       }));
     }
   };
 
-  const handleDeleteRow = async (index) => {
-    const asg = localAssignments[index];
-    const assignmentId = asg.assignmentid;
-    
+  const handleDeleteRow = async (assignmentId) => {
+    const idx = getLocalIndexById(assignmentId)
+    if (idx === -1) return
+    const asg = localAssignments[idx]
+
     if (asg.isNew) {
-      const updated = [...localAssignments];
-      updated.splice(index, 1);
-      setLocalAssignments(updated);
-      // Eliminar errores de la fila eliminada
-      const newErrors = { ...errors };
-      delete newErrors[assignmentId];
-      setErrors(newErrors);
+      const updated = [...localAssignments]
+      updated.splice(idx, 1)
+      setLocalAssignments(updated)
+      setErrors(prev => {
+        const copy = { ...prev }
+        delete copy[assignmentId]
+        return copy
+      })
+      if (selectedAssignmentId === assignmentId) setSelectedAssignmentId(null)
     } else {
       if (window.confirm('¿Está seguro de eliminar esta asignación?')) {
-        await deleteAssignment(asg.assignmentid, levelClassId);
+        await deleteAssignment(asg.assignmentid, levelClassId)
       }
     }
   };
@@ -208,9 +222,20 @@ const AssignmentPage = () => {
     }
   };
   
-  const filteredAssignments = localAssignments.filter(asg =>
-    asg.title.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Mostrar sólo la(s) asignación(es) relevante(s) cuando hay una seleccionada o una nueva.
+  const visibleAssignments = (() => {
+    const matches = localAssignments.filter(asg =>
+      asg.title.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    const hasNew = localAssignments.some(a => a.isNew);
+
+    if (selectedAssignmentId !== null || hasNew) {
+      return matches.filter(a => a.assignmentid === selectedAssignmentId || a.isNew);
+    }
+
+    return matches;
+  })();
 
   // Componente Skeleton para la tabla
   const TableSkeleton = () => (
@@ -272,7 +297,7 @@ const AssignmentPage = () => {
               </div>
 
               <div className="table-responsive">
-                {filteredAssignments.length > 0 ? (
+                {visibleAssignments.length > 0 ? (
                   <table className="assignments-table">
                     <thead>
                       <tr>
@@ -287,7 +312,7 @@ const AssignmentPage = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {filteredAssignments.map((asg, index) => {
+                      {visibleAssignments.map((asg, index) => {
                         const assignmentErrors = errors[asg.assignmentid] || {};
                         const hasErrors = Object.keys(assignmentErrors).length > 0;
                         
@@ -315,7 +340,7 @@ const AssignmentPage = () => {
                                     className={`input-cell ${assignmentErrors.title ? 'error-input' : ''}`}
                                     placeholder="Título de la asignación"
                                     value={asg.title}
-                                    onChange={(e) => handleChange(index, 'title', e.target.value)}
+                                    onChange={(e) => handleChange(asg.assignmentid, 'title', e.target.value)}
                                     maxLength={100}
                                   />
                                   {assignmentErrors.title && (
@@ -333,7 +358,7 @@ const AssignmentPage = () => {
                                   className="input-cell"
                                   placeholder="Descripción"
                                   value={asg.description}
-                                  onChange={(e) => handleChange(index, 'description', e.target.value)}
+                                  onChange={(e) => handleChange(asg.assignmentid, 'description', e.target.value)}
                                   maxLength={200}
                                 />
                               ) : (
@@ -348,7 +373,7 @@ const AssignmentPage = () => {
                                     className={`input-cell ${assignmentErrors.max_score ? 'error-input' : ''}`}
                                     placeholder="100"
                                     value={asg.max_score}
-                                    onChange={(e) => handleChange(index, 'max_score', e.target.value)}
+                                    onChange={(e) => handleChange(asg.assignmentid, 'max_score', e.target.value)}
                                     min="0"
                                     max="1000"
                                     step="0.01"
@@ -366,7 +391,7 @@ const AssignmentPage = () => {
                                 <select
                                   className="input-cell select-cell"
                                   value={asg.semester_cut}
-                                  onChange={(e) => handleChange(index, 'semester_cut', e.target.value)}
+                                  onChange={(e) => handleChange(asg.assignmentid, 'semester_cut', e.target.value)}
                                 >
                                   <option value="">Seleccionar</option>
                                   <option value="I P">I Parcial</option>
@@ -385,7 +410,7 @@ const AssignmentPage = () => {
                                     type="date"
                                     className={`input-cell ${assignmentErrors.due_date ? 'error-input' : ''}`}
                                     value={asg.due_date}
-                                    onChange={(e) => handleChange(index, 'due_date', e.target.value)}
+                                    onChange={(e) => handleChange(asg.assignmentid, 'due_date', e.target.value)}
                                     min={new Date().toISOString().split('T')[0]}
                                   />
                                   {assignmentErrors.due_date && (
@@ -399,12 +424,12 @@ const AssignmentPage = () => {
                             <td data-label="Acciones" className="actions">
                               {asg.isEditing || asg.isNew ? (
                                 <>
-                                  <button className="save-btn" onClick={() => handleSaveRow(index)} title="Guardar">
+                                  <button className="save-btn" onClick={() => handleSaveRow(asg.assignmentid)} title="Guardar">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
                                       <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022z" />
                                     </svg>
                                   </button>
-                                  <button className="cancel-btn" onClick={() => handleCancelRow(index)} title="Cancelar">
+                                  <button className="cancel-btn" onClick={() => handleCancelRow(asg.assignmentid)} title="Cancelar">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
                                       <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z" />
                                     </svg>
@@ -412,12 +437,12 @@ const AssignmentPage = () => {
                                 </>
                               ) : (
                                 <>
-                                  <button className="edit-btn" onClick={() => handleEditRow(index)} title="Editar">
+                                  <button className="edit-btn" onClick={() => handleEditRow(asg.assignmentid)} title="Editar">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
                                       <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z" />
                                     </svg>
                                   </button>
-                                  <button className="delete-btn" onClick={() => handleDeleteRow(index)} title="Eliminar">
+                                  <button className="delete-btn" onClick={() => handleDeleteRow(asg.assignmentid)} title="Eliminar">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
                                       <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
                                     </svg>

@@ -99,7 +99,6 @@
   border: 0.1px solid #D1D1D1;
   border-radius: 10px;
   overflow: hidden;
-  min-width: 600px; /* Ancho mínimo para evitar colapso en móviles */
 }
 
 .grades-table thead {
@@ -373,7 +372,7 @@ textarea.input-cell {
   }
   
   .grades-table {
-    min-width: 500px;
+    max-width: 400px;
   }
   
   .grades-table th,
@@ -430,6 +429,7 @@ textarea.input-cell {
 @media (max-width: 768px) {
   .grades-table {
     display: block;
+    max-width: 400px;
   }
   
   .grades-table thead {

@@ -381,6 +381,10 @@ body {
     flex-direction: column;
     min-height: auto;
   }
+    .login-page {
+    padding: 10px; 
+     margin-left: 0px;
+  }
   
   .login-illustration {
     padding: 30px 20px;
@@ -419,7 +423,8 @@ body {
 
 @media (max-width: 480px) {
   .login-page {
-    padding: 10px;
+    padding: 10px; 
+     margin-left: 0px;
   }
   
   .login-form-section {
@@ -430,3 +435,4 @@ body {
     padding: 14px 42px 14px 14px;
   }
 }
+
