@@ -2,6 +2,7 @@
 
 import { GetAllByLevel, UpdateAllByLevel,GetAllDiscountByType,UpdateDiscountByType,getAllLevels,
     getGradesByLevel,getMonthlyPayment,updateMonthlyPayment,getTeacherByLevelAndGrade,updateTeacherByLevelAndGrade
+    , getActiveTeachersService
  } from "../services/SettingsService.js";
 
 //  – obtener tuitions por nivel
@@ -248,3 +249,13 @@ export async function updateTeacherByLevelAndGradeController(req, res) {
     });
   }
 }
+
+
+export const getActiveTeachers = async (req, res) => {
+  try {
+    const teachers = await getActiveTeachersService();
+    res.json({ success: true, data: teachers });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Error obteniendo maestros activos" });
+  }
+};

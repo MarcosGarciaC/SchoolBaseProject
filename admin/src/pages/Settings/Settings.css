@@ -81,6 +81,45 @@
   color: black;
 }
 
+/* Maestro guía - sección actual */
+.teacher-guide-info {
+  background: #e3f2fd;
+  padding: 12px 15px;
+  border-radius: 8px;
+  border-left: 4px solid #1976d2;
+  font-size: 15px;
+}
+
+.teacher-guide-info strong {
+  color: #1976d2;
+}
+
+/* Botón de reasignar */
+.reassign-btn {
+  background-color: #f39c12 !important;
+  margin-top: 10px;
+}
+
+.reassign-btn:hover {
+  background-color: #e67e22 !important;
+}
+
+/* Botón cancelar */
+.cancel-btn {
+  background-color: #95a5a6 !important;
+}
+
+.cancel-btn:hover {
+  background-color: #7f8c8d !important;
+}
+
+/* Contenedor de botones en fila */
+.btn-group {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
 /* para pantallas grandes, bloques lado a lado */
 @media (min-width: 900px) {
   .blocks-container {

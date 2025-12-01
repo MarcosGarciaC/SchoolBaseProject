@@ -580,6 +580,21 @@ const updateTeacherGuide = useCallback(async (level, grade, newTeacherId) => {
     return { error: true, message: "No se pudo actualizar el maestro guía." };
   }
 }, [url]);
+const [activeTeachers, setActiveTeachers] = useState([]);
+
+const fetchActiveTeachers = useCallback(async () => {
+  try {
+    const response = await axios.get(`${url}/api/settings/active`);
+    const data = response.data?.data || response.data || [];
+    setActiveTeachers(data);
+    console.log("Maestros activos cargados:", data);
+    return data;
+  } catch (error) {
+    console.error("Error obteniendo maestros activos:", error);
+    setActiveTeachers([]);
+    return [];
+  }
+}, [url]);
 
   const [teacherCompleteInfo, setTeacherCompleteInfo] = useState([]);
   const fetchTeacherCompleteInfo = useCallback( async (teacherID) => {
@@ -651,7 +666,9 @@ const updateTeacherGuide = useCallback(async (level, grade, newTeacherId) => {
     updateMonthlyPayment,
     fetchTeacherGuide,
     updateTeacherGuide,
-    teacherCompleteInfo,
+    activeTeachers,
+    fetchActiveTeachers,
+     teacherCompleteInfo,
     fetchTeacherCompleteInfo
   };
 

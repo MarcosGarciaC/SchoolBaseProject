@@ -10,7 +10,8 @@ import {
   getMonthlyPaymentController,
   updateMonthlyPaymentController,
   getTeacherByLevelAndGradeController,
-  updateTeacherByLevelAndGradeController
+  updateTeacherByLevelAndGradeController,
+  getActiveTeachers
 
 } from "../controllers/SettingsController.js";
 
@@ -42,5 +43,7 @@ router.get("/:level/:grade/teacher", getTeacherByLevelAndGradeController);
 
 // Actualizar maestro guía por level y grade
 router.put("/:level/:grade/teacher", updateTeacherByLevelAndGradeController);
+
+router.get('/active', getActiveTeachers);
 
 export default router;

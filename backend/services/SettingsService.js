@@ -215,5 +215,20 @@ export async function updateTeacherByLevelAndGrade(level, grade, newTeacherId) {
     return { error: true, message: "Error actualizando teacher." };
   }
 }
+///solo profesores activos 
+export const getActiveTeachersService = async () => {
+  try {
+    const { data, error } = await supabase
+      .from('teachers')
+      .select('teacherid, first_name, last_name')
+      .eq('status', true); // solo activos
+
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error("Error en service getActiveTeachers:", error);
+    throw error;
+  }
+};
 
 

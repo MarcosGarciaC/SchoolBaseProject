@@ -1,34 +1,41 @@
 import React, { useState, useContext, useEffect } from "react";
 import { SchoolContext } from "../../context/SchoolContext";
+import axios from "axios";
 import "./Settings.css";
 
 const Settings = () => {
   const {
-    // ---- Tuition ----
+    // Matrícula
     fetchTuitionByLevel,
     updateTuitionByLevel,
     tuitionByLevel,
 
-    // ---- Discounts ----
+    // Descuentos
     fetchDiscountByType,
     updateDiscountByType,
     discountByType,
 
-    // ---- Levels → Grades → Monthly Payment ----
+    // Niveles → Grados → Mensualidad
     levels,
     grades,
-    monthlyPayment,
     fetchLevels,
     fetchGradesByLevel,
     fetchMonthlyPayment,
     updateMonthlyPayment,
+
+    // Maestro guía
+    fetchTeacherGuide,
+    updateTeacherGuide,
+    activeTeachers,          
+  fetchActiveTeachers,
+
+    url, // <- tu base URL desde el contexto
   } = useContext(SchoolContext);
 
-  // ------------------------- //
-  //       SECTION 1: TUITION
-  // ------------------------- //
+  // -------------------------
+  // MATRÍCULA
+  // -------------------------
   const availableLevels = ["Preescolar", "Primaria", "Secundaria"];
-
   const [selectedLevel, setSelectedLevel] = useState("");
   const [formData, setFormData] = useState({
     tuition_fee: "",
@@ -39,12 +46,10 @@ const Settings = () => {
     status: true,
   });
 
-  // Load tuition when level changes
   useEffect(() => {
     if (selectedLevel) fetchTuitionByLevel(selectedLevel);
   }, [selectedLevel, fetchTuitionByLevel]);
 
-  // Set tuition form
   useEffect(() => {
     if (tuitionByLevel && tuitionByLevel.length > 0) {
       const data = tuitionByLevel[0];
@@ -77,9 +82,9 @@ const Settings = () => {
     }
   };
 
-  // ---------------------------- //
-  //       SECTION 2: DISCOUNTS
-  // ---------------------------- //
+  // -------------------------
+  // DESCUENTOS
+  // -------------------------
   const discountTypes = ["Hermanos", "Excelencia Académica", "Becado"];
   const [selectedType, setSelectedType] = useState("");
   const [percent, setPercent] = useState(0);
@@ -104,40 +109,70 @@ const Settings = () => {
     }
   };
 
-  // ------------------------------------------ //
-  // SECTION 3: LEVELS → GRADES → MONTHLY PAYMENT
-  // ------------------------------------------ //
-
+  // -------------------------
+  // MENSUALIDADES Y MAESTRO GUÍA
+  // -------------------------
   const [selectedSchoolLevel, setSelectedSchoolLevel] = useState("");
   const [selectedGrade, setSelectedGrade] = useState("");
   const [monthlyInput, setMonthlyInput] = useState("");
 
-  // Load levels on mount
+  const [teacherGuide, setTeacherGuide] = useState(null);
+  //const [teachers, setTeachers] = useState([]);
+  const [isReassigning, setIsReassigning] = useState(false);
+  const [selectedNewTeacher, setSelectedNewTeacher] = useState("");
+
+  // Cargar niveles al montar
   useEffect(() => {
     fetchLevels();
   }, [fetchLevels]);
 
-  // When selecting school level → load grades
+  // Cargar grados al seleccionar nivel
   useEffect(() => {
     if (selectedSchoolLevel) {
       fetchGradesByLevel(selectedSchoolLevel);
-      setSelectedGrade("");
-      setMonthlyInput("");
     }
+    setSelectedGrade("");
+    setMonthlyInput("");
+    setTeacherGuide(null);
+    setIsReassigning(false);
+    setSelectedNewTeacher("");
   }, [selectedSchoolLevel, fetchGradesByLevel]);
 
-  // Load monthly payment when selecting a grade
+  // Cargar mensualidad y maestro guía al seleccionar grado
   useEffect(() => {
     if (selectedSchoolLevel && selectedGrade) {
       fetchMonthlyPayment(selectedSchoolLevel, selectedGrade).then((data) => {
         setMonthlyInput(data?.monthly_payment || "");
       });
+
+      fetchTeacherGuide(selectedSchoolLevel, selectedGrade).then((data) => {
+        setTeacherGuide(data || null);
+      });
     }
-  }, [selectedSchoolLevel, selectedGrade, fetchMonthlyPayment]);
+  }, [selectedSchoolLevel, selectedGrade, fetchMonthlyPayment, fetchTeacherGuide]);
+
+  // Cargar lista de maestros disponibles
+  /*useEffect(() => {
+  const loadTeachers = async () => {
+    try {
+      const response = await axios.get(`${url}/api/settings/active`);
+  
+      setTeachers(response.data.data || []);
+      console.log("Maestros cargados:", response.data);
+
+    } catch (err) {
+      console.error("Error cargando maestros:", err);
+    }
+  };
+  loadTeachers();
+}, [url]);*/
+useEffect(() => {
+  fetchActiveTeachers();
+}, [fetchActiveTeachers]);
+
 
   const handleSaveMonthly = async () => {
     if (!selectedSchoolLevel || !selectedGrade) return;
-
     try {
       await updateMonthlyPayment(
         selectedSchoolLevel,
@@ -150,14 +185,30 @@ const Settings = () => {
     }
   };
 
+  const handleReassignTeacher = async () => {
+    if (!selectedNewTeacher) return alert("Selecciona un maestro");
+    const result = await updateTeacherGuide(
+      selectedSchoolLevel,
+      selectedGrade,
+      selectedNewTeacher
+    );
+    if (result?.error) {
+      alert("Error al reasignar maestro");
+    } else {
+      alert("Maestro guía actualizado correctamente");
+      const newData = await fetchTeacherGuide(selectedSchoolLevel, selectedGrade);
+      setTeacherGuide(newData);
+      setIsReassigning(false);
+      setSelectedNewTeacher("");
+    }
+  };
 
   return (
     <div className="settings-container">
       <h1>Ajustes</h1>
 
-    
+      {/* ---------------- Matrícula ---------------- */}
       <h2>Matrícula</h2>
-
       <div className="settings-card">
         <label>Nivel:</label>
         <select
@@ -166,9 +217,7 @@ const Settings = () => {
         >
           <option value="">Seleccione un nivel</option>
           {availableLevels.map((lvl) => (
-            <option key={lvl} value={lvl}>
-              {lvl}
-            </option>
+            <option key={lvl} value={lvl}>{lvl}</option>
           ))}
         </select>
       </div>
@@ -176,147 +225,99 @@ const Settings = () => {
       {selectedLevel && (
         <div className="settings-form">
           <h3>Datos de Matrícula – {selectedLevel}</h3>
-
           <label>Precio de Matrícula:</label>
-          <input
-            type="number"
-            name="tuition_fee"
-            value={formData.tuition_fee}
-            onChange={handleTuitionChange}
-          />
-
+          <input type="number" name="tuition_fee" value={formData.tuition_fee} onChange={handleTuitionChange} />
           <label>Mobiliario:</label>
-          <input
-            type="number"
-            name="forniture"
-            value={formData.forniture}
-            onChange={handleTuitionChange}
-          />
-
+          <input type="number" name="forniture" value={formData.forniture} onChange={handleTuitionChange} />
           <label>Tecnología:</label>
-          <input
-            type="number"
-            name="technology"
-            value={formData.technology}
-            onChange={handleTuitionChange}
-          />
-
+          <input type="number" name="technology" value={formData.technology} onChange={handleTuitionChange} />
           <label>Biblioteca:</label>
-          <input
-            type="number"
-            name="library"
-            value={formData.library}
-            onChange={handleTuitionChange}
-          />
-
+          <input type="number" name="library" value={formData.library} onChange={handleTuitionChange} />
           <label>Seguro Escolar:</label>
-          <input
-            type="number"
-            name="school_ensurance"
-            value={formData.school_ensurance}
-            onChange={handleTuitionChange}
-          />
-
+          <input type="number" name="school_ensurance" value={formData.school_ensurance} onChange={handleTuitionChange} />
           <label>Activo:</label>
-          <input
-            type="checkbox"
-            name="status"
-            checked={formData.status}
-            onChange={handleTuitionChange}
-          />
-
-          <button className="save-btn" onClick={handleSaveTuition}>
-            Guardar Cambios Matrícula
-          </button>
+          <input type="checkbox" name="status" checked={formData.status} onChange={handleTuitionChange} />
+          <button className="save-btn" onClick={handleSaveTuition}>Guardar Cambios Matrícula</button>
         </div>
       )}
 
-
+      {/* ---------------- Descuentos ---------------- */}
       <h2 style={{ marginTop: "40px" }}>Descuentos</h2>
-
       <div className="settings-card">
         <label>Tipo de Descuento:</label>
-        <select
-          value={selectedType}
-          onChange={(e) => setSelectedType(e.target.value)}
-        >
+        <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)}>
           <option value="">Seleccione un tipo</option>
-          {discountTypes.map((type) => (
-            <option key={type} value={type}>
-              {type}
-            </option>
-          ))}
+          {discountTypes.map((type) => <option key={type} value={type}>{type}</option>)}
         </select>
       </div>
-
       {selectedType && (
         <div className="settings-form">
           <h3>Descuento – {selectedType}</h3>
-
           <label>Porcentaje:</label>
-          <input
-            type="number"
-            value={percent}
-            onChange={(e) => setPercent(e.target.value)}
-          />
-
-          <button className="save-btn" onClick={handleSaveDiscount}>
-            Guardar Descuento
-          </button>
+          <input type="number" value={percent} onChange={(e) => setPercent(e.target.value)} />
+          <button className="save-btn" onClick={handleSaveDiscount}>Guardar Descuento</button>
         </div>
       )}
 
-     
+      {/* ---------------- Mensualidades y Maestro Guía ---------------- */}
       <h2 style={{ marginTop: "40px" }}>Mensualidades</h2>
-
       <div className="settings-card">
         <label>Nivel:</label>
-        <select
-          value={selectedSchoolLevel}
-          onChange={(e) => setSelectedSchoolLevel(e.target.value)}
-        >
+        <select value={selectedSchoolLevel} onChange={(e) => setSelectedSchoolLevel(e.target.value)}>
           <option value="">Seleccione un Nivel</option>
-          {levels.map((lvl) => (
-            <option key={lvl.level} value={lvl.level}>
-              {lvl.level}
-            </option>
-          ))}
+          {levels.map((lvl) => <option key={lvl.level} value={lvl.level}>{lvl.level}</option>)}
         </select>
       </div>
 
       {grades.length > 0 && (
         <div className="settings-card">
           <label>Grado:</label>
-          <select
-            value={selectedGrade}
-            onChange={(e) => setSelectedGrade(e.target.value)}
-          >
+          <select value={selectedGrade} onChange={(e) => setSelectedGrade(e.target.value)}>
             <option value="">Seleccione un grado</option>
-            {grades.map((g) => (
-              <option key={g.grade} value={g.grade}>
-                {g.grade}
-              </option>
-            ))}
+            {grades.map((g) => <option key={g.grade} value={g.grade}>{g.grade}</option>)}
           </select>
         </div>
       )}
 
       {selectedGrade && (
         <div className="settings-form">
-          <h3>
-            Mensualidad – {selectedSchoolLevel} / {selectedGrade}
-          </h3>
+          <h3>Configuración – {selectedSchoolLevel} / {selectedGrade}</h3>
 
+          {/* Mensualidad */}
           <label>Mensualidad:</label>
-          <input
-            type="number"
-            value={monthlyInput}
-            onChange={(e) => setMonthlyInput(e.target.value)}
-          />
+          <input type="number" value={monthlyInput} onChange={(e) => setMonthlyInput(e.target.value)} />
+          <button className="save-btn" onClick={handleSaveMonthly}>Guardar Mensualidad</button>
 
-          <button className="save-btn" onClick={handleSaveMonthly}>
-            Guardar Mensualidad
-          </button>
+          {/* Maestro Guía */}
+          <label>Maestro Guía Actual:</label>
+          <div className="teacher-guide-info">
+            {teacherGuide ? (
+              <strong>{teacherGuide.first_name} {teacherGuide.last_name}</strong>
+            ) : (
+              <em style={{ color: "#e74c3c" }}>Sin maestro asignado</em>
+            )}
+          </div>
+
+          {!isReassigning ? (
+            <button className="save-btn reassign-btn" onClick={() => setIsReassigning(true)}>Reasignar Maestro Guía</button>
+          ) : (
+            <div>
+              <label>Nuevo Maestro Guía:</label>
+              <select value={selectedNewTeacher} onChange={(e) => setSelectedNewTeacher(e.target.value)}>
+                <option value="">Seleccione un maestro</option>
+                {activeTeachers.map((t) => (
+                  <option key={t.teacherid} value={t.teacherid}>
+                    {t.first_name} {t.last_name}
+                  </option>
+                ))}
+              </select>
+
+              <div className="btn-group">
+                <button className="save-btn" onClick={handleReassignTeacher}>Guardar Reasignación</button>
+                <button className="save-btn cancel-btn" onClick={() => {setIsReassigning(false); setSelectedNewTeacher("");}}>Cancelar</button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
