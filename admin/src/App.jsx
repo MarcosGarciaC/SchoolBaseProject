@@ -1,4 +1,4 @@
-import { useState, useContext } from 'react'
+import { useState, useContext, useEffect } from 'react'
 import './App.css'
 import { Route, Routes, Navigate } from 'react-router-dom'
 
@@ -21,9 +21,32 @@ import Settings from './pages/Settings/Settings';
 import UpdateStudent from './pages/UpdateStudent/UpdateStudent.jsx';
 import UpdateTeacher from './pages/UpdateTeacher/UpdateTeacher.jsx'
 
-
 function App() {
   const { isAuthenticated, loading } = useContext(AuthContext);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Detectar si estamos en móvil y manejar sidebar
+  useEffect(() => {
+    const checkMobile = () => {
+      const mobile = window.innerWidth < 1024;
+      setIsMobile(mobile);
+      if (mobile) {
+        setIsSidebarOpen(false); // Cerrar sidebar por defecto en móvil
+      } else {
+        setIsSidebarOpen(true); // Abrir sidebar por defecto en desktop
+      }
+    };
+
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  const toggleSidebar = () => {
+    setIsSidebarOpen(!isSidebarOpen);
+  };
 
   // Mostrar loading mientras verifica autenticación
   if (loading) {
@@ -40,10 +63,26 @@ function App() {
       {/* Mostrar Sidebar y Header solo si está autenticado */}
       {isAuthenticated ? (
         <>
-          <Sidebar />
-          <div className="main-area with-sidebar">
+          <Sidebar 
+            isOpen={isSidebarOpen} 
+            toggleSidebar={toggleSidebar}
+            isMobile={isMobile}
+          />
+          
+          {/* Overlay para móvil cuando sidebar está abierto */}
+          {isMobile && isSidebarOpen && (
+            <div 
+              className="sidebar-overlay"
+              onClick={() => setIsSidebarOpen(false)}
+            />
+          )}
+
+          <div className={`main-area ${isSidebarOpen && !isMobile ? 'with-sidebar' : 'without-sidebar'}`}>
             <div className='header'>
-              <Header/>
+              <Header 
+                toggleSidebar={toggleSidebar} 
+                isMobile={isMobile} 
+              />
             </div>
             <div className="content">
               <Routes>
@@ -58,7 +97,7 @@ function App() {
                 <Route path='/payments' element={<PaymentPage/>}/>
                 <Route path='/payments/monthly-payments' element={<MonthlyPayments/>}/>
                 <Route path="/emails" element={<EmailSection />} />
-                <Route path="/settings" element={<Settings/>}/> {/*nueva ruta para settings*/}
+                <Route path="/settings" element={<Settings/>}/>
                 <Route path='/students/update/:studentId' element = {<UpdateStudent />}/>
                 <Route path='/teachers/update/:teacherId' element={<UpdateTeacher/>} />
                 <Route path="*" element={<Navigate to="/dashboard" />} />

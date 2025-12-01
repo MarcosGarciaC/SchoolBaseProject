@@ -729,100 +729,107 @@ const { isAuthenticated, loading: authLoading } = useContext(AuthContext);
         </div>
       )}
 
-    <div className="attendance-section">
-        <div className="attendance-header">
-          <h3>Lista de notas por parcial</h3>
-          <div className="attendance-tools">
-            <div className="report-load">
-              <label>Seleccionar Aula:</label>
-              <select 
-                value={schoolLevelId} 
-                onChange={e => setSchoolLevelId(e.target.value)}
-                className="school-level-select"
-              >
-                <option value="">Seleccionar aula</option>
-                {schooLevels.map(level => (
-                  <option key={level.school_levelid} value={level.school_levelid}>
-                    {level.grade} - {level.level}
-                  </option>
-                ))}
-              </select>
-              <button onClick={loadReport}>Cargar Boletín</button>
-            </div>
-
-            <div className="search-wrapper_tb">
-              <input
-                className="search-box_tb"
-                placeholder="Buscar por nombre"
-                value={studentFilter}
-                onChange={e => setStudentFilter(e.target.value)}
-              />
-              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="gray" viewBox="0 0 16 16">
-                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
-              </svg>
-            </div>
-          </div>
-        </div>
-        <table className='grades-table'>
-          <thead>
-            <tr>
-              <th style={{ width: '40px' }}>No</th>
-              <th>Estudiante</th>
-              <th style={{ width: '80px' }}>I P</th>
-              <th style={{ width: '80px' }}>II P</th>
-              <th style={{ width: '80px' }}>III P</th>
-              <th style={{ width: '80px' }}>IV P</th>
-              <th style={{ width: '120px' }}>Promedio Anual</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(!filteredStudentsTable || filteredStudentsTable.length === 0) ? (
-              <tr>
-                <td colSpan={7} style={{ textAlign: 'center', padding: '20px' }}>
-                  {schoolLevelId 
-                    ? "No hay datos para el aula seleccionada." 
-                    : "Selecciona un aula y presiona 'Cargar Boletín'."}
-                </td>
-              </tr>
-            ) : (
-              filteredStudentsTable.map((s, idx) => {
-                const student = s.student || {};
-                const fullName = `${student.first_name || ''} ${student.middle_name || ''} ${student.last_name || ''} ${student.second_last_name || ''}`.trim();
-                const subjects = s.report ? Object.entries(s.report) : [];
-
-                return (
-                  <React.Fragment key={s.student_tuitionid || student.studentid || idx}>
-                    <tr className="student-row">
-                      <td style={{ color: 'black' }}><strong>{String(idx + 1).padStart(2, '0')}</strong></td>
-                      <td style={{ color: 'black' }}><strong>{fullName}</strong></td>
-                      <td colSpan={5}></td>
-                    </tr>
-
-                    {subjects.length === 0 ? (
-                      <tr>
-                        <td></td>
-                        <td colSpan={6} style={{ paddingLeft: '30px' }}>No hay materias registradas para este alumno.</td>
-                      </tr>
-                    ) : (
-                      subjects.map(([subjectName, data], sidx) => (
-                        <tr className="subject-row" key={subjectName + sidx}>
-                          <td></td>
-                          <td style={{ paddingLeft: '30px' }}>{subjectName}</td>
-                          <td>{data?.['I P'] ?? (data?.['I Parcial'] ?? (data?.['I'] ?? '-'))}</td>
-                          <td>{data?.['II P'] ?? data?.['II'] ?? '-'}</td>
-                          <td>{data?.['III P'] ?? data?.['III'] ?? '-'}</td>
-                          <td>{data?.['IV P'] ?? data?.['IV'] ?? '-'}</td>
-                          <td>{data?.annual_average ?? '-'}</td>
-                        </tr>
-                      ))
-                    )}
-                  </React.Fragment>
-                )
-              })
-            )}
-          </tbody>
-        </table>
+<div className="attendance-section">
+  <div className="attendance-header">
+    <h3>Lista de notas por parcial</h3>
+    
+    <div className="attendance-tools">
+      <div className="report-load">
+        <label>Seleccionar Aula:</label>
+        <select 
+          value={schoolLevelId} 
+          onChange={e => setSchoolLevelId(e.target.value)}
+          className="school-level-select"
+        >
+          <option value="">Seleccionar aula</option>
+          {schooLevels.map(level => (
+            <option key={level.school_levelid} value={level.school_levelid}>
+              {level.grade} - {level.level}
+            </option>
+          ))}
+        </select>
+        <button onClick={loadReport}>Cargar Boletín</button>
       </div>
+
+      <div className="search-wrapper_tb">
+        <input
+          className="search-box_tb"
+          placeholder="Buscar por nombre"
+          value={studentFilter}
+          onChange={e => setStudentFilter(e.target.value)}
+        />
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="gray" viewBox="0 0 16 16">
+          <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+        </svg>
+      </div>
+    </div>
+  </div>
+  
+  {/* CONTENEDOR RESPONSIVE PARA LA TABLA */}
+  
+  <div className="table-responsive-container" id="grades-table-container">
+    <table className='grades-table'>
+      <thead>
+        <tr>
+          <th style={{ width: '40px' }}>No</th>
+          <th>Estudiante</th>
+          <th style={{ width: '80px' }}>I P</th>
+          <th style={{ width: '80px' }}>II P</th>
+          <th style={{ width: '80px' }}>III P</th>
+          <th style={{ width: '80px' }}>IV P</th>
+          <th style={{ width: '120px' }}>Promedio Anual</th>
+        </tr>
+      </thead>
+      <tbody>
+        {(!filteredStudentsTable || filteredStudentsTable.length === 0) ? (
+          <tr>
+            <td colSpan={7} style={{ textAlign: 'center', padding: '40px 20px' }}>
+              {schoolLevelId 
+                ? "No hay datos para el aula seleccionada." 
+                : "Selecciona un aula y presiona 'Cargar Boletín'."}
+            </td>
+          </tr>
+        ) : (
+          filteredStudentsTable.map((s, idx) => {
+            const student = s.student || {};
+            const fullName = `${student.first_name || ''} ${student.middle_name || ''} ${student.last_name || ''} ${student.second_last_name || ''}`.trim();
+            const subjects = s.report ? Object.entries(s.report) : [];
+
+            return (
+              <React.Fragment key={s.student_tuitionid || student.studentid || idx}>
+                <tr className="student-row">
+                  <td style={{ color: 'black' }}><strong>{String(idx + 1).padStart(2, '0')}</strong></td>
+                  <td style={{ color: 'black' }}><strong>{fullName}</strong></td>
+                  <td colSpan={5}></td>
+                </tr>
+
+                {subjects.length === 0 ? (
+                  <tr>
+                    <td></td>
+                    <td colSpan={6} style={{ paddingLeft: '30px' }}>No hay materias registradas para este alumno.</td>
+                  </tr>
+                ) : (
+                  subjects.map(([subjectName, data], sidx) => (
+                    <tr className="subject-row" key={subjectName + sidx}>
+                      <td></td>
+                      <td style={{ paddingLeft: '30px' }}>{subjectName}</td>
+                      <td>{data?.['I P'] ?? (data?.['I Parcial'] ?? (data?.['I'] ?? '-'))}</td>
+                      <td>{data?.['II P'] ?? data?.['II'] ?? '-'}</td>
+                      <td>{data?.['III P'] ?? data?.['III'] ?? '-'}</td>
+                      <td>{data?.['IV P'] ?? data?.['IV'] ?? '-'}</td>
+                      <td>{data?.annual_average ?? '-'}</td>
+                    </tr>
+                  ))
+                )}
+              </React.Fragment>
+            )
+          })
+        )}
+      </tbody>
+    </table>
+  </div>
+</div>
+
     </div>
   )
 }

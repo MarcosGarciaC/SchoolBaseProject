@@ -23,7 +23,7 @@
   gap: 15px;
 }
 
-.back-btn {
+.back-btn, .menu-toggle-btn {
   background: white;
   width: 35px;
   height: 35px;
