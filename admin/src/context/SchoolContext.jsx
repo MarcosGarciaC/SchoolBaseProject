@@ -393,6 +393,16 @@ const fetchDiscountByType = useCallback(async (type) => {
     }
   }, [url]);
 
+  const [upStudent, setUpStudent] = useState([]);
+  const fetchUpStudent = useCallback(async (studentID) => {
+    try {
+      const response = await axios.get(`${url}/api/students/${studentID}/full-data`)
+      setUpStudent(response.data.data);
+    } catch (error) {
+      
+    }
+  }, [url])
+
   const contextValue = {
     genders,
     fetchGenders,
@@ -437,7 +447,9 @@ const fetchDiscountByType = useCallback(async (type) => {
     updateTuitionByLevel, 
     discountByType,
     fetchDiscountByType,
-    updateDiscountByType
+    updateDiscountByType,
+    upStudent,
+    fetchUpStudent
   };
 
   return (
