@@ -6,11 +6,9 @@ export const AuthContext = createContext(null);
 const AuthContextProvider = ({ children }) => {
   const url = import.meta.env.VITE_LOCAL_HOST_API_URL;
 
-  // Estado de usuario autenticado
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Mantiene la sesión al recargar la página
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
@@ -24,12 +22,11 @@ const AuthContextProvider = ({ children }) => {
     setLoading(false);
   }, []);
 
-  // Función para iniciar sesión
+  // MODIFICADO: Función login corregida para student
   const login = async (user_name, password, userType = 'student') => {
     try {
       let endpoint = '';
       
-      // Determinar el endpoint según el tipo de usuario
       switch (userType) {
         case 'student':
           endpoint = '/api/users/login/student';
@@ -46,27 +43,37 @@ const AuthContextProvider = ({ children }) => {
 
       const response = await axios.post(`${url}${endpoint}`, { user_name, password });
       
-      // La respuesta del backend tiene estructura: { success: true, user: userData, message: "..." }
-      const { success, user: userData, message } = response.data;
+      // MODIFICADO: Retornamos toda la respuesta
+      const responseData = response.data;
 
-      if (!success) {
-        return { 
-          success: false, 
-          error: message || 'Error en el login' 
-        };
+      if (responseData.success) {
+        setUser(responseData.user);
+        
+        // GUARDAR EN LOCALSTORAGE CORRECTAMENTE
+        localStorage.setItem('user', JSON.stringify(responseData.user));
+        localStorage.setItem('isLoggedIn', 'true');
+        localStorage.setItem('userType', 'student');
+        
+        // Guardar studentID si está disponible
+        if (responseData.user.studentid) {
+          localStorage.setItem('studentID', responseData.user.studentid);
+        }
+        
+        // Guardar información del tutor si existe
+        if (responseData.user.tutor) {
+          localStorage.setItem('tutorInfo', JSON.stringify(responseData.user.tutor));
+        }
       }
 
-      // Guarda en estado y en localStorage
-      setUser(userData);
-      localStorage.setItem('user', JSON.stringify(userData));
+      return responseData;
 
-      return { 
-        success: true, 
-        user: userData,
-        message 
-      };
     } catch (error) {
       console.error('Error en login:', error.response?.data || error.message);
+      
+      if (error.response?.data) {
+        return error.response.data;
+      }
+      
       return { 
         success: false, 
         error: error.response?.data?.error || 'Error al iniciar sesión' 
@@ -74,15 +81,15 @@ const AuthContextProvider = ({ children }) => {
     }
   };
 
-  // Función para cerrar sesión
   const logout = () => {
     setUser(null);
     localStorage.removeItem('user');
     localStorage.removeItem('isLoggedIn');
     localStorage.removeItem('studentID');
+    localStorage.removeItem('tutorInfo');
+    localStorage.removeItem('userType');
   };
 
-  // Crear usuario (registro opcional)
   const register = async (user_name, password, user_type) => {
     try {
       const response = await axios.post(`${url}/api/users`, { user_name, password, user_type });
@@ -93,10 +100,8 @@ const AuthContextProvider = ({ children }) => {
     }
   };
 
-  // Comprobación rápida de autenticación
   const isAuthenticated = !!user;
 
-  // Helper functions para acceder a datos específicos
   const getUserType = () => user?.user_type;
   const getUserId = () => user?.userid;
   const getStudentId = () => user?.studentid;

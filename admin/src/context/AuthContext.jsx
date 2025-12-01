@@ -22,54 +22,54 @@ const AuthContextProvider = ({ children }) => {
     setLoading(false);
   }, []);
 
-  // En tu AuthContext.jsx - la función login debe verse así:
-const login = async (user_name, password, userType = 'admin') => {
-  try {
-    let endpoint = '';
-    
-    switch (userType) {
-      case 'student':
-        endpoint = '/api/users/login/student';
-        break;
-      case 'teacher':
-        endpoint = '/api/users/login/teacher';
-        break;
-      case 'admin':
-        endpoint = '/api/users/login/admin';
-        break;
-      default:
-        endpoint = '/api/users/login/admin';
-    }
+  // MODIFICADO: La función login ahora retorna la respuesta completa del backend
+  const login = async (user_name, password, userType = 'admin') => {
+    try {
+      let endpoint = '';
+      
+      switch (userType) {
+        case 'student':
+          endpoint = '/api/users/login/student';
+          break;
+        case 'teacher':
+          endpoint = '/api/users/login/teacher';
+          break;
+        case 'admin':
+          endpoint = '/api/users/login/admin';
+          break;
+        default:
+          endpoint = '/api/users/login/admin';
+      }
 
-    const response = await axios.post(`${url}${endpoint}`, { user_name, password });
-    
-    const { success, user: userData, message } = response.data;
+      const response = await axios.post(`${url}${endpoint}`, { user_name, password });
+      
+      // MODIFICADO: Retornamos toda la respuesta del backend, no solo success/user/message
+      const responseData = response.data;
 
-    if (!success) {
+      if (responseData.success) {
+        setUser(responseData.user);
+        sessionStorage.setItem('user', JSON.stringify(responseData.user));
+        sessionStorage.setItem('isLoggedIn', 'true');
+        sessionStorage.setItem('userType', userType);
+      }
+
+      // Retornamos toda la respuesta para que el componente maneje la seguridad
+      return responseData;
+
+    } catch (error) {
+      console.error('Error en login:', error.response?.data || error.message);
+      
+      // MODIFICADO: Retornamos el error completo del backend si existe
+      if (error.response?.data) {
+        return error.response.data;
+      }
+      
       return { 
         success: false, 
-        error: message || 'Error en el login' 
+        error: error.response?.data?.error || 'Error al iniciar sesión' 
       };
     }
-
-    setUser(userData);
-    sessionStorage.setItem('user', JSON.stringify(userData));
-    sessionStorage.setItem('isLoggedIn', 'true');
-    sessionStorage.setItem('userType', userType);
-
-    return { 
-      success: true, 
-      user: userData,
-      message 
-    };
-  } catch (error) {
-    console.error('Error en login:', error.response?.data || error.message);
-    return { 
-      success: false, 
-      error: error.response?.data?.error || 'Error al iniciar sesión' 
-    };
-  }
-};
+  };
 
   const logout = () => {
     setUser(null);

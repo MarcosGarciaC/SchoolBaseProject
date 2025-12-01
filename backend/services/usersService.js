@@ -376,3 +376,11 @@ export async function GetUserIdAndUsername() {
     throw error;
   }
 }
+
+export const loginSecurity = {
+  getBlockConfig: () => ({
+    initialBlock: 15,    // minutos
+    secondBlock: 20,     
+    thirdPlusBlock: 30 
+  })
+};

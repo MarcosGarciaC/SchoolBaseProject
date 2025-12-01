@@ -267,3 +267,38 @@ body {
     padding: 14px 42px 14px 14px;
   }
 }
+
+.security-message {
+  padding: 8px 12px;
+  border-radius: 4px;
+  margin: 10px 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.security-message.warning {
+  background: #fff3cd;
+  border: 1px solid #ffeaa7;
+  color: #856404;
+}
+
+.security-message.blocked {
+  background: #f8d7da;
+  border: 1px solid #f5c6cb;
+  color: #721c24;
+}
+
+.login-button.blocked {
+  background-color: #6c757d;
+  cursor: not-allowed;
+}
+
+.login-button.blocked:hover {
+  background-color: #6c757d;
+}
+
+.input-blocked {
+  background-color: #f8f9fa;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
