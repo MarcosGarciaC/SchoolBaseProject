@@ -609,6 +609,53 @@ const fetchActiveTeachers = useCallback(async () => {
       
     }
   }, [url])
+  //Obtener los maestros y sus clases
+  const [teacherClasses, setTeacherClasses] = useState([]);
+const fetchTeacherClasses = useCallback(async () => {
+  try {
+    const response = await axios.get(`${url}/api/settings/clases`);
+
+    if (response.data.success) {
+      setTeacherClasses(response.data.data);
+    } else {
+      setTeacherClasses([]);
+    }
+  } catch (error) {
+    console.error("Error obteniendo teacher classes:", error);
+    setTeacherClasses([]);
+  }
+}, [url]);
+//agregar asignaciones 
+  const assignTeacherClass = useCallback(async (teacherid, level_classesid) => {
+  try {
+    const response = await axios.put(
+      `${url}/api/settings/assign`,
+      { teacherid, level_classesid }
+    );
+
+    return response.data; // success, error, message, etc.
+  } catch (error) {
+    console.error("Error asignando clase:", error);
+    return { success: false, message: "Error asignando clase." };
+  }
+}, [url]);
+//intercambio
+const exchangeTeacherClasses = useCallback(
+  async (teacherA, classX, teacherB, classY) => {
+    try {
+      const response = await axios.put(
+        `${url}/api/settings/exchange`,
+        { teacherA, classX, teacherB, classY }
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error("Error intercambiando clases:", error);
+      return { success: false, message: "Error intercambiando clases." };
+    }
+  },
+  [url]
+);
 
   const contextValue = {
     genders,
@@ -672,8 +719,12 @@ const fetchActiveTeachers = useCallback(async () => {
     updateTeacherGuide,
     activeTeachers,
     fetchActiveTeachers,
-     teacherCompleteInfo,
-    fetchTeacherCompleteInfo
+    teacherCompleteInfo,
+    fetchTeacherCompleteInfo,
+    teacherClasses,
+    fetchTeacherClasses,
+    assignTeacherClass,
+    exchangeTeacherClasses,
   };
 
   return (

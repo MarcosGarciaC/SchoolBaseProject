@@ -2,7 +2,7 @@
 
 import { GetAllByLevel, UpdateAllByLevel,GetAllDiscountByType,UpdateDiscountByType,getAllLevels,
     getGradesByLevel,getMonthlyPayment,updateMonthlyPayment,getTeacherByLevelAndGrade,updateTeacherByLevelAndGrade
-    , getActiveTeachersService
+    , getActiveTeachersService,getAllTeacherAndClasses,updateTeacherClass,exchangeTeacherClasses
  } from "../services/SettingsService.js";
 
 //  – obtener tuitions por nivel
@@ -257,5 +257,77 @@ export const getActiveTeachers = async (req, res) => {
     res.json({ success: true, data: teachers });
   } catch (error) {
     res.status(500).json({ success: false, message: "Error obteniendo maestros activos" });
+  }
+};
+//obtener maestros y sus clases 
+export const getAllTeacherAndClassesController = async (req, res) => {
+  try {
+    const data = await getAllTeacherAndClasses();
+    return res.json({
+      success: true,
+      data
+    });
+  } catch (error) {
+    console.error("Error en getAllTeacherAndClassesController:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Error obteniendo clases con maestros."
+    });
+  }
+};
+
+//  - Asignar a un maestro una nueva clase (si está libre)
+export const updateTeacherClassController = async (req, res) => {
+  try {
+    const { teacherid, level_classesid } = req.body;
+
+    if (!teacherid || !level_classesid) {
+      return res.status(400).json({
+        success: false,
+        message: "teacherid y level_classesid son requeridos."
+      });
+    }
+
+    const result = await updateTeacherClass(teacherid, level_classesid);
+
+    return res.json({
+      success: !result.error,
+      ...result
+    });
+
+  } catch (error) {
+    console.error("Error en updateTeacherClassController:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Error asignando clase al maestro."
+    });
+  }
+};
+
+//  - Intercambiar clases entre dos maestros
+export const exchangeTeacherClassesController = async (req, res) => {
+  try {
+    const { teacherA, classX, teacherB, classY } = req.body;
+
+    if (!teacherA || !teacherB || !classX || !classY) {
+      return res.status(400).json({
+        success: false,
+        message: "teacherA, classX, teacherB y classY son requeridos."
+      });
+    }
+
+    const result = await exchangeTeacherClasses(teacherA, classX, teacherB, classY);
+
+    return res.json({
+      success: !result.error,
+      ...result
+    });
+
+  } catch (error) {
+    console.error("Error en exchangeTeacherClassesController:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Error realizando intercambio de clases."
+    });
   }
 };

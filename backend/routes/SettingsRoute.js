@@ -11,7 +11,10 @@ import {
   updateMonthlyPaymentController,
   getTeacherByLevelAndGradeController,
   updateTeacherByLevelAndGradeController,
-  getActiveTeachers
+  getActiveTeachers,
+  getAllTeacherAndClassesController,
+  updateTeacherClassController,
+  exchangeTeacherClassesController
 
 } from "../controllers/SettingsController.js";
 
@@ -45,5 +48,13 @@ router.get("/:level/:grade/teacher", getTeacherByLevelAndGradeController);
 router.put("/:level/:grade/teacher", updateTeacherByLevelAndGradeController);
 
 router.get('/active', getActiveTeachers);
+//obtener maestros y clases
+router.get("/clases", getAllTeacherAndClassesController);
+
+// Asignar una nueva clase a un maestro (si está libre)
+router.put("/assign", updateTeacherClassController);
+
+// Intercambiar clases entre 2 maestros
+router.put("/exchange", exchangeTeacherClassesController);
 
 export default router;

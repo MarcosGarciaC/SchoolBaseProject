@@ -234,4 +234,148 @@ export const getActiveTeachersService = async () => {
   }
 };
 
+//obtener maestros y sus clases
+export async function getAllTeacherAndClasses() {
+  try {
+    const { data, error } = await supabase
+      .from("teacher_classes")
+      .select(`
+        teacherid,
+        teachers (
+          teacherid,
+          first_name,
+          last_name
+        ),
+        level_classesid,
+        level_classes (
+          level_classesid,
+          class_name
+        )
+      `);
+
+    if (error) throw error;
+
+    
+    const result = data.map(item => ({
+      teacherid: item.teachers.teacherid,
+      level_classesid: item.level_classes.level_classesid,
+      first_name: item.teachers.first_name,
+      last_name: item.teachers.last_name,
+      class_name: item.level_classes.class_name
+    }));
+
+    return result;
+  } catch (err) {
+    console.error("Error obteniendo teacher classes:", err);
+    return [];
+  }
+}
+
+//metodo le permite a un maestro dar mas de una clase
+export async function updateTeacherClass(teacherid, level_classesid) {
+  try {
+    // 1️⃣ Verificar si la clase ya tiene maestro asignado
+    const { data: existing, error: verifyError } = await supabase
+      .from("teacher_classes")
+      .select("teacher_classesid, teacherid")
+      .eq("level_classesid", level_classesid)
+      .maybeSingle();
+
+    if (verifyError) throw verifyError;
+
+    // Si existe una fila → ya está asignada
+    if (existing) {
+      return {
+        error: true,
+        message: `Esta clase ya está asignada al maestro con ID ${existing.teacherid}.`
+      };
+    }
+
+    // 2️⃣ Insertar nueva asignación
+    const { data, error } = await supabase
+      .from("teacher_classes")
+      .insert({
+        teacherid,
+        level_classesid
+      })
+      .select(`
+        teacher_classesid,
+        teacherid,
+        level_classesid,
+        teachers (first_name, last_name),
+        level_classes (class_name)
+      `)
+      .single();
+
+    if (error) throw error;
+
+    return { error: false, data };
+
+  } catch (err) {
+    console.error("Error asignando clase al maestro:", err);
+    return { error: true, message: "Error asignando clase al maestro." };
+  }
+}
+
+//metodo para cambiar entre clases 
+export async function exchangeTeacherClasses(teacherA, classX, teacherB, classY) {
+  try {
+    // 1️⃣ Verificar que classX está asignada a teacherA
+    const { data: classA, error: errorA } = await supabase
+      .from("teacher_classes")
+      .select("teacher_classesid, teacherid, level_classesid")
+      .eq("teacherid", teacherA)
+      .eq("level_classesid", classX)
+      .maybeSingle();
+
+    if (errorA) throw errorA;
+
+    if (!classA) {
+      return { error: true, message: "La clase X no está asignada al maestro A." };
+    }
+
+    // 2️⃣ Verificar que classY está asignada a teacherB
+    const { data: classB, error: errorB } = await supabase
+      .from("teacher_classes")
+      .select("teacher_classesid, teacherid, level_classesid")
+      .eq("teacherid", teacherB)
+      .eq("level_classesid", classY)
+      .maybeSingle();
+
+    if (errorB) throw errorB;
+
+    if (!classB) {
+      return { error: true, message: "La clase Y no está asignada al maestro B." };
+    }
+
+    // 3️⃣ Hacer el intercambio
+    const { error: updateA } = await supabase
+      .from("teacher_classes")
+      .update({ teacherid: teacherB })
+      .eq("teacher_classesid", classA.teacher_classesid);
+
+    if (updateA) throw updateA;
+
+    const { error: updateB } = await supabase
+      .from("teacher_classes")
+      .update({ teacherid: teacherA })
+      .eq("teacher_classesid", classB.teacher_classesid);
+
+    if (updateB) throw updateB;
+
+    return {
+      error: false,
+      message: "Intercambio realizado correctamente.",
+      data: {
+        oldA: classA,
+        oldB: classB,
+      },
+    };
+
+  } catch (err) {
+    console.error("Error realizando intercambio:", err);
+    return { error: true, message: "Hubo un error realizando el intercambio." };
+  }
+}
+
 
