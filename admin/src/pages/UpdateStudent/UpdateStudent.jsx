@@ -57,7 +57,7 @@ const UpdateStudent = () => {
   }, [studentId])
 
   // Cuando upStudent en contexto cambia, mapearlo a studentData local
-  const { upStudent, fetchUpStudent } = useContext(SchoolContext)
+  const { upStudent, fetchUpStudent, updateStudentBasic, updateTutorById, updateUserById, fetchStudents } = useContext(SchoolContext)
 
   useEffect(() => {
     if (!upStudent || !upStudent.student) return
@@ -173,14 +173,66 @@ const UpdateStudent = () => {
     setIsSaving(true)
     
     try {
-      // Aquí iría tu llamada a la API para actualizar
-      // await fetch(`/api/students/${studentId}`, {
-      //   method: 'PUT',
-      //   body: JSON.stringify(studentData),
-      //   headers: { 'Content-Type': 'application/json' }
-      // })
-      
-      console.log('Datos a actualizar:', studentData)
+      // Build student payload
+      const studentPayload = {
+        first_name: studentData.first_name,
+        middle_name: studentData.middle_name,
+        last_name: studentData.last_name,
+        second_last_name: studentData.second_last_name,
+        gender: studentData.gender,
+        birth_date: studentData.birth_date,
+        home_address: studentData.home_address,
+        illnesses: studentData.illnesses,
+        phone_number: studentData.phone_number,
+        status: studentData.student_status,
+        code_MINED: studentData.code_MINED
+      }
+
+      // 1) Update student basic (uses multipart route, handles photo if provided)
+      if (updateStudentBasic) {
+        await updateStudentBasic(studentData.studentid, studentPayload, studentData.photo && typeof studentData.photo !== 'string' ? studentData.photo : null)
+      }
+
+      // 2) Update user if exists in upStudent
+      if (upStudent && upStudent.user && updateUserById) {
+        const userid = upStudent.user.userid
+        const userUpdates = {}
+        if (studentData.user_name && studentData.user_name !== upStudent.user.user_name) userUpdates.user_name = studentData.user_name
+        if (studentData.password && studentData.password.length > 0) userUpdates.password = studentData.password
+        if (Object.keys(userUpdates).length > 0) {
+          await updateUserById(userid, userUpdates)
+        }
+      }
+
+      // 3) Update tutors: match by index with upStudent.tutors (IDs come from fetchUpStudent)
+      if (Array.isArray(studentData.tutors) && Array.isArray(upStudent?.tutors) && updateTutorById) {
+        for (let i = 0; i < studentData.tutors.length; i++) {
+          const localTutor = studentData.tutors[i]
+          const apiTutor = upStudent.tutors[i]
+          if (apiTutor && apiTutor.tutorid) {
+            const tutorUpdates = {
+              first_name: localTutor.tutor_first_name,
+              middle_name: localTutor.tutor_middle_name,
+              last_name: localTutor.tutor_last_name,
+              second_last_name: localTutor.tutor_second_last_name,
+              profession: localTutor.profession,
+              identification_card: localTutor.identification_card,
+              gender: localTutor.tutor_gender,
+              work_place: localTutor.work_place,
+              relationship: localTutor.relationship,
+              home_address: localTutor.tutor_home_address,
+              email_address: localTutor.tutor_email,
+              phone_number: localTutor.tutor_phone
+            }
+
+            await updateTutorById(apiTutor.tutorid, tutorUpdates)
+          }
+        }
+      }
+
+      // Refresh lists and navigate back
+      if (fetchStudents) await fetchStudents()
+
       alert('Estudiante actualizado exitosamente')
       navigate('/students')
     } catch (error) {
