@@ -5,11 +5,13 @@ import { SchoolContext } from '../../context/SchoolContext';
 
 const Teachers = () => {
   const navigate = useNavigate()
-  const { teachers, fetchTeachers, toggleteacherStatus } = useContext(SchoolContext)
+  const { teachers, fetchTeachers, toggleTeacherStatus } = useContext(SchoolContext)
   const [searchTerm, setSearchTerm] = useState('')
   const [gradeFilter, setGradeFilter] = useState('')
   const [tuitionFilter, setTuitionFilter] = useState('')
   const [loading, setLoading] = useState(true)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [selectedTeacherId, setSelectedTeacherId] = useState(null)
 
   // Cargar los datos al montar el componente
   useEffect(() => {
@@ -29,7 +31,7 @@ const Teachers = () => {
 
   // Adaptar los datos del backend a la estructura esperada por el frontend
   const adaptedTeachers = teachers.map(teacher => ({
-    teacherid: teacher.teacherid, // Cambiado de teacherID a teacherid
+    teacherid: teacher.teacherid,
     teacher_name: `${teacher.first_name} ${teacher.middle_name || ''} ${teacher.last_name} ${teacher.second_last_name || ''}`.trim(),
     code_MINED: teacher.identification_card,
     gender: teacher.gender === 'M' ? 'Masculino' : teacher.gender === 'F' ? 'Femenino' : teacher.gender,
@@ -37,12 +39,10 @@ const Teachers = () => {
     phone_number: teacher.phone_number,
     major: teacher.major,
     classes: teacher.classes,
-    // Usar el status real del backend en lugar de asignar true por defecto
-    status: teacher.status !== undefined ? teacher.status : true, // Si no viene status, asumir activo
-    // Campos que podrían no estar en el backend - ajustar según necesidad
-    grade: teacher.grade || '', // Si no existe en el backend
-    birth_date: teacher.birth_date || '', // Si no existe en el backend
-    tuition_date: teacher.tuition_date || '' // Si no existe en el backend
+    status: teacher.status !== undefined ? teacher.status : true,
+    grade: teacher.grade || '',
+    birth_date: teacher.birth_date || '',
+    tuition_date: teacher.tuition_date || ''
   }))
 
   const uniqueGrades = [...new Set(adaptedTeachers
@@ -92,28 +92,42 @@ const Teachers = () => {
     setGradeFilter('')
     setTuitionFilter('')
   }
-  const [modalOpen, setModalOpen] = useState(false);
-  const [selectedTeacherId, setSelectedTeacherId] = useState(null);
 
   const openModal = (teacherid) => {
-    setSelectedTeacherId(teacherid);
-    setModalOpen(true);
-  };
+    setSelectedTeacherId(teacherid)
+    setModalOpen(true)
+  }
 
   const closeModal = () => {
-    setSelectedTeacherId(null);
-    setModalOpen(false);
-  };
+    setSelectedTeacherId(null)
+    setModalOpen(false)
+  }
 
-  const goToUpdateTeacher = () => navigate('/teachers/update')
   const goToAddTeacher = () => navigate('/teachers/add')
+
+  const confirmToggleStatus = async () => {
+    if (!selectedTeacherId) return
+
+    const result = await toggleTeacherStatus(selectedTeacherId)
+    if (result.success) {
+      await fetchTeachers()
+    } else {
+      alert("Error al cambiar estado")
+    }
+
+    closeModal()
+  }
 
   if (loading) {
     return (
       <div className='students-page'>
+        <div className="student-page__head">
+          <h1>Docentes</h1>
+        </div>
         <div className="student-page__content">
-          <div style={{ textAlign: 'center', padding: '2rem' }}>
-            Cargando docentes...
+          <div className="loading-state">
+            <div className="spinner"></div>
+            <p>Cargando docentes...</p>
           </div>
         </div>
       </div>
@@ -133,6 +147,19 @@ const Teachers = () => {
           </button>
         </div>
       </div>
+
+      {modalOpen && (
+        <div className="modal-backdrop">
+          <div className="modal-content">
+            <h3>Confirmación</h3>
+            <p>¿Seguro que deseas cambiar el estado de este docente?</p>
+            <div className="modal-actions">
+              <button className="btn-confirm" onClick={confirmToggleStatus}>Sí, cambiar</button>
+              <button className="btn-cancel" onClick={closeModal}>Cancelar</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="student-page__content">
         <div className="student-section">
@@ -162,100 +189,78 @@ const Teachers = () => {
             </div>
           </div>
 
-          {modalOpen && (
-            <div className="modal-backdrop">
-              <div className="modal-content">
-                <h3>Confirmación</h3>
-                <p>¿Seguro que deseas cambiar el estado de este docente?</p>
-                <div className="modal-actions">
-                  <button
-                    className="btn-confirm"
-                    onClick={async () => {
-                      if (selectedTeacherId) {
-                        await toggleteacherStatus(selectedTeacherId); // <- tu función del context
-                        await fetchTeachers(); // refrescar lista
-                        closeModal();
-                      }
-                    }}
-                  >
-                    Sí, cambiar
-                  </button>
-                  <button className="btn-cancel" onClick={closeModal}>Cancelar</button>
-                </div>
-              </div>
-            </div>
-          )}
-
-
-          <table className='students-table'>
-            <thead>
-              <tr>
-                <th>No</th>
-                <th>Docente</th>
-                <th>Género</th>
-                <th>Especialidad</th>
-                <th>Cédula</th>
-                <th>Correo electrónico</th>
-                <th>Teléfono</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredTeachers.length === 0 ? (
+          {/* CONTENEDOR RESPONSIVE PARA LA TABLA */}
+          <div className="table-responsive-container" id="teachers-table-container">
+            <table className='students-table'>
+              <thead>
                 <tr>
-                  <td colSpan="10" style={{ textAlign: 'center', padding: '2rem' }}>
-                    {teachers.length === 0 ? 'No hay docentes registrados.' : 'No se encontraron docentes con los filtros aplicados.'}
-                  </td>
+                  <th style={{ width: '50px' }}>No</th>
+                  <th style={{ minWidth: '200px' }}>Docente</th>
+                  <th style={{ minWidth: '100px' }}>Género</th>
+                  <th style={{ minWidth: '150px' }}>Especialidad</th>
+                  <th style={{ minWidth: '120px' }}>Cédula</th>
+                  <th style={{ minWidth: '180px' }}>Correo electrónico</th>
+                  <th style={{ minWidth: '110px' }}>Teléfono</th>
+                  <th style={{ minWidth: '90px' }}>Estado</th>
+                  <th style={{ minWidth: '140px' }}>Acciones</th>
                 </tr>
-              ) : (
-                sortedTeachers.map((t, index) => (
-                  <tr key={t.teacherid}>
-                    <td style={{ color: "black" }}>{String(index + 1).padStart(2, '0')}</td>
-                    <td style={{ color: "black" }}>{t.teacher_name || 'Sin nombre'}</td>
-                    <td>{t.gender || '—'}</td>
-                    <td>{t.major || '—'}</td>
-                    <td>{t.code_MINED || '—'}</td>
-                    <td>{t.email || '—'}</td>
-                    <td>{t.phone_number || '—'}</td>
-                    <td>
-                      <span className={`status-badge ${getStatusClass(t.status)}`}>
-                        {getStatusBadge(t.status)}
-                      </span>
-                    </td>
-                    <td style={{ display: 'flex', gap: '0.5rem' }}>
-                      <button className="btn-action" title="Editar" onClick={() => navigate(`/teachers/update/${t.teacherid}`)}>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-pen" viewBox="0 0 16 16">
-                          <path d="m13.498.795.149-.149a1.207 1.207 0 1 1 1.707 1.708l-.149.148a1.5 1.5 0 0 1-.059 2.059L4.854 14.854a.5.5 0 0 1-.233.131l-4 1a.5.5 0 0 1-.606-.606l1-4a.5.5 0 0 1 .131-.232l9.642-9.642a.5.5 0 0 0-.642.056L6.854 4.854a.5.5 0 1 1-.708-.708L9.44.854A1.5 1.5 0 0 1 11.5.796a1.5 1.5 0 0 1 1.998-.001m-.644.766a.5.5 0 0 0-.707 0L1.95 11.756l-.764 3.057 3.057-.764L14.44 3.854a.5.5 0 0 0 0-.708z" />
-                        </svg>
-                      </button>
-
-                      <button
-                        className="btn-action btn-status"
-                        title="Cambiar estado"
-                        onClick={() => openModal(t.teacherid)}
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                          <path d="M15 8a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1 0-1h13A.5.5 0 0 1 15 8z" />
-                        </svg>
-                      </button>
-
-                      <button
-                        className="btn-action btn-view"
-                        title="Ver detalles"
-                        onClick={() => navigate(`/teachers/${t.teacherid}`)}
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-info-circle" viewBox="0 0 16 16">
-                          <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
-                          <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0" />
-                        </svg>
-                      </button>
+              </thead>
+              <tbody>
+                {filteredTeachers.length === 0 ? (
+                  <tr>
+                    <td colSpan="9" style={{ textAlign: 'center', padding: '2rem' }}>
+                      {teachers.length === 0 ? 'No hay docentes registrados.' : 'No se encontraron docentes con los filtros aplicados.'}
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ) : (
+                  sortedTeachers.map((t, index) => (
+                    <tr key={t.teacherid}>
+                      <td style={{ color: "black" }}>{String(index + 1).padStart(2, '0')}</td>
+                      <td style={{ color: "black" }}>{t.teacher_name || 'Sin nombre'}</td>
+                      <td>{t.gender || '—'}</td>
+                      <td>{t.major || '—'}</td>
+                      <td>{t.code_MINED || '—'}</td>
+                      <td>{t.email || '—'}</td>
+                      <td>{t.phone_number || '—'}</td>
+                      <td>
+                        <span className={`status-badge ${getStatusClass(t.status)}`}>
+                          {getStatusBadge(t.status)}
+                        </span>
+                      </td>
+                      <td style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-start' }}>
+                        <button className="btn-action" title="Editar" onClick={() => navigate(`/teachers/update/${t.teacherid}`)}>
+                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-pen" viewBox="0 0 16 16">
+                            <path d="m13.498.795.149-.149a1.207 1.207 0 1 1 1.707 1.708l-.149.148a1.5 1.5 0 0 1-.059 2.059L4.854 14.854a.5.5 0 0 1-.233.131l-4 1a.5.5 0 0 1-.606-.606l1-4a.5.5 0 0 1 .131-.232l9.642-9.642a.5.5 0 0 0-.642.056L6.854 4.854a.5.5 0 1 1-.708-.708L9.44.854A1.5 1.5 0 0 1 11.5.796a1.5 1.5 0 0 1 1.998-.001m-.644.766a.5.5 0 0 0-.707 0L1.95 11.756l-.764 3.057 3.057-.764L14.44 3.854a.5.5 0 0 0 0-.708z" />
+                          </svg>
+                        </button>
+
+                        <button
+                          className="btn-action btn-status"
+                          title="Cambiar estado"
+                          onClick={() => openModal(t.teacherid)}
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M15 8a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1 0-1h13A.5.5 0 0 1 15 8z" />
+                          </svg>
+                        </button>
+
+                        <button
+                          className="btn-action btn-view"
+                          title="Ver detalles"
+                          onClick={() => navigate(`/teachers/${t.teacherid}`)}
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-info-circle" viewBox="0 0 16 16">
+                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
+                            <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0" />
+                          </svg>
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

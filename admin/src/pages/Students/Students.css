@@ -1,13 +1,46 @@
+/* Estilos base */
 .students-page {
   gap: 20px;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Responsive para página principal */
+@media (max-width: 768px) {
+  .students-page {
+    gap: 15px;
+  }
 }
 
 .student-page__head {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+@media (max-width: 768px) {
+  .student-page__head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
+.student-page__head h1 {
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .student-page__head h1 {
+    font-size: 20px;
+  }
 }
 
 .student-page__actions {
@@ -16,8 +49,17 @@
   justify-content: center;
   align-items: center;
   background-color: white;
-  padding: 6px 12px;
+  padding: 8px 16px;
   border-radius: 15px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+@media (max-width: 768px) {
+  .student-page__actions {
+    width: 100%;
+    justify-content: space-between;
+    padding: 6px 12px;
+  }
 }
 
 .btn-add__student {
@@ -33,11 +75,13 @@
   border: none;
   cursor: pointer;
   color: black;
-  transition: 0.2s;
+  transition: all 0.2s ease;
 }
 
 .btn-add__student:hover {
   color: gray;
+  transform: translateY(-1px);
+  box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.25);
 }
 
 .student-page__content {
@@ -46,13 +90,21 @@
   width: 100%;
 }
 
-/*Students Table*/
-
+/* Student Section */
 .student-section {
   background-color: #fff;
   border-radius: 16px;
   padding: 25px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  width: 100%;
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .student-section {
+    padding: 15px;
+    border-radius: 12px;
+  }
 }
 
 .student-header {
@@ -60,100 +112,76 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+@media (max-width: 768px) {
+  .student-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
 }
 
 .student-header h3 {
   font-size: 18px;
   font-weight: 600;
   color: #333;
+  margin: 0;
 }
 
-.student-tools {
-  display: flex;
-  gap: 15px;
-  align-items: center;
-}
-
-/* Tabla */
-.students-table {
-  width: 100%;
-  border-collapse: separate; /* Cambia collapse → separate */
-  border-spacing: 0; /* Elimina los espacios entre celdas */
-  font-size: 14px;
-  border: 0.1px solid #D1D1D1;
-  border-radius: 10px;
-  overflow: hidden; /* Asegura que las esquinas redondeadas se apliquen visualmente */
-}
-
-.students-table thead {
-  background-color: #EDF9FD;
-}
-
-.students-table th{
-  padding: 12px 10px;
-  text-align: left;
-  border-bottom: 1px solid #eee;
-  color: black;
-  font-weight: 400;
-}
-
-.students-table td {
-  padding: 12px 10px;
-  text-align: left;
-  border-bottom: 1px solid #eee;
-  color: #AAADAD;
-  font-weight: 400;
-}
-.student-cell {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.btn-action{
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: gray;
-  padding: 5px;
-  border-radius: 9px;
-  transition: background-color 0.2s ease;
-  align-items: center;
-  justify-content: center;
-  display: flex;
-  width: 35px;
-  height: 35px;
-}
-.btn-action:hover{
-  border: #D1D1D1 0.1px solid;
-  color: #D1D1D1;
-}
-
-.status-badge {
-  padding: 6px 12px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 500;
-  color: white;
-  display: inline-block;
-}
-.status-badge.active {
-  background-color: #cbffcd; /* Verde para activo */
-  color: #333;
-}
-.status-badge.inactive {
-  background-color: #ff867e; /* Rojo para inactivo */
-  color: white;
+@media (max-width: 768px) {
+  .student-header h3 {
+    font-size: 16px;
+  }
 }
 
 .student-tools {
   display: flex;
   gap: 12px;
   align-items: center;
+  flex-wrap: wrap;
 }
 
+@media (max-width: 768px) {
+  .student-tools {
+    width: 100%;
+    gap: 8px;
+  }
+}
+
+/* Barra de búsqueda */
+.search-wrapper_tb {
+  display: flex;
+  align-items: center;
+  background-color: #F5F4F9;
+  border-radius: 34px;
+  padding: 8px 12px;
+  gap: 8px;
+  min-width: 250px;
+  flex: 1;
+}
+
+@media (max-width: 768px) {
+  .search-wrapper_tb {
+    min-width: 100%;
+    order: 1;
+  }
+}
+
+.search-box_tb {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #333;
+  width: 100%;
+}
+
+/* Filtros */
 .filter-select {
-  padding: 4px 8px;
+  padding: 8px 12px;
   border: 1px solid #D1D1D1;
   border-radius: 8px;
   background-color: white;
@@ -163,6 +191,7 @@
   min-width: 140px;
   outline: none;
   transition: border-color 0.2s ease;
+  box-sizing: border-box;
 }
 
 .filter-select:focus {
@@ -171,6 +200,22 @@
 
 .filter-select:hover {
   border-color: #999;
+}
+
+@media (max-width: 768px) {
+  .filter-select {
+    min-width: calc(50% - 6px);
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+  
+  .filter-select:nth-child(2) {
+    order: 2;
+  }
+  
+  .filter-select:nth-child(3) {
+    order: 3;
+  }
 }
 
 .btn-clear-filters {
@@ -186,6 +231,7 @@
   justify-content: center;
   width: 35px;
   height: 35px;
+  flex-shrink: 0;
 }
 
 .btn-clear-filters:hover {
@@ -193,6 +239,220 @@
   border-color: #999;
   color: #333;
 }
+
+@media (max-width: 768px) {
+  .btn-clear-filters {
+    order: 4;
+  }
+}
+
+/* CONTENEDOR RESPONSIVE PARA LA TABLA */
+.table-responsive-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-top: 15px;
+  border-radius: 10px;
+  border: 1px solid #eee;
+  position: relative;
+}
+
+/* Indicador visual para móvil */
+.table-responsive-container::after {
+  content: '→';
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #ccc;
+  font-size: 20px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+@media (max-width: 768px) {
+  .table-responsive-container::after {
+    opacity: 0.5;
+  }
+  
+  .table-responsive-container.scrolling::after {
+    opacity: 0;
+  }
+}
+
+/* Indicador de scroll para móviles */
+.scroll-hint {
+  display: none;
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0,0,0,0.7);
+  color: white;
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  z-index: 5;
+  animation: fadeInOut 2s infinite;
+}
+
+@keyframes fadeInOut {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+@media (max-width: 768px) {
+  .scroll-hint {
+    display: block;
+  }
+}
+
+/* Tabla */
+.students-table {
+  width: 100%;
+  min-width: 1000px; /* Ancho mínimo para que la tabla no se rompa */
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .students-table {
+    min-width: 900px; /* Ancho mínimo para móvil */
+    font-size: 13px;
+  }
+}
+
+.students-table thead {
+  background-color: #EDF9FD;
+  position: sticky;
+  left: 0;
+  top: 0;
+  z-index: 10;
+}
+
+.students-table th {
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  color: black;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Anchos específicos para columnas */
+.students-table th:nth-child(1) { /* No */
+  width: 50px;
+  min-width: 50px;
+}
+
+.students-table th:nth-child(2) { /* Estudiante */
+  min-width: 200px;
+}
+
+.students-table th:nth-child(3) { /* Código MINED */
+  min-width: 120px;
+}
+
+.students-table th:nth-child(4) { /* Grado */
+  min-width: 80px;
+}
+
+.students-table th:nth-child(5), /* Fecha Nac. */
+.students-table th:nth-child(6) { /* Teléfono */
+  min-width: 100px;
+}
+
+.students-table th:nth-child(7), /* Estado */
+.students-table th:nth-child(8) { /* Matrícula */
+  min-width: 90px;
+}
+
+.students-table th:nth-child(9) { /* Acciones */
+  min-width: 140px;
+}
+
+.students-table td {
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  color: #AAADAD;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* Colores para celdas específicas */
+.students-table td:nth-child(1),
+.students-table td:nth-child(2) {
+  color: black;
+  font-weight: 500;
+}
+
+/* Responsive para celdas */
+@media (max-width: 768px) {
+  .students-table th,
+  .students-table td {
+    padding: 10px 8px;
+    font-size: 13px;
+  }
+}
+
+.student-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Botones de acción */
+.btn-action {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: gray;
+  padding: 5px;
+  border-radius: 9px;
+  transition: all 0.2s ease;
+  align-items: center;
+  justify-content: center;
+  display: flex;
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+}
+
+.btn-action:hover {
+  border: #D1D1D1 0.1px solid;
+  color: #D1D1D1;
+  background-color: #f5f5f5;
+}
+
+/* Estado del estudiante */
+.status-badge {
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: white;
+  display: inline-block;
+  text-align: center;
+  min-width: 70px;
+}
+
+.status-badge.active {
+  background-color: #cbffcd;
+  color: #333;
+}
+
+.status-badge.inactive {
+  background-color: #ff867e;
+  color: white;
+}
+
+/* Modal */
 .modal-backdrop {
   position: fixed;
   top: 0;
@@ -211,13 +471,35 @@
   padding: 1.5rem;
   border-radius: 8px;
   width: 350px;
+  max-width: 90%;
   text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+@media (max-width: 480px) {
+  .modal-content {
+    width: 300px;
+    padding: 1.2rem;
+  }
+}
+
+.modal-content h3 {
+  margin: 0 0 1rem 0;
+  color: #333;
+  font-size: 1.2rem;
+}
+
+.modal-content p {
+  margin: 0 0 1.5rem 0;
+  color: #666;
+  line-height: 1.4;
 }
 
 .modal-actions {
   margin-top: 1rem;
   display: flex;
   justify-content: space-around;
+  gap: 15px;
 }
 
 .btn-confirm {
@@ -227,6 +509,13 @@
   padding: 0.5rem 1rem;
   border-radius: 5px;
   cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s;
+  flex: 1;
+}
+
+.btn-confirm:hover {
+  background-color: #b0f0b3;
 }
 
 .btn-cancel {
@@ -236,18 +525,117 @@
   padding: 0.5rem 1rem;
   border-radius: 5px;
   cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s;
+  flex: 1;
 }
 
+.btn-cancel:hover {
+  background-color: #ff6b62;
+}
 
-/* Ajustes responsivos */
+/* Estado de carga */
+.loading-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+}
+
+.loading-state .spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #3E7A7A;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 20px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Scrollbar personalizada */
+.table-responsive-container::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+.table-responsive-container::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.table-responsive-container::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.table-responsive-container::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Para Firefox */
+.table-responsive-container {
+  scrollbar-width: thin;
+  scrollbar-color: #c1c1c1 #f1f1f1;
+}
+
+/* Mensaje cuando no hay datos */
+.students-table tbody tr:only-child td {
+  text-align: center;
+  padding: 40px 20px !important;
+  color: #666;
+  font-style: italic;
+  font-size: 16px;
+}
+
 @media (max-width: 768px) {
-  .student-tools {
-    flex-wrap: wrap;
-    gap: 8px;
+  .students-table tbody tr:only-child td {
+    padding: 30px 15px !important;
+    font-size: 14px;
+  }
+}
+
+/* Mejoras para pantallas muy pequeñas */
+@media (max-width: 480px) {
+  .student-page__actions {
+    font-size: 14px;
   }
   
-  .filter-select {
-    min-width: 120px;
-    font-size: 13px;
+  .btn-add__student {
+    width: 32px;
+    height: 32px;
+  }
+  
+  .student-section {
+    padding: 12px;
+  }
+  
+  .students-table {
+    min-width: 850px;
+  }
+  
+  .status-badge {
+    font-size: 11px;
+    padding: 5px 10px;
+    min-width: 65px;
+  }
+  
+  .btn-action {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* Para tablets más grandes */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .students-table {
+    min-width: 950px;
+  }
+  
+  .student-tools {
+    gap: 10px;
   }
 }

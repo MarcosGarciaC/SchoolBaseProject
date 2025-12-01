@@ -206,3 +206,59 @@
     font-size: 13px;
   }
 }
+
+/* Teachers.css - Usa los mismos estilos de Students.css, solo añade estos específicos */
+
+/* Para Teachers puedes usar los mismos estilos que Students.css */
+
+/* Si necesitas estilos específicos para Teachers, añádelos aquí */
+
+/* Responsive para tabla de teachers */
+@media (max-width: 768px) {
+  .students-table th:nth-child(3), /* Género */
+  .students-table td:nth-child(3) {
+    min-width: 90px;
+  }
+  
+  .students-table th:nth-child(4), /* Especialidad */
+  .students-table td:nth-child(4) {
+    min-width: 130px;
+  }
+  
+  .students-table th:nth-child(6), /* Correo electrónico */
+  .students-table td:nth-child(6) {
+    min-width: 160px;
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Ajustes específicos para botones de teachers */
+.btn-status {
+  color: #ff9800;
+}
+
+.btn-status:hover {
+  border-color: #ff9800;
+  color: #e68900;
+}
+
+/* Mejora para la visualización de correos electrónicos */
+.students-table td:nth-child(6) {
+  word-break: break-all;
+}
+
+@media (max-width: 768px) {
+  .students-table td:nth-child(6) {
+    word-break: break-word;
+    max-width: 150px;
+  }
+}
+
+/* Ajuste para tabla de teachers en pantallas muy pequeñas */
+@media (max-width: 480px) {
+  #teachers-table-container .students-table {
+    min-width: 900px;
+  }
+}

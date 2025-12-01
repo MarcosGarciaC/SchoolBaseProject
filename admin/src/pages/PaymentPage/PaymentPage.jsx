@@ -6,7 +6,7 @@ const PaymentPage = () => {
   const { 
     debtors, fetchDebtors, 
     activeStudents, fetchActiveStudents, 
-    addDebtor, deleteDebtor, // ← Agrega deleteDebtor aquí
+    addDebtor, deleteDebtor,
     payments, fetchPayments,
     tuitions, fetchTuitions, 
     schooLevels, fetchSchoolLevels, 
@@ -499,7 +499,6 @@ const PaymentPage = () => {
       const result = await deleteDebtor(debtorId);
       if (result && result.success) {
         alert('Deudor eliminado exitosamente');
-        // No es necesario llamar a fetchDebtors() aquí porque ya lo hace deleteDebtor en el contexto
       } else {
         alert(result?.message || 'Error al eliminar deudor');
       }
@@ -533,7 +532,8 @@ const PaymentPage = () => {
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-arrow-clockwise" viewBox="0 0 16 16">
                   <path fillRule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2z" />
                   <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466" />
-                </svg></button>
+                </svg>
+              </button>
               <label>Seleccionar Aula:</label>
               <select
                 className="school-level-select"
@@ -565,63 +565,66 @@ const PaymentPage = () => {
           </div>
         </div>
 
-        <table className="debtors-table">
-          <thead>
-            <tr>
-              <th>Nombre del Alumno</th>
-              <th>Código estudiante</th>
-              <th>Aula</th>
-              <th>Matrícula</th>
-              <th>Infraestructura</th>
-              <th>Tecnología</th>
-              <th>Biblioteca</th>
-              <th>Seguro Escolar</th>
-              <th>Pendiente</th>
-              <th>Fecha de pago</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {deudoresFiltrados.length === 0 ? (
+        {/* CONTENEDOR RESPONSIVE PARA LA TABLA DE DEUDORES */}
+        <div className="table-responsive-container" id="debtors-table-container">
+          <table className="debtors-table">
+            <thead>
               <tr>
-                <td colSpan="12" style={{ textAlign: 'center', color: '#999', padding: '30px' }}>
-                  {debtors.length === 0 ? 'En hora buena! No tienes deudores : )' : 'No hay deudores que coincidan con los filtros'}
-                </td>
+                <th style={{ minWidth: '180px' }}>Nombre del Alumno</th>
+                <th style={{ minWidth: '120px' }}>Código estudiante</th>
+                <th style={{ minWidth: '100px' }}>Aula</th>
+                <th style={{ minWidth: '90px' }}>Matrícula</th>
+                <th style={{ minWidth: '110px' }}>Infraestructura</th>
+                <th style={{ minWidth: '90px' }}>Tecnología</th>
+                <th style={{ minWidth: '90px' }}>Biblioteca</th>
+                <th style={{ minWidth: '100px' }}>Seguro Escolar</th>
+                <th style={{ minWidth: '90px' }}>Pendiente</th>
+                <th style={{ minWidth: '110px' }}>Fecha de pago</th>
+                <th style={{ minWidth: '100px' }}>Acciones</th>
               </tr>
-            ) : (
-              deudoresFiltrados.map((deudor, index) => (
-                <tr key={deudor.debtorid || index}>
-                  <td>{deudor.studentName}</td>
-                  <td>{deudor.studentCode}</td>
-                  <td>{deudor.grade} - {deudor.level}</td>
-                  <td>${deudor.tuitionFee}</td>
-                  <td>${deudor.forniture}</td>
-                  <td>${deudor.technology}</td>
-                  <td>${deudor.library}</td>
-                  <td>${deudor.ensurance}</td>
-                  <td style={{ fontWeight: 'bold', color: '#FF414B' }}>
-                    <p style={{ borderRadius: '18px', background: '#FFF4F9', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '3px' }}>
-                      ${deudor.totalDebt}
-                    </p>
-                  </td>
-                  <td>{formatearFecha(deudor.payday)}</td>
-                  <td style={{ display: 'flex', gap: '8px' }}>
-                    <button
-                      className="btn-action btn-delete"
-                      title="Eliminar deudor"
-                      onClick={() => handleDeleteDebtor(deudor.debtorid, deudor.studentName)}
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                        <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
-                        <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />
-                      </svg>
-                    </button>
+            </thead>
+            <tbody>
+              {deudoresFiltrados.length === 0 ? (
+                <tr>
+                  <td colSpan="11" style={{ textAlign: 'center', color: '#999', padding: '30px' }}>
+                    {debtors.length === 0 ? 'En hora buena! No tienes deudores : )' : 'No hay deudores que coincidan con los filtros'}
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                deudoresFiltrados.map((deudor, index) => (
+                  <tr key={deudor.debtorid || index}>
+                    <td>{deudor.studentName}</td>
+                    <td>{deudor.studentCode}</td>
+                    <td>{deudor.grade} - {deudor.level}</td>
+                    <td>${deudor.tuitionFee}</td>
+                    <td>${deudor.forniture}</td>
+                    <td>${deudor.technology}</td>
+                    <td>${deudor.library}</td>
+                    <td>${deudor.ensurance}</td>
+                    <td style={{ fontWeight: 'bold', color: '#FF414B' }}>
+                      <p style={{ borderRadius: '18px', background: '#FFF4F9', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '3px' }}>
+                        ${deudor.totalDebt}
+                      </p>
+                    </td>
+                    <td>{formatearFecha(deudor.payday)}</td>
+                    <td style={{ display: 'flex', gap: '8px', justifyContent: 'flex-start' }}>
+                      <button
+                        className="btn-action btn-delete"
+                        title="Eliminar deudor"
+                        onClick={() => handleDeleteDebtor(deudor.debtorid, deudor.studentName)}
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                          <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
+                          <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />
+                        </svg>
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* MODAL PARA AGREGAR DEUDOR */}
@@ -741,7 +744,7 @@ const PaymentPage = () => {
           <h2>Colección de Pagos</h2>
           <div className="attendance-tools">
             <div className="report-load">
-              <button onClick={fetchPayments} style={{ display: 'flex' }}>
+              <button onClick={fetchPayments} className="btn-refresh">
                 Cargar
               </button>
               <button
@@ -760,21 +763,27 @@ const PaymentPage = () => {
                 value={terminoBusqueda}
                 onChange={(e) => setTerminoBusqueda(e.target.value)}
               />
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="gray" viewBox="0 0 16 16">
+                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+              </svg>
             </div>
           </div>
+        </div>
 
+        {/* CONTENEDOR RESPONSIVE PARA LA TABLA DE PAGOS */}
+        <div className="table-responsive-container" id="payments-table-container">
           <table className="debtors-table">
             <thead>
               <tr>
-                <th>Nombre del Alumno</th>
-                <th>Código estudiante</th>
-                <th>Aula</th>
-                <th>Fecha Matrícula</th>
-                <th>Pago Matrícula</th>
-                <th>Pago Aranceles</th>
-                <th>Total Pagado</th>
-                <th>Pendiente</th>
-                <th>Estado</th>
+                <th style={{ minWidth: '180px' }}>Nombre del Alumno</th>
+                <th style={{ minWidth: '120px' }}>Código estudiante</th>
+                <th style={{ minWidth: '100px' }}>Aula</th>
+                <th style={{ minWidth: '110px' }}>Fecha Matrícula</th>
+                <th style={{ minWidth: '110px' }}>Pago Matrícula</th>
+                <th style={{ minWidth: '110px' }}>Pago Aranceles</th>
+                <th style={{ minWidth: '100px' }}>Total Pagado</th>
+                <th style={{ minWidth: '90px' }}>Pendiente</th>
+                <th style={{ minWidth: '90px' }}>Estado</th>
               </tr>
             </thead>
             <tbody>
