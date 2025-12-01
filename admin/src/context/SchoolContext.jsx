@@ -681,7 +681,7 @@ const SchoolContextProvider = (prop) => {
   const fetchFreeClasses = useCallback(async () => {
     try {
       const res = await axios.get(`${url}/api/settings/free`);
-      if (res.data.success) setFreeClasses(res.data.data);
+      if (res.data.success) setFreeClasses(res.data.data.data);
     } catch (error) {
       handleError(error, 'fetchFreeClasses', []);
     }
