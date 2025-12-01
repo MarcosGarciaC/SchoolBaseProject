@@ -179,7 +179,7 @@ export async function getAttendanceReport(levelClassId, startDate = null, endDat
   }
 }
 
-// --- REPORTE DE ASIGNACIONES MEJORADO ---
+// --- REPORTE DE ASIGNACIONES CORREGIDO ---
 export async function getAssignmentGradesReport(levelClassId) {
   try {
     console.log('🔍 getAssignmentGradesReport llamado con levelClassId:', levelClassId);
@@ -210,12 +210,10 @@ export async function getAssignmentGradesReport(levelClassId) {
 
     if (classError) throw classError;
     if (!classData) throw new Error('Clase no encontrada');
-    if (!classData.school_levels) throw new Error('No se encontró información del nivel escolar');
 
     const schoolLevelId = classData.school_levels.school_levelid;
-    if (!schoolLevelId) throw new Error('school_levelid no está definido');
 
-    // Obtener asignaciones de esta clase
+    // Obtener asignaciones
     const { data: assignmentsData, error: assignmentsError } = await supabase
       .from('assignments')
       .select(`
@@ -266,14 +264,15 @@ export async function getAssignmentGradesReport(levelClassId) {
         assignmentid,
         grade,
         grade_max,
-        feedback
+        feedback,
+        evaluative_cut
       `)
       .in('student_tuitionid', studentTuitionIds)
       .in('assignmentid', assignmentIds);
 
     if (gradesError) throw gradesError;
 
-    // Procesar datos con el nuevo formato
+    // Procesar datos - NOTA FINAL COMO SUMATORIA
     const reportData = activeStudents.map(studentTuition => {
       const student = studentTuition.students;
       const studentGrades = gradesData?.filter(g => 
@@ -287,37 +286,47 @@ export async function getAssignmentGradesReport(levelClassId) {
         student.second_last_name
       ].filter(Boolean).map(n => n.trim()).join(' ');
 
-      // Calcular notas por asignación y total
+      // CÁLCULO - NOTA COMO SUMATORIA DIRECTA
       const assignmentScores = {};
       let totalScore = 0;
       let totalMaxScore = 0;
+      let assignmentsWithGrades = 0;
 
       assignmentsData.forEach(assignment => {
         const grade = studentGrades.find(g => g.assignmentid === assignment.assignmentid);
-        const score = grade?.grade || null;
-        const maxScore = assignment.max_score;
+        const score = grade?.grade !== null && grade?.grade !== undefined ? 
+          parseFloat(grade.grade) : null;
+        const maxScore = parseFloat(assignment.max_score) || 100;
+        
+        const isValidScore = score !== null && !isNaN(score) && score >= 0;
+        const isValidMaxScore = !isNaN(maxScore) && maxScore > 0;
         
         assignmentScores[assignment.assignmentid] = {
-          score: score,
-          maxScore: maxScore,
-          percentage: score !== null ? ((score / maxScore) * 100).toFixed(1) + '%' : 'N/A'
+          score: isValidScore ? score : null,
+          maxScore: isValidMaxScore ? maxScore : 100,
+          percentage: (isValidScore && isValidMaxScore) ? 
+            ((score / maxScore) * 100).toFixed(1) + '%' : 'N/A',
+          evaluativeCut: grade?.evaluative_cut || assignment.semester_cut 
         };
 
-        if (score !== null) {
-          totalScore += parseFloat(score);
-          totalMaxScore += parseFloat(maxScore);
+        if (isValidScore && isValidMaxScore) {
+          totalScore += score;
+          totalMaxScore += maxScore;
+          assignmentsWithGrades++;
         }
       });
 
-      const finalGrade = totalMaxScore > 0 ? (totalScore / totalMaxScore * 100).toFixed(1) : 0;
+      // NOTA FINAL COMO SUMATORIA DIRECTA (no porcentaje)
+      const finalScore = totalScore;
 
       return {
         fullName,
         assignmentScores,
         totalScore: totalScore.toFixed(1),
         totalMaxScore: totalMaxScore.toFixed(1),
-        finalGrade: `${finalGrade}%`,
-        assignmentsCompleted: studentGrades.length,
+        finalGrade: finalScore.toFixed(1), // Sumatoria directa, no porcentaje
+        numericFinalGrade: finalScore,
+        assignmentsCompleted: assignmentsWithGrades,
         totalAssignments: assignmentsData.length
       };
     });
@@ -390,59 +399,127 @@ function formatDate(dateString) {
   });
 }
 
-// --- REPORTE DE NOTAS PROMEDIO (SIMPLIFICADO - 2 COLUMNAS) ---
-export async function getAverageGradesReport(levelClassId) {
+// --- REPORTE DE NOTAS PROMEDIO 
+export async function getAverageGradesReport(levelClassId, partial = 'all') {
   try {
-    console.log('🔍 getAverageGradesReport llamado con levelClassId:', levelClassId);
+    console.log('🔍 getAverageGradesReport llamado con:', { levelClassId, partial });
     
     if (!levelClassId) {
       throw new Error('levelClassId es requerido');
     }
 
-    // Obtener el reporte completo de asignaciones
     const assignmentReport = await getAssignmentGradesReport(levelClassId);
     
     if (!assignmentReport || !assignmentReport.students) {
       throw new Error('No se pudieron obtener los datos de estudiantes');
     }
 
-    // Procesar datos para promedios - SOLO 2 COLUMNAS
     const simplifiedData = assignmentReport.students.map(student => {
-      // Calcular la nota total sumando todas las asignaciones
-      let totalGrade = 0;
+      let totalScore = 0;
+      let assignmentsWithGrades = 0;
       let hasGrades = false;
+
+      const partialSums = {
+        'I P': { total: 0, count: 0 },
+        'II P': { total: 0, count: 0 },
+        'III P': { total: 0, count: 0 },
+        'IV P': { total: 0, count: 0 }
+      };
 
       if (student.assignmentScores) {
         Object.values(student.assignmentScores).forEach(score => {
-          if (score.score !== null && score.score !== undefined) {
-            totalGrade += parseFloat(score.score);
-            hasGrades = true;
+          const assignmentPartial = score.evaluativeCut || 'I P';
+
+          if (partial === 'all' || assignmentPartial === partial) {
+            if (score.score !== null && score.score !== undefined) {
+              const numericScore = parseFloat(score.score);
+              
+              if (partial === 'all') {
+                if (partialSums[assignmentPartial]) {
+                  partialSums[assignmentPartial].total += numericScore;
+                  partialSums[assignmentPartial].count++;
+                }
+              } else {
+                totalScore += numericScore;
+                assignmentsWithGrades++;
+                hasGrades = true;
+              }
+            }
           }
         });
       }
 
+      let finalGrade = 'N/A';
+      let numericFinalGrade = 0;
+
+      if (partial === 'all') {
+        const partialAverages = [];
+        
+        Object.keys(partialSums).forEach(partialKey => {
+          const partialData = partialSums[partialKey];
+          if (partialData.count > 0) {
+            const partialAverage = partialData.total / partialData.count;
+            partialAverages.push(partialAverage);
+            hasGrades = true;
+          }
+        });
+
+        if (partialAverages.length > 0) {
+
+          const averageOfAverages = partialAverages.reduce((sum, avg) => sum + avg, 0) / partialAverages.length;
+          finalGrade = averageOfAverages.toFixed(1);
+          numericFinalGrade = averageOfAverages;
+          assignmentsWithGrades = partialAverages.length;
+        }
+      } else {
+
+        if (hasGrades) {
+          finalGrade = totalScore.toFixed(1);
+          numericFinalGrade = totalScore;
+        }
+      }
+
       return {
         fullName: student.fullName,
-        totalGrade: hasGrades ? totalGrade.toFixed(1) : 'N/A',
-        numericGrade: hasGrades ? totalGrade : 0 // Para ordenamiento
+        totalGrade: finalGrade,
+        numericGrade: numericFinalGrade,
+        assignmentsCompleted: assignmentsWithGrades,
+        totalAssignments: student.totalAssignments,
+        calculationMethod: partial === 'all' ? 'Promedio de parciales' : 'Suma directa'
       };
     });
 
-    // ORDENAR POR NOMBRE (ALFABÉTICO) - SOLO 2 COLUMNAS
     const sortedData = [...simplifiedData].sort((a, b) => 
       a.fullName.localeCompare(b.fullName)
     );
 
-    console.log('📊 Reporte de notas promedio (simplificado):', {
+    const partialTitles = {
+      'all': 'Todos los Parciales (Promedio)',
+      'I P': 'Primer Parcial (I P)',
+      'II P': 'Segundo Parcial (II P)', 
+      'III P': 'Tercer Parcial (III P)',
+      'IV P': 'Cuarto Parcial (IV P)'
+    };
+
+    const partialTitle = partialTitles[partial] || 'Todos los Parciales (Promedio)';
+
+    console.log('📊 Reporte de notas promedio (con filtro parcial):', {
       totalEstudiantes: sortedData.length,
-      columnas: ['Nombre', 'Nota Total'],
-      orden: 'alfabético por nombre'
+      parcial: partial,
+      estudiantesConNotas: sortedData.filter(s => s.totalGrade !== 'N/A').length,
+      metodoCalculo: partial === 'all' ? 'Promedio de parciales' : 'Suma directa'
     });
 
     return {
-      classInfo: assignmentReport.classInfo,
+      classInfo: {
+        ...assignmentReport.classInfo,
+        partial: partialTitle
+      },
       students: sortedData,
       reportType: 'notas-promedio',
+      partial: partial,
+      partialTitle: partialTitle,
+      calculationMethod: partial === 'all' ? 'Promedio de parciales' : 'Suma directa',
       order: 'alphabetical',
       columns: ['Nombre', 'Nota Total']
     };
@@ -453,38 +530,44 @@ export async function getAverageGradesReport(levelClassId) {
   }
 }
 
-// --- REPORTE DE MEJORES ESTUDIANTES (SIMPLIFICADO - 2 COLUMNAS) ---
-export async function getTopStudentsReport(levelClassId, topCount = 10) {
+// --- REPORTE DE MEJORES ESTUDIANTES 
+export async function getTopStudentsReport(levelClassId, topCount = 10, partial = 'all') {
   try {
-    console.log('🔍 getTopStudentsReport llamado con levelClassId:', levelClassId);
+    console.log('🔍 getTopStudentsReport llamado con:', { levelClassId, topCount, partial });
     
     if (!levelClassId) {
       throw new Error('levelClassId es requerido');
     }
 
-    // Obtener el reporte de promedios
-    const averageReport = await getAverageGradesReport(levelClassId);
+    const averageReport = await getAverageGradesReport(levelClassId, partial);
     
     if (!averageReport || !averageReport.students) {
       throw new Error('No se pudieron obtener los datos de promedios');
     }
 
-    // Filtrar solo estudiantes con notas válidas y ordenar por nota (mayor a menor)
     const studentsWithValidGrades = averageReport.students
       .filter(student => student.totalGrade !== 'N/A' && student.numericGrade > 0);
 
-    // ORDENAR POR NOTA TOTAL (MAYOR A MENOR) - SOLO 2 COLUMNAS
     const sortedByGrade = [...studentsWithValidGrades].sort((a, b) => 
-      b.numericGrade - a.numericGrade  // Orden descendente
+      b.numericGrade - a.numericGrade
     );
 
-    // Tomar los mejores (hasta topCount, o todos si hay menos)
     const topStudents = sortedByGrade.slice(0, topCount);
 
-    console.log('🏆 Reporte de mejores estudiantes (simplificado):', {
+    const criteriaTitles = {
+      'all': 'Mejores estudiantes por promedio de todos los parciales',
+      'I P': 'Mejores estudiantes - Primer Parcial (I P)',
+      'II P': 'Mejores estudiantes - Segundo Parcial (II P)',
+      'III P': 'Mejores estudiantes - Tercer Parcial (III P)', 
+      'IV P': 'Mejores estudiantes - Cuarto Parcial (IV P)'
+    };
+
+    const criteria = criteriaTitles[partial] || criteriaTitles['all'];
+
+    console.log('🏆 Reporte de mejores estudiantes (con filtro parcial):', {
       totalEnRanking: topStudents.length,
-      columnas: ['Nombre', 'Nota Total'],
-      orden: 'descendente por nota total',
+      parcial: partial,
+      metodoCalculo: averageReport.calculationMethod,
       rangoNotas: topStudents.length > 0 ? 
         `${topStudents[topStudents.length - 1].numericGrade.toFixed(1)} - ${topStudents[0].numericGrade.toFixed(1)}` : 'N/A'
     });
@@ -495,12 +578,17 @@ export async function getTopStudentsReport(levelClassId, topCount = 10) {
         fullName: student.fullName,
         totalGrade: student.totalGrade,
         position: index + 1,
-        numericGrade: student.numericGrade
+        numericGrade: student.numericGrade,
+        assignmentsCompleted: student.assignmentsCompleted,
+        totalAssignments: student.totalAssignments
       })),
-      criteria: 'Mejores estudiantes por nota total',
+      criteria: criteria,
       topCount: topCount,
       actualCount: topStudents.length,
       reportType: 'mejores-estudiantes',
+      partial: partial,
+      partialTitle: averageReport.partialTitle,
+      calculationMethod: averageReport.calculationMethod,
       order: 'by-total-grade-desc',
       columns: ['Nombre', 'Nota Total']
     };

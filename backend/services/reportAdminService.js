@@ -123,6 +123,7 @@ export async function getGradeReports(filters = {}) {
 
     console.log('🎯 Usando school_levelid:', schoolLevelId);
 
+    // OBTENER TODAS LAS NOTAS - INCLUYENDO LAS DE evaluative_cut
     const { data: gradesData, error: gradesError } = await supabase
       .from('grades')
       .select(`
@@ -149,16 +150,43 @@ export async function getGradeReports(filters = {}) {
 
     console.log('📊 Notas encontradas:', gradesData?.length || 0);
 
-    const lenguaGrades = gradesData?.filter(g => 
-      g.level_classes?.class_name === 'Lengua y Literatura'
-    ) || [];
-    
-    console.log('🔍 NOTAS DE LENGUA Y LITERATURA:');
-    lenguaGrades.forEach(grade => {
-      console.log(`   - ${grade.evaluative_cut}: ${grade.grade}/${grade.grade_max} (${grade.evaluation_type})`);
-    });
+    // OBTENER NOTAS DE evaluative_cut (PARCIALES)
+    const { data: evaluativeCutData, error: evaluativeCutError } = await supabase
+      .from('evaluative_cut')
+      .select(`
+        evaluative_cutid,
+        student_tuitionid,
+        level_classesid,
+        evaluative_cut,
+        grade,
+        level_classes (
+          level_classesid,
+          class_name
+        )
+      `)
+      .in('student_tuitionid', studentTuitionIds);
 
-    const validGrades = gradesData?.filter(grade => grade.level_classes?.class_name) || [];
+    if (evaluativeCutError) {
+      console.error('❌ Error en consulta de evaluative_cut:', evaluativeCutError);
+      throw evaluativeCutError;
+    }
+
+    console.log('📊 Notas de evaluative_cut encontradas:', evaluativeCutData?.length || 0);
+
+    // COMBINAR AMBAS FUENTES DE NOTAS
+    const allGradesData = [...gradesData || [], ...evaluativeCutData?.map(ec => ({
+      gradeid: ec.evaluative_cutid,
+      student_tuitionid: ec.student_tuitionid,
+      evaluation_type: 'Parcial',
+      grade: ec.grade,
+      grade_max: 100, // Asumir escala de 100 para evaluative_cut
+      evaluative_cut: ec.evaluative_cut,
+      level_classes: ec.level_classes
+    })) || []];
+
+    console.log('📊 Total de notas combinadas:', allGradesData.length);
+
+    const validGrades = allGradesData.filter(grade => grade.level_classes?.class_name);
     const uniqueSubjects = [...new Set(validGrades.map(grade => grade.level_classes.class_name))].sort();
 
     console.log('📚 Materias únicas encontradas:', uniqueSubjects);
@@ -182,7 +210,7 @@ export async function getGradeReports(filters = {}) {
 
       const currentGrade = tuition.school_levels;
 
-      const studentGrades = gradesData?.filter(grade => 
+      const studentGrades = allGradesData.filter(grade => 
         grade.student_tuitionid === tuition.student_tuitionid
       ) || [];
 
@@ -197,6 +225,7 @@ export async function getGradeReports(filters = {}) {
           annualAverage: 0
         };
 
+        // Inicializar todos los parciales como '-'
         standardPartials.forEach(partial => {
           subjectData.partials[partial] = '-';
         });
@@ -209,26 +238,34 @@ export async function getGradeReports(filters = {}) {
             grade.evaluative_cut === partial
           );
 
+          console.log(`   📊 ${subject} - ${partial}: ${partialNotes.length} notas encontradas`);
+
           if (partialNotes.length > 0) {
-            const validGrades = partialNotes.filter(g => g.grade !== null);
+            const validGrades = partialNotes.filter(g => g.grade !== null && !isNaN(parseFloat(g.grade)));
             
             if (validGrades.length > 0) {
-              const sum = validGrades.reduce((total, g) => total + parseFloat(g.grade), 0);
-              const average = sum / validGrades.length;
+              // CALCULO CORREGIDO: Suma directa de puntos, no promedio
+              const totalPoints = validGrades.reduce((total, g) => {
+                const points = parseFloat(g.grade);
+                return total + points;
+              }, 0);
 
-              const formattedGrade = Math.round(average * 100) / 100;
-              subjectData.partials[partial] = formattedGrade;
-              partialAverages.push(formattedGrade);
+              // Para parciales, usar la suma directa en lugar del promedio
+              const partialTotal = totalPoints;
               
-              console.log(`   📊 ${subject} - ${partial}: ${formattedGrade} (de ${validGrades.length} notas)`);
+              subjectData.partials[partial] = Math.round(partialTotal * 100) / 100;
+              partialAverages.push(partialTotal);
+              
+              console.log(`   ➕ ${subject} - ${partial}: Suma = ${partialTotal} (de ${validGrades.length} notas)`);
             }
           }
         });
 
+        // CALCULO CORREGIDO DEL PROMEDIO ANUAL: Promedio de las sumas de parciales
         if (partialAverages.length > 0) {
           const annualAvg = partialAverages.reduce((sum, grade) => sum + grade, 0) / partialAverages.length;
           subjectData.annualAverage = Math.round(annualAvg * 100) / 100;
-          console.log(`   📈 ${subject} - Promedio anual: ${subjectData.annualAverage}`);
+          console.log(`   📈 ${subject} - Promedio anual: ${subjectData.annualAverage} (de ${partialAverages.length} parciales)`);
         }
 
         if (partialAverages.length > 0) {
@@ -236,15 +273,16 @@ export async function getGradeReports(filters = {}) {
         }
       });
 
+      // CALCULO CORREGIDO DEL PROMEDIO GENERAL: Promedio de promedios anuales de materias
       const validAnnualAverages = studentSubjects
         .map(subject => subject.annualAverage)
-        .filter(avg => avg > 0);
+        .filter(avg => avg > 0 && !isNaN(avg));
 
       const overallAverage = validAnnualAverages.length > 0 
         ? Math.round(validAnnualAverages.reduce((sum, avg) => sum + avg, 0) / validAnnualAverages.length * 100) / 100
         : '-';
 
-      console.log(`   🎯 ${fullName} - Promedio general: ${overallAverage}`);
+      console.log(`   🎯 ${fullName} - Promedio general: ${overallAverage} (de ${validAnnualAverages.length} materias)`);
 
       return {
         studentId: student.studentid,
@@ -257,7 +295,8 @@ export async function getGradeReports(filters = {}) {
         _debug: {
           studentTuitionId: tuition.student_tuitionid,
           totalStudentGrades: studentGrades.length,
-          subjectCount: studentSubjects.length
+          subjectCount: studentSubjects.length,
+          validAnnualAveragesCount: validAnnualAverages.length
         }
       };
     }).filter(Boolean);
@@ -270,16 +309,18 @@ export async function getGradeReports(filters = {}) {
       totalStudents: reportData.length,
       reportData: reportData,
       generatedDate: new Date().toLocaleDateString('es-ES'),
-      message: reportData.length > 0 ? 'Reporte generado exitosamente' : 'No se pudieron procesar los datos'
+      message: reportData.length > 0 ? 'Reporte generado exitosamente' : 'No se pudieron procesar los datos',
+      calculationMethod: 'Sumatoria directa de puntos por parcial'
     };
 
-    console.log('📋 RESUMEN FINAL - Reporte de boletines:');
+    console.log('📋 RESUMEN FINAL - Reporte de boletines (CORREGIDO):');
     console.log(`• Grado: ${reportWithGradeInfo.grade}`);
     console.log(`• Año: ${reportWithGradeInfo.year}`);
     console.log(`• Materias: ${uniqueSubjects.join(', ')}`);
     console.log(`• Parciales: ${standardPartials.join(', ')}`);
     console.log(`• Total estudiantes: ${reportData.length}`);
     console.log(`• Estudiantes con datos: ${reportData.filter(s => s.totalSubjects > 0).length}`);
+    console.log(`• Método de cálculo: ${reportWithGradeInfo.calculationMethod}`);
     console.log(`• Mensaje: ${reportWithGradeInfo.message}`);
     
     return reportWithGradeInfo;

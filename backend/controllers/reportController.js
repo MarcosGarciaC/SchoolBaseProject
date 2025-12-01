@@ -85,12 +85,13 @@ export async function generateAssignmentGradesReport(req, res) {
   }
 }
 
-// Reporte de Notas Promedio
+// --- REPORTE DE NOTAS PROMEDIO 
 export async function generateAverageGradesReport(req, res) {
   try {
     const { levelClassId, format } = req.params;
+    const { partial = 'all' } = req.query; 
     
-    console.log('🎯 generateAverageGradesReport llamado con:', { levelClassId, format });
+    console.log('🎯 generateAverageGradesReport llamado con:', { levelClassId, format, partial });
     
     if (!levelClassId) {
       return res.status(400).json({ 
@@ -99,7 +100,7 @@ export async function generateAverageGradesReport(req, res) {
       });
     }
 
-    const reportData = await getAverageGradesReport(levelClassId);
+    const reportData = await getAverageGradesReport(levelClassId, partial);
     
     if (format === 'excel') {
       await generateAverageGradesExcel(reportData, res);
@@ -123,12 +124,13 @@ export async function generateAverageGradesReport(req, res) {
   }
 }
 
-// Reporte de Mejores Estudiantes
+// --- REPORTE DE MEJORES ESTUDIANTES
 export async function generateTopStudentsReport(req, res) {
   try {
     const { levelClassId, format } = req.params;
+    const { partial = 'all', topCount = 10 } = req.query; 
     
-    console.log('🎯 generateTopStudentsReport llamado con:', { levelClassId, format });
+    console.log('🎯 generateTopStudentsReport llamado con:', { levelClassId, format, partial, topCount });
     
     if (!levelClassId) {
       return res.status(400).json({ 
@@ -137,7 +139,7 @@ export async function generateTopStudentsReport(req, res) {
       });
     }
 
-    const reportData = await getTopStudentsReport(levelClassId);
+    const reportData = await getTopStudentsReport(levelClassId, parseInt(topCount), partial);
     
     if (format === 'excel') {
       await generateTopStudentsExcel(reportData, res);
@@ -821,20 +823,20 @@ async function generateAssignmentGradesPDF(reportData, res) {
   }
 }
 
-// REPORTE DE NOTAS PROMEDIO - EXCEL (SIMPLIFICADO - 2 COLUMNAS)
+// REPORTE DE NOTAS PROMEDIO - EXCEL (ACTUALIZADO CON PARCIAL)
 async function generateAverageGradesExcel(reportData, res) {
   try {
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet('Notas Promedio');
 
-    // Información de la clase
+    // Información de la clase CON PARCIAL
     worksheet.mergeCells('A1:B1');
     worksheet.getCell('A1').value = 'PRIMER TEMPLO BÍBLICO - REPORTE DE NOTAS PROMEDIO';
     worksheet.getCell('A1').font = { bold: true, size: 16 };
     worksheet.getCell('A1').alignment = { horizontal: 'center' };
 
     worksheet.mergeCells('A2:B2');
-    worksheet.getCell('A2').value = `Clase: ${reportData.classInfo.className}`;
+    worksheet.getCell('A2').value = `Clase: ${reportData.classInfo.className} | ${reportData.partialTitle}`;
     worksheet.getCell('A2').alignment = { horizontal: 'center' };
 
     worksheet.mergeCells('A3:B3');
@@ -846,7 +848,7 @@ async function generateAverageGradesExcel(reportData, res) {
     worksheet.getCell('A4').alignment = { horizontal: 'center' };
 
     worksheet.mergeCells('A5:B5');
-    worksheet.getCell('A5').value = `Total Estudiantes: ${reportData.students.length} | Orden: Alfabético por nombre`;
+    worksheet.getCell('A5').value = `Total Estudiantes: ${reportData.students.length} | Parcial: ${reportData.partialTitle}`;
     worksheet.getCell('A5').alignment = { horizontal: 'center' };
 
     // Espacio
@@ -906,7 +908,7 @@ async function generateAverageGradesExcel(reportData, res) {
     const buffer = await workbook.xlsx.writeBuffer();
     
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', `attachment; filename="reporte-notas-promedio-${reportData.classInfo.className}.xlsx"`);
+    res.setHeader('Content-Disposition', `attachment; filename="reporte-notas-promedio-${reportData.classInfo.className}-${reportData.partial}.xlsx"`);
     res.setHeader('Content-Length', buffer.length);
     
     res.send(Buffer.from(buffer));
@@ -922,13 +924,13 @@ async function generateAverageGradesExcel(reportData, res) {
   }
 }
 
-// REPORTE DE NOTAS PROMEDIO - PDF (SIMPLIFICADO - 2 COLUMNAS)
+// REPORTE DE NOTAS PROMEDIO - PDF 
 async function generateAverageGradesPDF(reportData, res) {
   try {
     const doc = new PDFDocument({ margin: 50 });
     
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="reporte-notas-promedio-${reportData.classInfo?.className || 'clase'}.pdf"`);
+    res.setHeader('Content-Disposition', `attachment; filename="reporte-notas-promedio-${reportData.classInfo?.className || 'clase'}-${reportData.partial}.pdf"`);
 
     doc.pipe(res);
 
@@ -940,15 +942,15 @@ async function generateAverageGradesPDF(reportData, res) {
        .text(`Clase: ${reportData.classInfo?.className || 'No especificada'}`, { align: 'center' })
        .text(`Grado: ${reportData.classInfo?.grade || 'No especificado'} - Nivel: ${reportData.classInfo?.level || 'No especificado'}`, { align: 'center' })
        .text(`Profesor: ${reportData.classInfo?.teacherName || 'No especificado'}`, { align: 'center' })
+       .text(`Parcial: ${reportData.partialTitle || 'Todos los parciales'}`, { align: 'center' })
        .text(`Total Estudiantes: ${reportData.students?.length || 0}`, { align: 'center' })
        .text(`Orden: Alfabético por nombre`, { align: 'center' });
 
     doc.moveDown(1);
 
-    // Tabla SIMPLIFICADA - SOLO 2 COLUMNAS
     let yPosition = doc.y;
     const headers = ['Nombre del Estudiante', 'Nota Total'];
-    const columnWidths = [200, 100]; // Más ancho para nombres, más estrecho para nota
+    const columnWidths = [350, 100]; 
 
     doc.font('Helvetica-Bold').fontSize(9);
     let xPosition = 50;
@@ -961,11 +963,10 @@ async function generateAverageGradesPDF(reportData, res) {
     });
 
     yPosition += 15;
-    doc.moveTo(50, yPosition).lineTo(350, yPosition).stroke();
+    doc.moveTo(50, yPosition).lineTo(500, yPosition).stroke();
 
     doc.font('Helvetica').fontSize(8);
-    
-    // Verificar que existan estudiantes
+
     const students = reportData.students || [];
     
     students.forEach((student, index) => {
@@ -982,11 +983,10 @@ async function generateAverageGradesPDF(reportData, res) {
           xPosition += columnWidths[i];
         });
         yPosition += 15;
-        doc.moveTo(50, yPosition).lineTo(350, yPosition).stroke();
+        doc.moveTo(50, yPosition).lineTo(500, yPosition).stroke();
         doc.font('Helvetica').fontSize(8);
       }
 
-      // SOLO 2 COLUMNAS: Nombre y Nota Total
       const rowData = [
         student.fullName || 'No especificado',
         student.totalGrade || 'N/A'
@@ -1001,13 +1001,27 @@ async function generateAverageGradesPDF(reportData, res) {
         doc.text(cellText, xPosition, yPosition, { 
           width: columnWidths[i], 
           align: alignment,
-          ellipsis: i === 0 // Solo truncar nombres largos
+          ellipsis: i === 0 
         });
         xPosition += columnWidths[i];
       });
     });
 
-    // Si no hay estudiantes, mostrar mensaje
+    if (students.length > 0) {
+      yPosition += 20;
+      doc.fontSize(9).font('Helvetica-Bold');
+      doc.text('RESUMEN DEL REPORTE:', 50, yPosition);
+      yPosition += 12;
+      doc.fontSize(8).font('Helvetica');
+      doc.text(`• Total de estudiantes: ${students.length}`, 50, yPosition);
+      yPosition += 10;
+      doc.text(`• Parcial reportado: ${reportData.partialTitle}`, 50, yPosition);
+      yPosition += 10;
+      doc.text(`• Estudiantes con notas: ${students.filter(s => s.totalGrade !== 'N/A').length}`, 50, yPosition);
+      yPosition += 10;
+      doc.text(`• Fecha de generación: ${reportData.classInfo?.generatedDate || new Date().toLocaleDateString('es-ES')}`, 50, yPosition);
+    }
+
     if (students.length === 0) {
       doc.fontSize(12).text('No hay datos de estudiantes para mostrar', 50, yPosition + 20);
     }
@@ -1024,36 +1038,33 @@ async function generateAverageGradesPDF(reportData, res) {
   }
 }
 
-// REPORTE DE MEJORES ESTUDIANTES - EXCEL (SIMPLIFICADO - 2 COLUMNAS)
+// REPORTE DE MEJORES ESTUDIANTES - EXCEL
 async function generateTopStudentsExcel(reportData, res) {
   try {
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet('Mejores Estudiantes');
 
-    // Información de la clase
-    worksheet.mergeCells('A1:B1');
+    worksheet.mergeCells('A1:C1');
     worksheet.getCell('A1').value = 'PRIMER TEMPLO BÍBLICO - MEJORES ESTUDIANTES';
     worksheet.getCell('A1').font = { bold: true, size: 16 };
     worksheet.getCell('A1').alignment = { horizontal: 'center' };
 
-    worksheet.mergeCells('A2:B2');
-    worksheet.getCell('A2').value = `Clase: ${reportData.classInfo.className}`;
+    worksheet.mergeCells('A2:C2');
+    worksheet.getCell('A2').value = `Clase: ${reportData.classInfo.className} | ${reportData.partialTitle}`;
     worksheet.getCell('A2').alignment = { horizontal: 'center' };
 
-    worksheet.mergeCells('A3:B3');
+    worksheet.mergeCells('A3:C3');
     worksheet.getCell('A3').value = `Criterio: ${reportData.criteria}`;
     worksheet.getCell('A3').alignment = { horizontal: 'center' };
 
-    worksheet.mergeCells('A4:B4');
-    worksheet.getCell('A4').value = `Total en ranking: ${reportData.actualCount || reportData.students.length} | Orden: Por nota total (mayor a menor)`;
+    worksheet.mergeCells('A4:C4');
+    worksheet.getCell('A4').value = `Total en ranking: ${reportData.actualCount || reportData.students.length} | Parcial: ${reportData.partialTitle}`;
     worksheet.getCell('A4').alignment = { horizontal: 'center' };
 
-    // Espacio
-    worksheet.getRow(7).height = 5;
+    worksheet.getRow(6).height = 5;
 
-    // Headers - SOLO 2 COLUMNAS
-    const headers = ['Nombre Completo', 'Nota Total'];
-    const headerRow = worksheet.getRow(8);
+    const headers = ['Posición', 'Nombre Completo', 'Nota Total'];
+    const headerRow = worksheet.getRow(7);
     
     headers.forEach((header, index) => {
       const cell = headerRow.getCell(index + 1);
@@ -1066,13 +1077,13 @@ async function generateTopStudentsExcel(reportData, res) {
         bottom: { style: 'thin' },
         right: { style: 'thin' }
       };
-      cell.alignment = { horizontal: index === 0 ? 'left' : 'center' };
+      cell.alignment = { horizontal: 'center' };
     });
 
-    // Datos - SOLO 2 COLUMNAS
     reportData.students.forEach((student, rowIndex) => {
-      const row = worksheet.getRow(9 + rowIndex);
+      const row = worksheet.getRow(8 + rowIndex);
       const rowData = [
+        student.position,
         student.fullName,
         student.totalGrade
       ];
@@ -1086,31 +1097,35 @@ async function generateTopStudentsExcel(reportData, res) {
           bottom: { style: 'thin' },
           right: { style: 'thin' }
         };
-        
-        // Destacar los primeros 3 puestos
+
         if (rowIndex < 3) {
           cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFF00' }};
         }
-        
-        // Alinear nombre a la izquierda, nota al centro
-        if (colIndex === 0) {
-          cell.alignment = { horizontal: 'left' };
-        } else {
+
+        if (colIndex === 0 || colIndex === 2) {
           cell.alignment = { horizontal: 'center' };
+        } else {
+          cell.alignment = { horizontal: 'left' };
         }
       });
     });
 
-    // Ajustar columnas - SOLO 2 COLUMNAS
+    const infoRow = worksheet.getRow(8 + reportData.students.length + 2);
+    worksheet.mergeCells(`A${8 + reportData.students.length + 2}:C${8 + reportData.students.length + 2}`);
+    infoRow.getCell(1).value = `Información del Reporte - Generado el: ${reportData.classInfo?.generatedDate || new Date().toLocaleDateString('es-ES')}`;
+    infoRow.getCell(1).font = { italic: true };
+    infoRow.getCell(1).alignment = { horizontal: 'center' };
+
     worksheet.columns = [
-      { width: 40 }, // Nombre (más ancho)
-      { width: 15 }  // Nota Total
+      { width: 12 },  
+      { width: 40 },  
+      { width: 15 }  
     ];
 
     const buffer = await workbook.xlsx.writeBuffer();
     
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', `attachment; filename="reporte-mejores-estudiantes-${reportData.classInfo.className}.xlsx"`);
+    res.setHeader('Content-Disposition', `attachment; filename="reporte-mejores-estudiantes-${reportData.classInfo.className}-${reportData.partial}.xlsx"`);
     res.setHeader('Content-Length', buffer.length);
     
     res.send(Buffer.from(buffer));
@@ -1126,13 +1141,13 @@ async function generateTopStudentsExcel(reportData, res) {
   }
 }
 
-// REPORTE DE MEJORES ESTUDIANTES - PDF (SIMPLIFICADO - 2 COLUMNAS)
+// REPORTE DE MEJORES ESTUDIANTES - PDF 
 async function generateTopStudentsPDF(reportData, res) {
   try {
     const doc = new PDFDocument({ margin: 50 });
     
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="reporte-mejores-estudiantes-${reportData.classInfo?.className || 'clase'}.pdf"`);
+    res.setHeader('Content-Disposition', `attachment; filename="reporte-mejores-estudiantes-${reportData.classInfo?.className || 'clase'}-${reportData.partial}.pdf"`);
 
     doc.pipe(res);
 
@@ -1144,32 +1159,31 @@ async function generateTopStudentsPDF(reportData, res) {
        .text(`Clase: ${reportData.classInfo?.className || 'No especificada'}`, { align: 'center' })
        .text(`Grado: ${reportData.classInfo?.grade || 'No especificado'} - Nivel: ${reportData.classInfo?.level || 'No especificado'}`, { align: 'center' })
        .text(`Criterio: ${reportData.criteria || 'Mejores por nota total'}`, { align: 'center' })
+       .text(`Parcial: ${reportData.partialTitle || 'Todos los parciales'}`, { align: 'center' })
        .text(`Total en ranking: ${reportData.actualCount || reportData.students?.length || 0}`, { align: 'center' })
        .text(`Orden: Por nota total (mayor a menor)`, { align: 'center' });
 
     doc.moveDown(1);
 
-    // Tabla SIMPLIFICADA - SOLO 2 COLUMNAS
     let yPosition = doc.y;
-    const headers = ['Nombre del Estudiante', 'Nota Total'];
-    const columnWidths = [200, 100];
+    const headers = ['Posición', 'Nombre del Estudiante', 'Nota Total'];
+    const columnWidths = [60, 320, 80];
 
     doc.font('Helvetica-Bold').fontSize(9);
     let xPosition = 50;
     headers.forEach((header, i) => {
       doc.text(header, xPosition, yPosition, { 
         width: columnWidths[i], 
-        align: i === 0 ? 'left' : 'center' 
+        align: 'center' 
       });
       xPosition += columnWidths[i];
     });
 
     yPosition += 15;
-    doc.moveTo(50, yPosition).lineTo(350, yPosition).stroke();
+    doc.moveTo(50, yPosition).lineTo(510, yPosition).stroke();
 
     doc.font('Helvetica').fontSize(8);
-    
-    // Verificar que existan estudiantes
+
     const students = reportData.students || [];
     
     students.forEach((student, index) => {
@@ -1181,17 +1195,17 @@ async function generateTopStudentsPDF(reportData, res) {
         headers.forEach((header, i) => {
           doc.text(header, xPosition, yPosition, { 
             width: columnWidths[i], 
-            align: i === 0 ? 'left' : 'center' 
+            align: 'center' 
           });
           xPosition += columnWidths[i];
         });
         yPosition += 15;
-        doc.moveTo(50, yPosition).lineTo(350, yPosition).stroke();
+        doc.moveTo(50, yPosition).lineTo(510, yPosition).stroke();
         doc.font('Helvetica').fontSize(8);
       }
 
-      // SOLO 2 COLUMNAS: Nombre y Nota Total
       const rowData = [
+        student.position.toString(),
         student.fullName || 'No especificado',
         student.totalGrade || 'N/A'
       ];
@@ -1200,17 +1214,15 @@ async function generateTopStudentsPDF(reportData, res) {
       xPosition = 50;
       rowData.forEach((cell, i) => {
         const cellText = cell ? cell.toString() : '';
-        const alignment = i === 0 ? 'left' : 'center';
-        
-        // Destacar primeros 3 puestos
+
         if (index < 3) {
           doc.font('Helvetica-Bold');
         }
         
         doc.text(cellText, xPosition, yPosition, { 
           width: columnWidths[i], 
-          align: alignment,
-          ellipsis: i === 0
+          align: 'center',
+          ellipsis: i === 1 
         });
         
         if (index < 3) {
@@ -1220,7 +1232,25 @@ async function generateTopStudentsPDF(reportData, res) {
       });
     });
 
-    // Si no hay estudiantes, mostrar mensaje
+    if (students.length > 0) {
+      yPosition += 20;
+      doc.fontSize(9).font('Helvetica-Bold');
+      doc.text('RESUMEN DEL RANKING:', 50, yPosition);
+      yPosition += 12;
+      doc.fontSize(8).font('Helvetica');
+      
+      const topStudent = students[0];
+      const lastStudent = students[students.length - 1];
+      
+      doc.text(`• Mejor nota: ${topStudent.totalGrade} - ${topStudent.fullName}`, 50, yPosition);
+      yPosition += 10;
+      doc.text(`• Rango de notas: ${lastStudent.totalGrade} - ${topStudent.totalGrade}`, 50, yPosition);
+      yPosition += 10;
+      doc.text(`• Parcial reportado: ${reportData.partialTitle}`, 50, yPosition);
+      yPosition += 10;
+      doc.text(`• Fecha de generación: ${reportData.classInfo?.generatedDate || new Date().toLocaleDateString('es-ES')}`, 50, yPosition);
+    }
+
     if (students.length === 0) {
       doc.fontSize(12).text('No hay datos de estudiantes para mostrar', 50, yPosition + 20);
     }

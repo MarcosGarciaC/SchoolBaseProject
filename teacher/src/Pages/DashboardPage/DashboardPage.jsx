@@ -18,6 +18,7 @@ const DashboardPage = () => {
     startDate: '',
     endDate: ''
   });
+  const [selectedPartial, setSelectedPartial] = useState('all'); // Nuevo estado para parciales
   
   // Obtener datos de la navegación y para redirección
   const location = useLocation();
@@ -129,159 +130,161 @@ const DashboardPage = () => {
   const openReportModal = (reportType) => {
     setSelectedReportType(reportType);
     setShowReportModal(true);
-    // Resetear fechas al abrir el modal
+    // Resetear fechas y parcial al abrir el modal
     setReportDates({ startDate: '', endDate: '' });
+    setSelectedPartial('all'); // Resetear a "Todos los parciales"
   };
 
   const closeReportModal = () => {
     setShowReportModal(false);
     setSelectedReportType(null);
     setReportDates({ startDate: '', endDate: '' });
+    setSelectedPartial('all');
   };
 
   // --- FUNCIONES PARA GENERAR REPORTES ESPECÍFICOS ---
-  // --- FUNCIONES PARA GENERAR REPORTES ESPECÍFICOS ---
-const generateReport = async (reportType, format) => {
-  if (!levelClassId) {
-    alert('No se pudo identificar la clase actual');
-    return;
-  }
-
-  // Validar fechas para reporte de asistencias
-  if (reportType === 'attendance') {
-    if (!reportDates.startDate || !reportDates.endDate) {
-      alert('Para el reporte de asistencias, debe seleccionar un rango de fechas');
+  const generateReport = async (reportType, format) => {
+    if (!levelClassId) {
+      alert('No se pudo identificar la clase actual');
       return;
     }
-    
-    const validationError = validateDates(reportDates.startDate, reportDates.endDate);
-    if (validationError) {
-      alert(validationError);
-      return;
-    }
-  }
 
-  setGeneratingReport(format);
-  try {
-    let endpoint = '';
-    let filename = '';
-
-    // Construir query string para fechas
-    const queryParams = new URLSearchParams();
-    if (reportType === 'attendance' && reportDates.startDate && reportDates.endDate) {
-      queryParams.append('startDate', reportDates.startDate);
-      queryParams.append('endDate', reportDates.endDate);
+    // Validar fechas para reporte de asistencias
+    if (reportType === 'attendance') {
+      if (!reportDates.startDate || !reportDates.endDate) {
+        alert('Para el reporte de asistencias, debe seleccionar un rango de fechas');
+        return;
+      }
+      
+      const validationError = validateDates(reportDates.startDate, reportDates.endDate);
+      if (validationError) {
+        alert(validationError);
+        return;
+      }
     }
 
-    const queryString = queryParams.toString();
-    const urlWithParams = queryString ? `?${queryString}` : '';
+    setGeneratingReport(format);
+    try {
+      let endpoint = '';
+      let filename = '';
 
-    // Rutas actualizadas para coincidir con el backend
-    switch (reportType) {
-      case 'attendance':
-        endpoint = `/api/reports/class/${levelClassId}/report/${format}/attendance${urlWithParams}`;
-        filename = `reporte-asistencias-${class_name}`;
-        break;
-      case 'assignment-grades':
-        endpoint = `/api/reports/class/${levelClassId}/report/${format}/assignment-grades`;
-        filename = `reporte-notas-asignaciones-${class_name}`;
-        break;
-      case 'average-grades':
-        endpoint = `/api/reports/class/${levelClassId}/report/${format}/average-grades`;
-        filename = `reporte-notas-promedio-${class_name}`;
-        break;
-      case 'top-students':
-        endpoint = `/api/reports/class/${levelClassId}/report/${format}/top-students`;
-        filename = `reporte-mejores-estudiantes-${class_name}`;
-        break;
-      default:
-        throw new Error('Tipo de reporte no válido');
+      // Construir query string para parámetros
+      const queryParams = new URLSearchParams();
+      
+      // Agregar fechas para reporte de asistencias
+      if (reportType === 'attendance' && reportDates.startDate && reportDates.endDate) {
+        queryParams.append('startDate', reportDates.startDate);
+        queryParams.append('endDate', reportDates.endDate);
+      }
+      
+      // Agregar parcial seleccionado para reportes de notas
+      if ((reportType === 'average-grades' || reportType === 'top-students') && selectedPartial !== 'all') {
+        queryParams.append('partial', selectedPartial);
+      }
+
+      const queryString = queryParams.toString();
+      const urlWithParams = queryString ? `?${queryString}` : '';
+
+      // Rutas actualizadas para coincidir con el backend
+      switch (reportType) {
+        case 'attendance':
+          endpoint = `/api/reports/class/${levelClassId}/report/${format}/attendance${urlWithParams}`;
+          filename = `reporte-asistencias-${class_name}`;
+          break;
+        case 'assignment-grades':
+          endpoint = `/api/reports/class/${levelClassId}/report/${format}/assignment-grades`;
+          filename = `reporte-notas-asignaciones-${class_name}`;
+          break;
+        case 'average-grades':
+          endpoint = `/api/reports/class/${levelClassId}/report/${format}/average-grades${urlWithParams}`;
+          filename = `reporte-notas-promedio-${class_name}`;
+          break;
+        case 'top-students':
+          endpoint = `/api/reports/class/${levelClassId}/report/${format}/top-students${urlWithParams}`;
+          filename = `reporte-mejores-estudiantes-${class_name}`;
+          break;
+        default:
+          throw new Error('Tipo de reporte no válido');
+      }
+
+      // DEBUG: Mostrar información de la URL
+      const fullUrl = `${url}${endpoint}`;
+      console.log('🔗 URL completa del reporte:', fullUrl);
+      console.log('📊 Tipo de reporte:', reportType);
+      console.log('📁 Formato:', format);
+      console.log('🏫 Clase ID:', levelClassId);
+      console.log('📅 Parcial seleccionado:', selectedPartial);
+
+      const response = await fetch(fullUrl, {
+        method: 'GET',
+        headers: {
+          'Accept': format === 'excel' 
+            ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+            : 'application/pdf',
+          'Content-Type': 'application/json'
+        },
+      });
+
+      console.log('📨 Estado de respuesta:', response.status);
+      console.log('📨 Texto del estado:', response.statusText);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('❌ Error del servidor:', errorText);
+        throw new Error(`Error ${response.status}: ${response.statusText}. Detalles: ${errorText}`);
+      }
+
+      // Obtener el blob de la respuesta
+      const blob = await response.blob();
+      
+      console.log('📦 Tamaño del blob:', blob.size);
+      console.log('📦 Tipo del blob:', blob.type);
+
+      // Verificar que el blob no esté vacío
+      if (blob.size === 0) {
+        throw new Error('El archivo recibido está vacío');
+      }
+
+      // Crear enlace de descarga
+      const urlBlob = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = urlBlob;
+      
+      // Determinar la extensión correcta
+      const extension = format === 'excel' ? 'xlsx' : format;
+      
+      // Agregar información del parcial al nombre del archivo si aplica
+      let partialInfo = '';
+      if ((reportType === 'average-grades' || reportType === 'top-students') && selectedPartial !== 'all') {
+        partialInfo = `-${selectedPartial}`;
+      }
+      
+      link.setAttribute('download', `${filename}${partialInfo}-${new Date().toISOString().split('T')[0]}.${extension}`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      
+      // Limpiar el objeto URL después de la descarga
+      setTimeout(() => {
+        window.URL.revokeObjectURL(urlBlob);
+      }, 100);
+
+      console.log('✅ Reporte descargado exitosamente');
+      alert(`Reporte ${getReportTypeName(reportType)} generado exitosamente`);
+      closeReportModal();
+    } catch (error) {
+      console.error(`❌ Error generando reporte ${reportType}:`, error);
+      
+      // Mensajes de error más específicos
+      if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
+        alert(`Error de conexión: No se pudo conectar al servidor. Verifica:\n\n1. Que el servidor esté ejecutándose\n2. Que la URL ${url} sea correcta\n3. Tu conexión a internet`);
+      } else {
+        alert(`Error al generar el reporte ${getReportTypeName(reportType)}: ${error.message}`);
+      }
+    } finally {
+      setGeneratingReport(null);
     }
-
-    // DEBUG: Mostrar información de la URL
-    const fullUrl = `${url}${endpoint}`;
-    console.log('🔗 URL completa del reporte:', fullUrl);
-    console.log('📊 Tipo de reporte:', reportType);
-    console.log('📁 Formato:', format);
-    console.log('🏫 Clase ID:', levelClassId);
-
-    // SOLUCIÓN: Usar fetch con mejor manejo de errores
-    const response = await fetch(fullUrl, {
-      method: 'GET',
-      headers: {
-        'Accept': format === 'excel' 
-          ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
-          : 'application/pdf',
-        'Content-Type': 'application/json'
-      },
-      //credentials: 'include' // Importante para cookies de autenticación
-    });
-
-    console.log('📨 Estado de respuesta:', response.status);
-    console.log('📨 Texto del estado:', response.statusText);
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('❌ Error del servidor:', errorText);
-      throw new Error(`Error ${response.status}: ${response.statusText}. Detalles: ${errorText}`);
-    }
-
-    // Verificar que la respuesta tenga contenido
-    const contentLength = response.headers.get('content-length');
-    console.log('📏 Tamaño del contenido:', contentLength);
-
-    // Obtener el blob de la respuesta
-    const blob = await response.blob();
-    
-    console.log('📦 Tamaño del blob:', blob.size);
-    console.log('📦 Tipo del blob:', blob.type);
-
-    // Verificar que el blob no esté vacío
-    if (blob.size === 0) {
-      throw new Error('El archivo recibido está vacío');
-    }
-
-    // Verificar el tipo de archivo
-    if (format === 'excel' && !blob.type.includes('spreadsheet')) {
-      console.warn('⚠️ El tipo MIME del archivo puede no ser correcto:', blob.type);
-    }
-
-    if (format === 'pdf' && !blob.type.includes('pdf')) {
-      console.warn('⚠️ El tipo MIME del archivo puede no ser correcto:', blob.type);
-    }
-
-    // Crear enlace de descarga
-    const urlBlob = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = urlBlob;
-    // Determinar la extensión correcta
-const extension = format === 'excel' ? 'xlsx' : format;
-link.setAttribute('download', `${filename}-${new Date().toISOString().split('T')[0]}.${extension}`);
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    
-    // Limpiar el objeto URL después de la descarga
-    setTimeout(() => {
-      window.URL.revokeObjectURL(urlBlob);
-    }, 100);
-
-    console.log('✅ Reporte descargado exitosamente');
-    alert(`Reporte ${getReportTypeName(reportType)} generado exitosamente`);
-    closeReportModal();
-  } catch (error) {
-    console.error(`❌ Error generando reporte ${reportType}:`, error);
-    
-    // Mensajes de error más específicos
-    if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
-      alert(`Error de conexión: No se pudo conectar al servidor. Verifica:\n\n1. Que el servidor esté ejecutándose\n2. Que la URL ${url} sea correcta\n3. Tu conexión a internet`);
-    } else {
-      alert(`Error al generar el reporte ${getReportTypeName(reportType)}: ${error.message}`);
-    }
-  } finally {
-    setGeneratingReport(null);
-  }
-};
+  };
 
   const getReportTypeName = (type) => {
     const names = {
@@ -291,6 +294,20 @@ link.setAttribute('download', `${filename}-${new Date().toISOString().split('T')
       'top-students': 'de Mejores Estudiantes'
     };
     return names[type] || 'Desconocido';
+  };
+
+  // Función para determinar qué formatos mostrar según el tipo de reporte
+  const getAvailableFormats = (reportType) => {
+    switch (reportType) {
+      case 'attendance':
+      case 'assignment-grades':
+        return ['excel']; // Solo Excel para estos reportes
+      case 'average-grades':
+      case 'top-students':
+        return ['excel', 'pdf']; // Excel y PDF para estos reportes
+      default:
+        return ['excel', 'pdf'];
+    }
   };
 
   const filteredAssistances = assistances
@@ -659,8 +676,44 @@ link.setAttribute('download', `${filename}-${new Date().toISOString().split('T')
                 </div>
               )}
 
+              {/* Selector de parcial para reportes de notas */}
+              {(selectedReportType === 'average-grades' || selectedReportType === 'top-students') && (
+                <div className="partial-selection-section">
+                  <p className="partial-instruction">Selecciona el parcial a incluir en el reporte:</p>
+                  <div className="partial-selector">
+                    <select
+                      value={selectedPartial}
+                      onChange={(e) => setSelectedPartial(e.target.value)}
+                      className="partial-select"
+                    >
+                      <option value="all">Todos los parciales (Promedio)</option>
+                      <option value="I P">Primer Parcial (I P)</option>
+                      <option value="II P">Segundo Parcial (II P)</option>
+                      <option value="III P">Tercer Parcial (III P)</option>
+                      <option value="IV P">Cuarto Parcial (IV P)</option>
+                    </select>
+                    <div className="partial-tooltip">
+                      <div className="partial-tooltip-icon">?</div>
+                      <div className="partial-tooltip-text">
+                        • "Todos los parciales": Promedio de todos los parciales<br/>
+                        • "Parcial específico": Suma total de ese parcial
+                      </div>
+                    </div>
+                  </div>
+                  <div className="partial-note">
+                    <small>
+                      {selectedPartial === 'all' 
+                        ? '※ Se calculará el promedio de todos los parciales disponibles'
+                        : '※ Se mostrará la suma total de las notas de este parcial'
+                      }
+                    </small>
+                  </div>
+                </div>
+              )}
+
               <p>Selecciona el formato de descarga:</p>
               <div className="format-options">
+                {/* Botón Excel - Siempre disponible */}
                 <button 
                   className={`format-btn ${generatingReport === 'excel' ? 'loading' : ''}`}
                   onClick={() => generateReport(selectedReportType, 'excel')}
@@ -685,29 +738,32 @@ link.setAttribute('download', `${filename}-${new Date().toISOString().split('T')
                   )}
                 </button>
                 
-                <button 
-                  className={`format-btn ${generatingReport === 'pdf' ? 'loading' : ''}`}
-                  onClick={() => generateReport(selectedReportType, 'pdf')}
-                  disabled={generatingReport}
-                >
-                  {generatingReport === 'pdf' ? (
-                    <>
-                      <div className="spinner small"></div>
-                      Generando PDF...
-                    </>
-                  ) : (
-                    <>
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="currentColor" strokeWidth="2"/>
-                        <polyline points="14,2 14,8 20,8" stroke="currentColor" strokeWidth="2"/>
-                        <path d="M16 13H8" stroke="currentColor" strokeWidth="2"/>
-                        <path d="M16 17H8" stroke="currentColor" strokeWidth="2"/>
-                        <path d="M10 9H8" stroke="currentColor" strokeWidth="2"/>
-                      </svg>
-                      Descargar PDF
-                    </>
-                  )}
-                </button>
+                {/* Botón PDF - Solo disponible para ciertos reportes */}
+                {getAvailableFormats(selectedReportType).includes('pdf') && (
+                  <button 
+                    className={`format-btn ${generatingReport === 'pdf' ? 'loading' : ''}`}
+                    onClick={() => generateReport(selectedReportType, 'pdf')}
+                    disabled={generatingReport}
+                  >
+                    {generatingReport === 'pdf' ? (
+                      <>
+                        <div className="spinner small"></div>
+                        Generando PDF...
+                      </>
+                    ) : (
+                      <>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="currentColor" strokeWidth="2"/>
+                          <polyline points="14,2 14,8 20,8" stroke="currentColor" strokeWidth="2"/>
+                          <path d="M16 13H8" stroke="currentColor" strokeWidth="2"/>
+                          <path d="M16 17H8" stroke="currentColor" strokeWidth="2"/>
+                          <path d="M10 9H8" stroke="currentColor" strokeWidth="2"/>
+                        </svg>
+                        Descargar PDF
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
             </div>
           </div>
