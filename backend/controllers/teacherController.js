@@ -18,6 +18,7 @@ import {
   getAvailableClasses,
   getTeachersForSelector,
   ChangeStatusTeacher,
+  getTeacherCompleteInfo,
 } from '../services/teachersServices.js'
 
 // Importar supabase para usar en getTeacherClassesByUserId
@@ -270,3 +271,41 @@ export const changeTeacherStatusController = async (req, res) => {
     res.status(500).json({ message: "Error interno del servidor" });
   }
 };
+
+
+// --- CONTROLADOR PARA OBTENER INFORMACIÓN COMPLETA DEL MAESTRO (ESTRUCTURADA) ---
+export async function getTeacherCompleteInfoController(req, res) {
+  try {
+    const { id } = req.params
+    
+    if (!id) {
+      return res.status(400).json({ 
+        success: false,
+        message: 'Teacher ID is required' 
+      })
+    }
+
+    const data = await getTeacherCompleteInfo(id)
+
+    if (!data) {
+      return res.status(404).json({ 
+        success: false,
+        message: 'Teacher not found' 
+      })
+    }
+
+    res.json({
+      success: true,
+      message: 'Datos completos del maestro obtenidos correctamente',
+      data: data
+    })
+
+  } catch (error) {
+    console.error('Error in getTeacherCompleteInfoController:', error)
+    res.status(500).json({ 
+      success: false,
+      message: 'Error al obtener los datos del maestro',
+      error: error.message 
+    })
+  }
+}

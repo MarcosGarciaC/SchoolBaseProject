@@ -985,3 +985,92 @@ export async function ChangeStatusTeacher(teacherid) {
     return { success: false, message: "Error interno del servidor" };
   }
 }
+
+// --- OBTENER INFORMACIÓN COMPLETA DEL MAESTRO USANDO LA FUNCIÓN POSTGRES (ESTRUCTURADA) ---
+export async function getTeacherCompleteInfo(teacherId) {
+  try {
+    // Llamar directamente a la función de PostgreSQL
+    const { data, error } = await supabase
+      .rpc('get_teacher_complete_info', { 
+        p_teacherid: teacherId 
+      })
+
+    if (error) {
+      console.error('Error en getTeacherCompleteInfo:', error)
+      throw error
+    }
+
+    // Si no se encontró el maestro
+    if (!data || data.length === 0) {
+      return null
+    }
+
+    // Procesar y estructurar los datos
+    const structuredData = structureTeacherCompleteInfo(data)
+    
+    return structuredData
+  } catch (error) {
+    console.error('Error en getTeacherCompleteInfo:', error)
+    throw error
+  }
+}
+
+// --- FUNCIÓN PARA ESTRUCTURAR LOS DATOS DEL MAESTRO ---
+function structureTeacherCompleteInfo(rawData) {
+  if (!rawData || rawData.length === 0) return null
+
+  const firstRow = rawData[0]
+  
+  // Información básica del maestro
+  const teacher = {
+    teacherid: firstRow.teacher_id,
+    first_name: firstRow.first_name?.trim() || '',
+    middle_name: firstRow.middle_name?.trim() || '',
+    last_name: firstRow.last_name?.trim() || '',
+    second_last_name: firstRow.second_last_name?.trim() || '',
+    gender: firstRow.gender,
+    phone_number: firstRow.phone_number?.trim() || '',
+    identification_card: firstRow.identification_card?.trim() || '',
+    major: firstRow.major?.trim() || '',
+    email_address: firstRow.email_address?.trim() || '',
+    photo: firstRow.photo?.trim() || '',
+    status: firstRow.teacher_status
+  }
+
+  // Información del usuario (si existe)
+  const user = firstRow.user_id ? {
+    userid: firstRow.user_id,
+    user_name: firstRow.user_name?.trim() || '',
+    user_type: firstRow.user_type?.trim() || ''
+  } : null
+
+  // Clases asignadas (procesar múltiples filas)
+  const assignedClasses = []
+  const uniqueClassIds = new Set()
+
+  rawData.forEach(row => {
+    // Solo procesar filas que tengan información de clases
+    if (row.level_classesid && !uniqueClassIds.has(row.level_classesid)) {
+      uniqueClassIds.add(row.level_classesid)
+      
+      assignedClasses.push({
+        teacher_classesid: row.class_assignment_id,
+        level_classesid: row.level_classesid,
+        class_name: row.class_name?.trim() || '',
+        class_description: row.class_description?.trim() || '',
+        school_level: {
+          school_levelid: row.school_levelid,
+          grade: row.grade?.trim() || '',
+          level: row.level?.trim() || '',
+          monthly_payment: row.monthly_payment
+        }
+      })
+    }
+  })
+
+  return {
+    teacher,
+    user,
+    assigned_classes: assignedClasses
+  }
+}

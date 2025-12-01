@@ -21,7 +21,8 @@ import {
   getAvailableSchoolLevelsController,
   getAvailableClassesController,
   getTeachersForSelectorController,
-  changeTeacherStatusController
+  changeTeacherStatusController,
+  getTeacherCompleteInfoController
 } from '../controllers/teacherController.js'
 
 const router = express.Router()
@@ -41,6 +42,9 @@ router.get('/selector', getTeachersForSelectorController);
 
 // --- CLASES DEL PROFESOR POR USER ID ---
 router.get('/user/:userId/classes', getTeacherClassesByUserId);
+
+// En tu archivo de rutas
+router.get('/complete-info/:id', getTeacherCompleteInfoController)
 
 // --- CRUD PRINCIPAL ---
 router.get('/', getTeachers);
