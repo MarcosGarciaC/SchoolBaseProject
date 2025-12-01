@@ -3,12 +3,19 @@ import { SchoolContext } from '../../context/SchoolContext';
 import './PaymentPage.css';
 
 const PaymentPage = () => {
-  const { debtors, fetchDebtors, activeStudents, fetchActiveStudents, addDebtor, payments, fetchPayments,
-    tuitions, fetchTuitions, schooLevels, fetchSchoolLevels, discounts, fetchDiscounts, addStudentTuition,
-    activeDebtorStudents, fetchActiveDebtorStudents
+  const { 
+    debtors, fetchDebtors, 
+    activeStudents, fetchActiveStudents, 
+    addDebtor, deleteDebtor, // ← Agrega deleteDebtor aquí
+    payments, fetchPayments,
+    tuitions, fetchTuitions, 
+    schooLevels, fetchSchoolLevels, 
+    discounts, fetchDiscounts, 
+    addStudentTuition,
+    activeDebtorStudents, fetchActiveDebtorStudents 
   } = useContext(SchoolContext);
 
-  // Estado de la tabla de deudores (ahora usando datos reales)
+  // Estado de la tabla de deudores
   const [deudores, setDeudores] = useState([]);
 
   // Estados para filtros y búsqueda
@@ -35,7 +42,7 @@ const PaymentPage = () => {
         aula: schoolLevel ? `${schoolLevel.grade} - ${schoolLevel.level}` : 'Sin aula',
         nivel: schoolLevel?.level || 'Sin nivel',
         grado: schoolLevel?.grade || 'Sin grado',
-        raw: s  // Guardamos el objeto completo
+        raw: s
       };
     })
     : [];
@@ -57,7 +64,7 @@ const PaymentPage = () => {
         aula: schoolLevel ? `${schoolLevel.grade} - ${schoolLevel.level}` : 'Sin aula',
         nivel: schoolLevel?.level || 'Sin nivel',
         grado: schoolLevel?.grade || 'Sin grado',
-        raw: s  // Guardamos el objeto completo
+        raw: s
       };
     })
     : [];
@@ -88,7 +95,7 @@ const PaymentPage = () => {
 
     const tuitionData = currentTuition.tuition;
     const valorNumerico = Number(value);
-    
+
     // Validación 1: No puede ser menor a cero
     if (valorNumerico < 0) {
       return { isValid: false, message: 'El valor no puede ser negativo' };
@@ -96,7 +103,7 @@ const PaymentPage = () => {
 
     // Validación 2: No puede exceder el techo máximo según el tipo
     let maximoPermitido = 0;
-    
+
     switch (name) {
       case 'matricula':
         maximoPermitido = tuitionData.tuition_fee || 0;
@@ -127,9 +134,9 @@ const PaymentPage = () => {
     }
 
     if (valorNumerico > maximoPermitido) {
-      return { 
-        isValid: false, 
-        message: `El valor no puede exceder $${maximoPermitido}` 
+      return {
+        isValid: false,
+        message: `El valor no puede exceder $${maximoPermitido}`
       };
     }
 
@@ -139,10 +146,10 @@ const PaymentPage = () => {
   // Función para obtener el valor máximo
   const getMaxValue = (campo, estudiante) => {
     if (!estudiante?.raw?.current_tuitions?.[0]?.tuition) return 0;
-    
+
     const tuitionData = estudiante.raw.current_tuitions[0].tuition;
-    
-    switch(campo) {
+
+    switch (campo) {
       case 'matricula': return tuitionData.tuition_fee || 0;
       case 'infraestructura': return tuitionData.forniture || 0;
       case 'tecnologia': return tuitionData.technology || 0;
@@ -228,10 +235,10 @@ const PaymentPage = () => {
   // Filtrar estudiantes basados en grado y búsqueda
   const estudiantesFiltrados = estudiantesDisponibles.filter(est => {
     const coincideGrado = !filtrosMatricula.grade || est.grado === filtrosMatricula.grade;
-    const coincideBusqueda = !filtrosMatricula.busquedaEstudiante || 
+    const coincideBusqueda = !filtrosMatricula.busquedaEstudiante ||
       est.nombre.toLowerCase().includes(filtrosMatricula.busquedaEstudiante.toLowerCase()) ||
       est.codigo.toLowerCase().includes(filtrosMatricula.busquedaEstudiante.toLowerCase());
-    
+
     return coincideGrado && coincideBusqueda;
   });
 
@@ -265,7 +272,7 @@ const PaymentPage = () => {
     const estudiante = estudiantesDisponiblesDeudor.find(est => String(est.tuitionId) === String(tuitionId));
     setEstudianteSeleccionado(estudiante || null);
     setNuevoDeudor({ ...nuevoDeudor, estudianteId: tuitionId });
-    
+
     // Limpiar errores cuando se cambia el estudiante
     setErroresValidacion({});
   };
@@ -273,17 +280,17 @@ const PaymentPage = () => {
   // Manejar cambios en inputs del modal de deudores con validación
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    
+
     // Validar el nuevo valor si hay estudiante seleccionado
     if (estudianteSeleccionado) {
       const validacion = validarInputDeudor(name, value, estudianteSeleccionado);
-      
+
       setErroresValidacion(prev => ({
         ...prev,
         [name]: validacion.message
       }));
     }
-    
+
     setNuevoDeudor({ ...nuevoDeudor, [name]: value });
   };
 
@@ -307,10 +314,10 @@ const PaymentPage = () => {
   const handleEstudianteMatriculaChange = (e) => {
     const studentId = e.target.value;
     const estudiante = estudiantesDisponibles.find(est => String(est.id) === String(studentId));
-    
-    setNuevaMatricula(prev => ({ 
-      ...prev, 
-      estudianteId: studentId 
+
+    setNuevaMatricula(prev => ({
+      ...prev,
+      estudianteId: studentId
     }));
 
     if (estudiante) {
@@ -328,7 +335,7 @@ const PaymentPage = () => {
     campos.forEach(campo => {
       const valor = nuevoDeudor[campo];
       const validacion = validarInputDeudor(campo, valor, estudianteSeleccionado);
-      
+
       if (!validacion.isValid) {
         hayErrores = true;
       }
@@ -352,7 +359,7 @@ const PaymentPage = () => {
     campos.forEach(campo => {
       const valor = nuevoDeudor[campo];
       const validacion = validarInputDeudor(campo, valor, estudianteSeleccionado);
-      
+
       if (!validacion.isValid) {
         errores[campo] = validacion.message;
         hayErrores = true;
@@ -415,7 +422,7 @@ const PaymentPage = () => {
       alert('Por favor selecciona un estudiante');
       return;
     }
-    
+
     if (!nuevaMatricula.tuitionId) {
       alert('Por favor selecciona un plan de matrícula (tuition).');
       return;
@@ -482,6 +489,26 @@ const PaymentPage = () => {
     });
   };
 
+  // Función para eliminar deudor con confirmación
+  const handleDeleteDebtor = async (debtorId, studentName) => {
+    if (!window.confirm(`¿Estás seguro de que deseas eliminar el registro de deudor de ${studentName}? Esta acción no se puede deshacer.`)) {
+      return;
+    }
+
+    try {
+      const result = await deleteDebtor(debtorId);
+      if (result && result.success) {
+        alert('Deudor eliminado exitosamente');
+        // No es necesario llamar a fetchDebtors() aquí porque ya lo hace deleteDebtor en el contexto
+      } else {
+        alert(result?.message || 'Error al eliminar deudor');
+      }
+    } catch (error) {
+      console.error('Error al eliminar deudor:', error);
+      alert('Error al eliminar deudor. Por favor intenta nuevamente.');
+    }
+  };
+
   // Verificar si hay errores en el formulario para deshabilitar botón
   const hayErroresFormulario = Object.values(erroresValidacion).some(error => error !== '');
 
@@ -499,13 +526,14 @@ const PaymentPage = () => {
 
           <div className="attendance-tools">
             <div className="report-load">
-              <button onClick={fetchDebtors} style={{display:'flex', alignContent:'center', alignItems:'center', justifyContent:'center',
-                background:'transparent'
+              <button onClick={fetchDebtors} style={{
+                display: 'flex', alignContent: 'center', alignItems: 'center', justifyContent: 'center',
+                background: 'transparent'
               }}>
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-arrow-clockwise" viewBox="0 0 16 16">
-                <path fillRule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2z" />
-                <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466" />
-              </svg></button>
+                  <path fillRule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2z" />
+                  <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466" />
+                </svg></button>
               <label>Seleccionar Aula:</label>
               <select
                 className="school-level-select"
@@ -578,18 +606,11 @@ const PaymentPage = () => {
                   </td>
                   <td>{formatearFecha(deudor.payday)}</td>
                   <td style={{ display: 'flex', gap: '8px' }}>
-                    <button className="send-reminder-btn" title="Enviar recordatorio">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                        <path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 1.59 2.498C8 14 8 13 8 12.5a4.5 4.5 0 0 1 5.026-4.47zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 0 0-.154-.154l-.338-.215 7.494-7.494 1.178-.471z" />
-                        <path d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m.5-5v1.5a.5.5 0 0 1-1 0V11a.5.5 0 0 1 1 0m0 3a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0" />
-                      </svg>
-                    </button>
-                    <button className="btn-action" title="Editar">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                        <path d="m13.498.795.149-.149a1.207 1.207 0 1 1 1.707 1.708l-.149.148a1.5 1.5 0 0 1-.059 2.059L4.854 14.854a.5.5 0 0 1-.233.131l-4 1a.5.5 0 0 1-.606-.606l1-4a.5.5 0 0 1 .131-.232l9.642-9.642a.5.5 0 0 0-.642.056L6.854 4.854a.5.5 0 1 1-.708-.708L9.44.854A1.5 1.5 0 0 1 11.5.796a1.5 1.5 0 0 1 1.998-.001m-.644.766a.5.5 0 0 0-.707 0L1.95 11.756l-.764 3.057 3.057-.764L14.44 3.854a.5.5 0 0 0 0-.708z" />
-                      </svg>
-                    </button>
-                    <button className="btn-action btn-delete" title="Eliminar">
+                    <button
+                      className="btn-action btn-delete"
+                      title="Eliminar deudor"
+                      onClick={() => handleDeleteDebtor(deudor.debtorid, deudor.studentName)}
+                    >
                       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
                         <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
                         <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />
@@ -636,7 +657,7 @@ const PaymentPage = () => {
                   )}
                   {!tieneDatosTuition && (
                     <small style={{ display: 'block', color: 'red', fontSize: '12px', marginTop: '5px' }}>
-                      ADVERTENCIA: No se encontraron datos de montos para esta matrícula. 
+                      ADVERTENCIA: No se encontraron datos de montos para esta matrícula.
                       Los inputs estarán deshabilitados.
                     </small>
                   )}
@@ -651,16 +672,16 @@ const PaymentPage = () => {
                       biblioteca: 'Biblioteca ($)',
                       seguro: 'Seguro Escolar ($)'
                     };
-                    
+
                     const maxValue = getMaxValue(campo, estudianteSeleccionado);
 
                     return (
                       <div className="form-group" key={campo}>
                         <label>{labelMap[campo]}</label>
-                        <input 
-                          type="number" 
-                          name={campo} 
-                          value={nuevoDeudor[campo]} 
+                        <input
+                          type="number"
+                          name={campo}
+                          value={nuevoDeudor[campo]}
                           onChange={handleInputChange}
                           placeholder={maxValue > 0 ? `Máx: $${maxValue}` : 'Sin datos disponibles'}
                           disabled={!estudianteSeleccionado || maxValue === 0}
@@ -681,7 +702,7 @@ const PaymentPage = () => {
                       </div>
                     );
                   })}
-                  
+
                   <div className="form-group">
                     <label>Fecha límite de pago</label>
                     <input
@@ -699,9 +720,9 @@ const PaymentPage = () => {
                 </div>
 
                 <div className="modal-actions">
-                  <button 
-                    onClick={guardarDeudor} 
-                    className="save-btn" 
+                  <button
+                    onClick={guardarDeudor}
+                    className="save-btn"
                     disabled={!estudianteSeleccionado || hayErroresFormulario || !tieneDatosTuition}
                   >
                     Guardar Deudor
@@ -723,8 +744,8 @@ const PaymentPage = () => {
               <button onClick={fetchPayments} style={{ display: 'flex' }}>
                 Cargar
               </button>
-              <button 
-                className="add-debtor-btn" 
+              <button
+                className="add-debtor-btn"
                 onClick={() => setModalMatriculaOpen(true)}
                 style={{ marginLeft: '10px' }}
               >
@@ -827,9 +848,9 @@ const PaymentPage = () => {
 
             <div className="form-group">
               <label>Seleccionar Estudiante</label>
-              <select 
-                name="estudiante" 
-                value={nuevaMatricula.estudianteId} 
+              <select
+                name="estudiante"
+                value={nuevaMatricula.estudianteId}
                 onChange={handleEstudianteMatriculaChange}
               >
                 <option value="">Seleccionar estudiante</option>
@@ -885,8 +906,8 @@ const PaymentPage = () => {
             )}
 
             <div className="modal-actions">
-              <button 
-                onClick={guardarMatricula} 
+              <button
+                onClick={guardarMatricula}
                 className="save-btn"
                 disabled={!nuevaMatricula.estudianteId || !nuevaMatricula.tuitionId || !nuevaMatricula.school_levelid}
               >

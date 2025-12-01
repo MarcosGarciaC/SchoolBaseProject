@@ -53,15 +53,15 @@ const WarningModal = ({ message, onClose }) => {
 
 const SchoolContextProvider = (prop) => {
   const url = import.meta.env.VITE_LOCAL_HOST_API_URL;
-  
+
   // Estado para manejar las advertencias
   const [warning, setWarning] = useState(null);
-  
+
   // Función para mostrar advertencias
   const showWarning = useCallback((errorMessage) => {
     console.warn('⚠️ Advertencia:', errorMessage);
     setWarning(errorMessage);
-    
+
     // Auto-cerrar después de 8 segundos
     setTimeout(() => {
       setWarning(null);
@@ -70,20 +70,20 @@ const SchoolContextProvider = (prop) => {
 
   // Función para manejar errores de manera consistente
   const handleError = useCallback((error, contextMessage, defaultReturnValue) => {
-    const errorMessage = error.response?.data?.message || 
-                        error.message || 
-                        `Error en ${contextMessage}`;
-    
+    const errorMessage = error.response?.data?.message ||
+      error.message ||
+      `Error en ${contextMessage}`;
+
     // Mostrar como advertencia en consola
     console.warn(`⚠️ Advertencia en ${contextMessage}:`, {
       mensaje: errorMessage,
       error: error,
       timestamp: new Date().toISOString()
     });
-    
+
     // Mostrar ventana emergente al usuario
     showWarning(`Estás haciendo algo mal en ${contextMessage}. Revisa lo que has hecho.`);
-    
+
     return defaultReturnValue;
   }, [showWarning]);
 
@@ -729,6 +729,36 @@ const SchoolContextProvider = (prop) => {
     }
   }, [url, fetchPayments, fetchDebtors, fetchActiveStudents, fetchMonthlyPayments, handleError]);
 
+
+  const deleteDebtor = useCallback(async (debtorId) => {
+    try {
+      // Confirmación de seguridad antes de eliminar
+      if (!window.confirm('¿Estás seguro de que deseas eliminar este deudor? Esta acción no se puede deshacer.')) {
+        return { success: false, message: 'Operación cancelada por el usuario' };
+      }
+
+      const response = await axios.delete(`${url}/api/debtors/${debtorId}`);
+
+      // Actualizar la lista de deudores después de eliminar
+      await fetchDebtors();
+
+      return response.data;
+    } catch (error) {
+      const errorMessage = error.response?.data?.message ||
+        error.message ||
+        'Error al eliminar deudor';
+
+      // Mostrar mensaje de error al usuario
+      alert(`Error al eliminar deudor: ${errorMessage}`);
+
+      console.error('Error al eliminar deudor:', error);
+      return {
+        success: false,
+        message: errorMessage
+      };
+    }
+  }, [url, fetchDebtors]);
+
   const contextValue = {
     genders,
     fetchGenders,
@@ -803,6 +833,7 @@ const SchoolContextProvider = (prop) => {
     monthlyPayments,
     fetchMonthlyPayments,
     addPayment,
+    deleteDebtor,
     // Exponer función para cerrar advertencia manualmente
     closeWarning: () => setWarning(null)
   };
@@ -812,11 +843,11 @@ const SchoolContextProvider = (prop) => {
       <SchoolContext.Provider value={contextValue}>
         {prop.children}
       </SchoolContext.Provider>
-      
+
       {/* Modal de advertencia */}
-      <WarningModal 
-        message={warning} 
-        onClose={() => setWarning(null)} 
+      <WarningModal
+        message={warning}
+        onClose={() => setWarning(null)}
       />
     </>
   );
