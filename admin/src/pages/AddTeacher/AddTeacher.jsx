@@ -5,11 +5,11 @@ import { SchoolContext } from '../../context/SchoolContext'
 
 const AddTeacher = () => {
   const {
-    addNewTeacherWithAssignments,
+    addNewTeacherWithAssignments, // ← Esta función ahora también creará el usuario
     schooLevels,
     fetchSchoolLevels,
     fetchTeachers,
-    fetchTeachersWithClasses
+    fetchTeacherClasses
   } = useContext(SchoolContext)
 
   const navigate = useNavigate()
@@ -28,16 +28,25 @@ const AddTeacher = () => {
     status: true
   })
 
+  // Estados para usuario
+  const [userCredentials, setUserCredentials] = useState({
+    createUserAccount: false, // Checkbox para crear cuenta
+    user_name: '',
+    password: '',
+    confirmPassword: '',
+    user_type: 'teacher'
+  })
+
   const [file, setFile] = useState(null)
   const [isLoading, setIsLoading] = useState(false)
   const [errors, setErrors] = useState({})
 
-  // Estados para ASIGNACIÓN DE CLASES (pueden ser de cualquier nivel)
-  const [classFilterLevel, setClassFilterLevel] = useState('') // Filtro para ver clases
-  const [selectedClassIds, setSelectedClassIds] = useState([]) // Clases seleccionadas
+  // Estados para ASIGNACIÓN DE CLASES
+  const [classFilterLevel, setClassFilterLevel] = useState('')
+  const [selectedClassIds, setSelectedClassIds] = useState([])
 
   // Estados para ASIGNACIÓN DE NIVEL COMO GUÍA
-  const [selectedHomeroomLevelId, setSelectedHomeroomLevelId] = useState('') // Solo un nivel como guía
+  const [selectedHomeroomLevelId, setSelectedHomeroomLevelId] = useState('')
 
   // Cargar niveles escolares al montar
   useEffect(() => {
@@ -54,7 +63,18 @@ const AddTeacher = () => {
     }
   }, [schooLevels]);
 
-  // Validation helpers (las mismas que en AddStudent)
+  // Auto-generar nombre de usuario basado en email
+  useEffect(() => {
+    if (teacher.email_address && !userCredentials.user_name) {
+      const username = teacher.email_address.split('@')[0];
+      setUserCredentials(prev => ({
+        ...prev,
+        user_name: username
+      }));
+    }
+  }, [teacher.email_address, userCredentials.user_name]);
+
+  // Validation helpers
   const hasAtLeastNVowelsAndConsonants = (name, minLen = 3, minVowels = 1, minConsonants = 2) => {
     if (!name || name.trim().length < minLen) return false;
     const s = name.toLowerCase().replace(/[^a-záéíóúüñ]/g, '');
@@ -65,14 +85,12 @@ const AddTeacher = () => {
 
   const validatePhone = (phone) => {
     if (!phone) return false;
-    // Formatos aceptados: +5057xxxxxxx, +5052xxxxxxx, 5055xxxxxxx
-    const re = /^(\+?505[257]\d{7})$/;
+    const re = /^(\+?505[2578]\d{7})$/;
     return re.test(phone.replace(/\s/g, ''));
   }
 
   const validateCedula = (ced) => {
     if (!ced) return false;
-    // Solo validar que tenga exactamente 16 caracteres
     return ced.length === 16;
   }
 
@@ -84,12 +102,15 @@ const AddTeacher = () => {
 
   const validateMajor = (major) => {
     if (!major) return false;
-    // Validar que la especialidad tenga al menos 5 caracteres y contenga letras
     return major.trim().length >= 5 && /[a-zA-Záéíóúüñ]/.test(major);
   }
 
+  const validatePassword = (password) => {
+    if (!password) return false;
+    return password.length >= 6;
+  }
+
   const precargarDatosPrueba = () => {
-    // Precargar datos del teacher
     setTeacher({
       first_name: 'María',
       middle_name: 'José',
@@ -103,16 +124,22 @@ const AddTeacher = () => {
       status: true
     });
 
-    // Precargar algunas clases seleccionadas (si hay clases disponibles)
+    // Habilitar creación de usuario en datos de prueba
+    setUserCredentials(prev => ({
+      ...prev,
+      createUserAccount: true,
+      user_name: 'maria.garcia',
+      password: 'password123',
+      confirmPassword: 'password123'
+    }));
+
     if (schooLevels.length > 0) {
       const todasLasClases = schooLevels.flatMap(level => level.level_classes);
       if (todasLasClases.length > 0) {
-        // Seleccionar las primeras 2 clases disponibles
         const clasesParaPrecargar = todasLasClases.slice(0, 2).map(cls => cls.level_classesid);
         setSelectedClassIds(clasesParaPrecargar);
       }
 
-      // Precargar un nivel como guía (si hay niveles disponibles sin teacher)
       const nivelesDisponibles = schooLevels.filter(level => !level.teacherid);
       if (nivelesDisponibles.length > 0) {
         setSelectedHomeroomLevelId(nivelesDisponibles[0].school_levelid.toString());
@@ -134,7 +161,7 @@ const AddTeacher = () => {
     ? allClasses.filter(cls => cls.level_id === Number(classFilterLevel))
     : allClasses
 
-  // Niveles disponibles para asignar como guía (sin teacher asignado)
+  // Niveles disponibles para asignar como guía
   const availableHomeroomLevels = schooLevels.filter(level => !level.teacherid)
 
   const handleFileChange = (e) => {
@@ -147,6 +174,13 @@ const AddTeacher = () => {
         ? prev.filter(id => id !== classId)
         : [...prev, classId]
     )
+  }
+
+  const handleUserCredentialsChange = (field, value) => {
+    setUserCredentials(prev => ({
+      ...prev,
+      [field]: value
+    }));
   }
 
   // Función para precargar datos manualmente
@@ -164,7 +198,15 @@ const AddTeacher = () => {
       status: true
     });
 
-    // Seleccionar algunas clases aleatorias
+    // Habilitar creación de usuario
+    setUserCredentials({
+      createUserAccount: true,
+      user_name: 'carlos.rodriguez',
+      password: 'password123',
+      confirmPassword: 'password123',
+      user_type: 'teacher'
+    });
+
     if (allClasses.length > 0) {
       const clasesAleatorias = allClasses
         .sort(() => 0.5 - Math.random())
@@ -173,7 +215,6 @@ const AddTeacher = () => {
       setSelectedClassIds(clasesAleatorias);
     }
 
-    // Seleccionar un nivel aleatorio como guía
     if (availableHomeroomLevels.length > 0) {
       const nivelAleatorio = availableHomeroomLevels[
         Math.floor(Math.random() * availableHomeroomLevels.length)
@@ -198,6 +239,13 @@ const AddTeacher = () => {
       email_address: '',
       status: true
     });
+    setUserCredentials({
+      createUserAccount: false,
+      user_name: '',
+      password: '',
+      confirmPassword: '',
+      user_type: 'teacher'
+    });
     setFile(null);
     setSelectedClassIds([]);
     setSelectedHomeroomLevelId('');
@@ -206,6 +254,7 @@ const AddTeacher = () => {
     alert('Formulario limpiado.');
   };
 
+  // NUEVA FUNCIÓN HANDLESUBMIT ACTUALIZADA
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (isLoading) return
@@ -213,7 +262,7 @@ const AddTeacher = () => {
     // Validaciones
     const newErrors = {};
 
-    // Validación de nombres (igual que en AddStudent)
+    // Validación de datos del teacher
     if (!hasAtLeastNVowelsAndConsonants(teacher.first_name)) {
       newErrors.first_name = 'Primer nombre inválido: mínimo 3 letras, 1 vocal y 2 consonantes.';
     }
@@ -221,39 +270,51 @@ const AddTeacher = () => {
       newErrors.last_name = 'Primer apellido inválido: mínimo 3 letras, 1 vocal y 2 consonantes.';
     }
 
-    // Validación de teléfono (si se proporciona)
     if (teacher.phone_number && !validatePhone(teacher.phone_number)) {
       newErrors.phone_number = 'Teléfono inválido. Ej: +5057xxxxxxx, +5052xxxxxxx, 5055xxxxxxx';
     }
 
-    // Validación de cédula (si se proporciona)
     if (teacher.identification_card && !validateCedula(teacher.identification_card)) {
       newErrors.identification_card = 'Cédula inválida: debe tener exactamente 16 caracteres.';
     }
 
-    // Validación de email
     if (!teacher.email_address) {
       newErrors.email_address = 'El correo electrónico es obligatorio.';
     } else if (!validateEmail(teacher.email_address)) {
       newErrors.email_address = 'Formato de correo electrónico inválido.';
     }
 
-    // Validación de especialidad
     if (!teacher.major) {
       newErrors.major = 'La especialidad/título es obligatoria.';
     } else if (!validateMajor(teacher.major)) {
       newErrors.major = 'Especialidad inválida: mínimo 5 caracteres y debe contener texto.';
     }
 
-    // Validación de asignaciones (al menos una clase o ser guía)
+    // Validación de asignaciones
     if (selectedClassIds.length === 0 && !selectedHomeroomLevelId) {
       newErrors.assignments = 'Debe asignar al menos una clase o designar como guía de nivel.';
+    }
+
+    // Validación de usuario (si se va a crear cuenta)
+    if (userCredentials.createUserAccount) {
+      if (!userCredentials.user_name.trim()) {
+        newErrors.user_name = 'El nombre de usuario es requerido.';
+      }
+      
+      if (!userCredentials.password) {
+        newErrors.password = 'La contraseña es requerida.';
+      } else if (!validatePassword(userCredentials.password)) {
+        newErrors.password = 'La contraseña debe tener al menos 6 caracteres.';
+      }
+      
+      if (userCredentials.password !== userCredentials.confirmPassword) {
+        newErrors.confirmPassword = 'Las contraseñas no coinciden.';
+      }
     }
 
     // Si hay errores, detener el envío
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-      setIsLoading(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -261,6 +322,7 @@ const AddTeacher = () => {
     setIsLoading(true)
 
     try {
+      // 1. Preparar datos del teacher
       const teacherData = {
         first_name: teacher.first_name.trim(),
         middle_name: teacher.middle_name.trim(),
@@ -274,43 +336,79 @@ const AddTeacher = () => {
         status: teacher.status
       }
 
-      // DEBUG: Mostrar datos que se enviarán
-      console.log('📤 Datos a enviar:', {
-        teacher: teacherData,
-        homeroomLevelId: selectedHomeroomLevelId,
+      // 2. Preparar datos del usuario si está habilitado
+      const userData = userCredentials.createUserAccount ? {
+        user_name: userCredentials.user_name.trim(),
+        password: userCredentials.password,
+        user_type: userCredentials.user_type || 'teacher'
+      } : null;
+
+      console.log('📤 Enviando datos completos al backend:', {
+        teacherData,
+        schoolLevelId: selectedHomeroomLevelId ? Number(selectedHomeroomLevelId) : null,
         levelClassIds: selectedClassIds,
-        file: file ? file.name : 'No file'
+        userData: userData ? { ...userData, password: '***' } : null,
+        hasFile: !!file
       });
 
-      await addNewTeacherWithAssignments({
+      // 3. Llamar a la función actualizada del contexto
+      // Ahora addNewTeacherWithAssignments también acepta el parámetro user
+      const response = await addNewTeacherWithAssignments({
         teacher: teacherData,
         file,
-        schoolLevelId: selectedHomeroomLevelId ? Number(selectedHomeroomLevelId) : null,
-        levelClassIds: selectedClassIds
-      })
+        homeroomLevelId: selectedHomeroomLevelId ? Number(selectedHomeroomLevelId) : null,
+        levelClassIds: selectedClassIds,
+        user: userData  // ← NUEVO: pasar datos del usuario aquí
+      });
 
-      // Refrescar listas
+      console.log('✅ Respuesta del backend:', response);
+
+      // 4. Refrescar listas
       await Promise.all([
         fetchTeachers(),
-        fetchTeachersWithClasses?.()
-      ])
+        fetchTeacherClasses?.()
+      ]);
 
-      alert('Maestro agregado exitosamente con sus asignaciones')
-      navigate('/teachers')
+      // 5. Mostrar mensaje de éxito basado en la respuesta
+      let successMessage = '✅ Maestro agregado exitosamente';
+      if (userData) {
+        successMessage += ' con cuenta de usuario creada';
+        
+        // Mostrar detalles del usuario creado si están en la respuesta
+        if (response.user) {
+          successMessage += `\nUsuario: ${response.user.user_name}`;
+        }
+      }
+      
+      alert(successMessage);
+      navigate('/teachers');
+
     } catch (error) {
-      console.error('Error al agregar maestro:', error)
-      alert(
-        error.response?.data?.message ||
-        error.message ||
-        'Error al registrar el maestro'
-      )
+      console.error('❌ Error al agregar maestro:', error);
+      
+      // Manejo de errores más detallado
+      let errorMessage = 'Error al registrar el maestro';
+      
+      if (error.response?.data?.message) {
+        errorMessage = error.response.data.message;
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      // Si es error de validación, mostrar detalles
+      if (error.response?.data?.errors) {
+        const validationErrors = error.response.data.errors;
+        errorMessage += `\n\nErrores de validación:\n${Object.values(validationErrors).join('\n')}`;
+      }
+      
+      alert(errorMessage);
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
   }
 
   const handleCancel = () => {
-    navigate('/teachers')
+    navigate('/teachers');
   }
 
   return (
@@ -503,7 +601,88 @@ const AddTeacher = () => {
           </label>
         </section>
 
-        {/* === ASIGNACIÓN DE CLASES (pueden ser de cualquier nivel) === */}
+        {/* === INFORMACIÓN DE USUARIO === */}
+        <section className="card">
+          <h2>Cuenta de Usuario</h2>
+          <p className="section-description">
+            Crear una cuenta de usuario para que el maestro pueda acceder al sistema
+          </p>
+
+          <label className="toggle">
+            <input
+              type="checkbox"
+              checked={userCredentials.createUserAccount}
+              onChange={(e) => handleUserCredentialsChange('createUserAccount', e.target.checked)}
+              disabled={isLoading}
+            />
+            <span>Crear cuenta de usuario</span>
+          </label>
+
+          {userCredentials.createUserAccount && (
+            <>
+              <label>
+                <span>Nombre de Usuario *</span>
+                <input
+                  type="text"
+                  value={userCredentials.user_name}
+                  onChange={(e) => handleUserCredentialsChange('user_name', e.target.value)}
+                  disabled={isLoading}
+                  placeholder="Ej: maria.garcia"
+                  className={errors.user_name ? 'error' : ''}
+                />
+                {errors.user_name && <small className="error">{errors.user_name}</small>}
+                <small className="field-info">
+                  Se sugiere usar el email sin el dominio o un nombre fácil de recordar
+                </small>
+              </label>
+
+              <div className="row two-cols">
+                <label>
+                  <span>Contraseña *</span>
+                  <input
+                    type="password"
+                    value={userCredentials.password}
+                    onChange={(e) => handleUserCredentialsChange('password', e.target.value)}
+                    disabled={isLoading}
+                    placeholder="Mínimo 6 caracteres"
+                    className={errors.password ? 'error' : ''}
+                  />
+                  {errors.password && <small className="error">{errors.password}</small>}
+                </label>
+
+                <label>
+                  <span>Confirmar Contraseña *</span>
+                  <input
+                    type="password"
+                    value={userCredentials.confirmPassword}
+                    onChange={(e) => handleUserCredentialsChange('confirmPassword', e.target.value)}
+                    disabled={isLoading}
+                    placeholder="Repite la contraseña"
+                    className={errors.confirmPassword ? 'error' : ''}
+                  />
+                  {errors.confirmPassword && <small className="error">{errors.confirmPassword}</small>}
+                </label>
+              </div>
+
+              <label>
+                <span>Tipo de Usuario</span>
+                <select
+                  value={userCredentials.user_type}
+                  onChange={(e) => handleUserCredentialsChange('user_type', e.target.value)}
+                  disabled={isLoading}
+                >
+                  <option value="teacher">Maestro</option>
+                  <option value="admin">Administrador</option>
+                </select>
+                <small className="field-info">
+                  La cuenta se asociará automáticamente al maestro creado
+                </small>
+              </label>
+            </>
+          )}
+        </section>
+
+        {/* === ASIGNACIÓN DE CLASES === */}
         <section className="card">
           <h2>Asignación de Clases</h2>
           <p className="section-description">

@@ -18,8 +18,96 @@ const UpdateTeacher = () => {
   const [isEditing, setIsEditing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState({ type: '', text: '' })
+  const [errors, setErrors] = useState({})
   
   const photoInputRef = useRef(null)
+
+  // VALIDACIONES COPIADAS DE UpdateStudent
+  const hasAtLeastNVowelsAndConsonants = (name, minLen = 3, minVowels = 1, minConsonants = 2) => {
+    if (!name || name.trim().length < minLen) return false;
+    const s = name.toLowerCase().replace(/[^a-záéíóúüñ]/g, '');
+    const vowels = (s.match(/[aeiouáéíóúü]/g) || []).length;
+    const consonants = (s.match(/[bcdfghjklmnpqrstvwxyzñ]/g) || []).length;
+    return vowels >= minVowels && consonants >= minConsonants;
+  }
+
+  const validatePhone = (phone) => {
+    if (!phone) return false;
+    // Formatos aceptados: +5057xxxxxxx, +5052xxxxxxx, 5055xxxxxxx
+    const re = /^(\+?505[2578]\d{7})$/;
+    return re.test(phone.replace(/\s/g, ''));
+  }
+
+  const validateDOB = (dob) => {
+    if (!dob) return false;
+    const birth = new Date(dob);
+    if (isNaN(birth)) return false;
+    const today = new Date();
+    let age = today.getFullYear() - birth.getFullYear();
+    const m = today.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
+      age--;
+    }
+    return age >= 3 && age <= 30;
+  }
+
+  const validateCedula = (ced) => {
+    if (!ced) return false;
+    // Solo validar que tenga exactamente 16 caracteres
+    return ced.length === 16;
+  }
+
+  const validateEmail = (email) => {
+    if (!email) return false;
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
+  }
+
+  const validatePassword = (pw) => {
+    if (!pw) return false;
+    // min 8 chars, at least 1 upper, 1 lower, 1 digit, 1 special
+    const re = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+    return re.test(pw);
+  }
+
+  const validateForm = () => {
+    const newErrors = {};
+
+    // Validación de nombres del maestro (solo si están llenos)
+    if (teacher.first_name && !hasAtLeastNVowelsAndConsonants(teacher.first_name)) {
+      newErrors.first_name = 'Primer nombre inválido: mínimo 3 letras, 1 vocal y 2 consonantes.';
+    }
+    if (teacher.last_name && !hasAtLeastNVowelsAndConsonants(teacher.last_name)) {
+      newErrors.last_name = 'Primer apellido inválido: mínimo 3 letras, 1 vocal y 2 consonantes.';
+    }
+
+    // Validación de email
+    if (teacher.email_address && !validateEmail(teacher.email_address)) {
+      newErrors.email_address = 'Email inválido.';
+    }
+
+    // Validación de teléfono
+    if (teacher.phone_number && !validatePhone(teacher.phone_number)) {
+      newErrors.phone_number = 'Teléfono inválido. Ej: +5057xxxxxxx, +5052xxxxxxx, 5055xxxxxxx';
+    }
+
+    // Validación de cédula
+    if (teacher.identification_card && !validateCedula(teacher.identification_card)) {
+      newErrors.identification_card = 'Cédula inválida: debe tener exactamente 16 caracteres.';
+    }
+
+    // Validación de email del usuario
+    if (teacher.user_name && !validateEmail(teacher.user_name)) {
+      newErrors.user_name = 'El nombre de usuario debe tener formato de correo válido.';
+    }
+
+    // Validación de contraseña (solo si se está cambiando)
+    if (teacher.new_password && !validatePassword(teacher.new_password)) {
+      newErrors.new_password = 'Contraseña insegura: mínimo 8 caracteres, incluir mayúscula, minúscula, número y símbolo.';
+    }
+
+    return newErrors;
+  }
 
   // Load teacher complete info on mount / when teacherId changes
   useEffect(() => {
@@ -83,6 +171,10 @@ const UpdateTeacher = () => {
       ...prev,
       [name]: type === 'checkbox' ? checked : value
     }))
+    // Limpiar error específico cuando el usuario empieza a escribir
+    if (errors[name]) {
+      setErrors(prev => ({ ...prev, [name]: '' }))
+    }
   }
 
   const handlePhotoChange = (e) => {
@@ -102,103 +194,113 @@ const UpdateTeacher = () => {
     photoInputRef.current.click()
   }
 
-const handleSave = async () => {
-  if (!teacher) return
+  const handleSave = async () => {
+    if (!teacher) return
 
-  setSaving(true)
-  setMessage({ type: '', text: '' })
-
-  try {
-    // 1. Validaciones
-    const errors = []
-    
-    if (!teacher.first_name?.trim()) errors.push('Primer nombre es requerido')
-    if (!teacher.last_name?.trim()) errors.push('Primer apellido es requerido')
-    if (!teacher.email_address?.trim()) errors.push('Email es requerido')
-    if (!teacher.phone_number?.trim()) errors.push('Teléfono es requerido')
-    
-    if (errors.length > 0) {
-      throw new Error(errors.join(', '))
+    // Validar formulario
+    const formErrors = validateForm();
+    if (Object.keys(formErrors).length > 0) {
+      setErrors(formErrors);
+      setMessage({ type: 'error', text: 'Por favor corrige los errores en el formulario' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
     }
 
-    // 2. Preparar datos del teacher
-    const teacherPayload = {
-      first_name: teacher.first_name.trim(),
-      middle_name: teacher.middle_name?.trim() || '',
-      last_name: teacher.last_name.trim(),
-      second_last_name: teacher.second_last_name?.trim() || '',
-      gender: teacher.gender,
-      phone_number: teacher.phone_number.trim(),
-      identification_card: teacher.identification_card?.trim() || '',
-      major: teacher.major?.trim() || '',
-      email_address: teacher.email_address.trim(),
-      status: teacher.teacher_status
-    }
+    setSaving(true)
+    setMessage({ type: '', text: '' })
 
-    // 3. Preparar datos del usuario (si existe)
-    let userUpdatePromise = Promise.resolve(null)
-    if (teacher.user_id) {
-      const userUpdates = {
-        user_name: teacher.user_name?.trim() || '',
-        user_type: teacher.user_type || 'teacher'
+    try {
+      // 1. Validaciones básicas
+      const errors = []
+      
+      if (!teacher.first_name?.trim()) errors.push('Primer nombre es requerido')
+      if (!teacher.last_name?.trim()) errors.push('Primer apellido es requerido')
+      if (!teacher.email_address?.trim()) errors.push('Email es requerido')
+      if (!teacher.phone_number?.trim()) errors.push('Teléfono es requerido')
+      
+      if (errors.length > 0) {
+        throw new Error(errors.join(', '))
       }
 
-      // Validar nombre de usuario si se está actualizando
-      if (userUpdates.user_name === '') {
-        throw new Error('El nombre de usuario es requerido')
+      // 2. Preparar datos del teacher
+      const teacherPayload = {
+        first_name: teacher.first_name.trim(),
+        middle_name: teacher.middle_name?.trim() || '',
+        last_name: teacher.last_name.trim(),
+        second_last_name: teacher.second_last_name?.trim() || '',
+        gender: teacher.gender,
+        phone_number: teacher.phone_number.trim(),
+        identification_card: teacher.identification_card?.trim() || '',
+        major: teacher.major?.trim() || '',
+        email_address: teacher.email_address.trim(),
+        status: teacher.teacher_status
       }
 
-      // Solo incluir password si se proporcionó uno nuevo
-      if (teacher.new_password && teacher.new_password.trim() !== '') {
-        if (teacher.new_password.trim().length < 6) {
-          throw new Error('La contraseña debe tener al menos 6 caracteres')
+      // 3. Preparar datos del usuario (si existe)
+      let userUpdatePromise = Promise.resolve(null)
+      if (teacher.user_id) {
+        const userUpdates = {
+          user_name: teacher.user_name?.trim() || '',
+          user_type: teacher.user_type || 'teacher'
         }
-        userUpdates.password = teacher.new_password.trim()
+
+        // Validar nombre de usuario si se está actualizando
+        if (userUpdates.user_name === '') {
+          throw new Error('El nombre de usuario es requerido')
+        }
+
+        // Solo incluir password si se proporcionó uno nuevo
+        if (teacher.new_password && teacher.new_password.trim() !== '') {
+          if (teacher.new_password.trim().length < 6) {
+            throw new Error('La contraseña debe tener al menos 6 caracteres')
+          }
+          userUpdates.password = teacher.new_password.trim()
+        }
+
+        // Crear la promesa de actualización del usuario
+        userUpdatePromise = updateUserById(teacher.user_id, userUpdates)
       }
 
-      // Crear la promesa de actualización del usuario
-      userUpdatePromise = updateUserById(teacher.user_id, userUpdates)
+      // 4. Ejecutar actualizaciones en paralelo
+      const teacherFile = teacher.photoFile || null
+      const [teacherResponse, userResponse] = await Promise.all([
+        updateTeacherById(teacher.teacher_id, teacherPayload, teacherFile),
+        userUpdatePromise
+      ])
+
+      // 5. Verificar resultados
+      console.log('Teacher actualizado:', teacherResponse)
+      if (teacher.user_id) {
+        console.log('Usuario actualizado:', userResponse)
+      }
+
+      // 6. Recargar datos actualizados
+      await fetchTeacherCompleteInfo(teacherId)
+
+      setMessage({ 
+        type: 'success', 
+        text: teacher.user_id 
+          ? 'Maestro y usuario actualizados exitosamente' 
+          : 'Maestro actualizado exitosamente (sin cuenta de usuario)'
+      })
+      
+      // Salir del modo edición después de 2 segundos
+      setTimeout(() => {
+        setIsEditing(false)
+        setMessage({ type: '', text: '' })
+        setErrors({})
+      }, 2000)
+
+    } catch (error) {
+      console.error('Error actualizando maestro:', error)
+      setMessage({ 
+        type: 'error', 
+        text: error.message || error.response?.data?.message || 'Error al actualizar el maestro' 
+      })
+    } finally {
+      setSaving(false)
     }
-
-    // 4. Ejecutar actualizaciones en paralelo (o secuencial si prefieres)
-    const teacherFile = teacher.photoFile || null
-    const [teacherResponse, userResponse] = await Promise.all([
-      updateTeacherById(teacher.teacher_id, teacherPayload, teacherFile),
-      userUpdatePromise
-    ])
-
-    // 5. Verificar resultados
-    console.log('Teacher actualizado:', teacherResponse)
-    if (teacher.user_id) {
-      console.log('Usuario actualizado:', userResponse)
-    }
-
-    // 6. Recargar datos actualizados
-    await fetchTeacherCompleteInfo(teacherId)
-
-    setMessage({ 
-      type: 'success', 
-      text: teacher.user_id 
-        ? 'Maestro y usuario actualizados exitosamente' 
-        : 'Maestro actualizado exitosamente (sin cuenta de usuario)'
-    })
-    
-    // Salir del modo edición después de 2 segundos
-    setTimeout(() => {
-      setIsEditing(false)
-      setMessage({ type: '', text: '' })
-    }, 2000)
-
-  } catch (error) {
-    console.error('Error actualizando maestro:', error)
-    setMessage({ 
-      type: 'error', 
-      text: error.message || error.response?.data?.message || 'Error al actualizar el maestro' 
-    })
-  } finally {
-    setSaving(false)
   }
-}
 
   const handleCancel = () => {
     // Recargar datos originales desde el servidor
@@ -207,6 +309,7 @@ const handleSave = async () => {
     }
     setIsEditing(false)
     setMessage({ type: '', text: '' })
+    setErrors({})
   }
 
   if (loading) {
@@ -277,14 +380,16 @@ const handleSave = async () => {
 
           <div className="form-grid">
             <div className="form-group">
-              <label>Primer Nombre</label>
+              <label>Primer Nombre *</label>
               <input
                 type="text"
                 name="first_name"
                 value={teacher.first_name}
                 onChange={handleInputChange}
                 disabled={!isEditing || saving}
+                className={errors.first_name ? 'error' : ''}
               />
+              {errors.first_name && <small className="error-text">{errors.first_name}</small>}
             </div>
 
             <div className="form-group">
@@ -299,14 +404,16 @@ const handleSave = async () => {
             </div>
 
             <div className="form-group">
-              <label>Primer Apellido</label>
+              <label>Primer Apellido *</label>
               <input
                 type="text"
                 name="last_name"
                 value={teacher.last_name}
                 onChange={handleInputChange}
                 disabled={!isEditing || saving}
+                className={errors.last_name ? 'error' : ''}
               />
+              {errors.last_name && <small className="error-text">{errors.last_name}</small>}
             </div>
 
             <div className="form-group">
@@ -340,7 +447,7 @@ const handleSave = async () => {
           <h2>Información de Contacto</h2>
           <div className="form-grid">
             <div className="form-group">
-              <label>Teléfono</label>
+              <label>Teléfono *</label>
               <input
                 type="tel"
                 name="phone_number"
@@ -349,11 +456,13 @@ const handleSave = async () => {
                 disabled={!isEditing || saving}
                 pattern="^\+505[7852][0-9]{7}$"
                 placeholder="+505XXXXXXXX"
+                className={errors.phone_number ? 'error' : ''}
               />
+              {errors.phone_number && <small className="error-text">{errors.phone_number}</small>}
             </div>
 
             <div className="form-group">
-              <label>Email</label>
+              <label>Email *</label>
               <input
                 type="email"
                 name="email_address"
@@ -361,7 +470,9 @@ const handleSave = async () => {
                 onChange={handleInputChange}
                 disabled={!isEditing || saving}
                 placeholder="ejemplo@colegio.edu"
+                className={errors.email_address ? 'error' : ''}
               />
+              {errors.email_address && <small className="error-text">{errors.email_address}</small>}
             </div>
           </div>
         </div>
@@ -378,7 +489,9 @@ const handleSave = async () => {
                 value={teacher.identification_card}
                 onChange={handleInputChange}
                 disabled={!isEditing || saving}
+                className={errors.identification_card ? 'error' : ''}
               />
+              {errors.identification_card && <small className="error-text">{errors.identification_card}</small>}
             </div>
 
             <div className="form-group">
@@ -420,7 +533,9 @@ const handleSave = async () => {
                 value={teacher.user_name || ''}
                 onChange={handleInputChange}
                 disabled={!isEditing || saving}
+                className={errors.user_name ? 'error' : ''}
               />
+              {errors.user_name && <small className="error-text">{errors.user_name}</small>}
             </div>
             
             <div className="form-group">
@@ -432,7 +547,12 @@ const handleSave = async () => {
                 onChange={handleInputChange}
                 disabled={!isEditing || saving}
                 placeholder="Dejar vacío para no cambiar"
+                className={errors.new_password ? 'error' : ''}
               />
+              {errors.new_password && <small className="error-text">{errors.new_password}</small>}
+              {!errors.new_password && teacher.new_password && (
+                <small className="success-text">✓ Contraseña segura</small>
+              )}
               <small className="password-hint">
                 Solo llenar si desea cambiar la contraseña
               </small>

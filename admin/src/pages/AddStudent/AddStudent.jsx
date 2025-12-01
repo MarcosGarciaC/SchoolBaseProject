@@ -210,7 +210,7 @@ const AddStudent = () => {
   const validatePhone = (phone) => {
     if (!phone) return false;
     // Formatos aceptados: +5057xxxxxxx, +5052xxxxxxx, 5055xxxxxxx
-    const re = /^(\+?505[257]\d{7})$/;
+    const re = /^(\+?505[2578]\d{7})$/;
     return re.test(phone.replace(/\s/g, ''));
   }
 

@@ -1,0 +1,478 @@
+/* MonthlyPayments.css - Actualizado */
+.monthly-payments-section {
+  margin-top: 20px;
+  background-color: #fff;
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+.monthly-payments-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.monthly-payments-header h2 {
+  margin: 0;
+  color: #2c3e50;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.attendance-tools {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.report-load {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.report-load label {
+  font-size: 14px;
+  color: #666;
+  white-space: nowrap;
+}
+
+.filter-select {
+  padding: 8px 12px;
+  border: 1px solid #D1D1D1;
+  border-radius: 8px;
+  font-size: 14px;
+  background-color: white;
+  color: #333;
+  min-width: 120px;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.filter-select:focus {
+  outline: none;
+  border-color: #3498db;
+}
+
+
+.search-box_tb:focus {
+  outline: none;
+  border-color: #3498db;
+}
+
+.search-wrapper_tb svg {
+  position: absolute;
+  left: 10px;
+  pointer-events: none;
+}
+
+/* Botones */
+.refresh-btn {
+  display: flex;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+  transition: background-color 0.2s ease;
+}
+
+.refresh-btn:hover {
+  background-color: #f0f0f0;
+}
+
+.add-payment-btn {
+  background-color: #27ae60;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.add-payment-btn:hover {
+  background-color: #219653;
+}
+
+/* Estilos de la tabla */
+.monthly-payments-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  border: 0.1px solid #D1D1D1;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.monthly-payments-table thead {
+  background-color: #EDF9FD;
+}
+
+.monthly-payments-table th {
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid #D1D1D1;
+  color: #333;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.monthly-payments-table td {
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  color: #666;
+  font-weight: 400;
+  font-size: 14px;
+}
+
+.monthly-payments-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.monthly-payments-table tbody tr:hover {
+  background-color: #f9f9f9;
+}
+
+/* Estilos específicos para columnas */
+.mined-code {
+  color: #2c3e50;
+  font-weight: 500;
+  font-family: monospace;
+  background-color: #f8f9fa;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.enrollment-year {
+  text-align: center;
+  color: #333;
+  font-weight: 500;
+}
+
+.tuition-id {
+  color: #7f8c8d;
+  font-family: monospace;
+}
+
+.payment-date {
+  color: #333;
+  white-space: nowrap;
+}
+
+.payment-amount {
+  color: #27ae60;
+  font-weight: 600;
+}
+
+.payment-months {
+  color: #555;
+  max-width: 150px;
+  line-height: 1.4;
+}
+
+/* Badges de estado */
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  min-width: 90px;
+}
+
+.status-completed {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.status-pending {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.status-overdue {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+/* Resumen y leyenda */
+.table-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #eee;
+  font-size: 13px;
+  color: #777;
+}
+
+.status-legend {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.legend-title {
+  font-weight: 500;
+  color: #555;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-color {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.legend-color.completed {
+  background-color: #28a745;
+}
+
+.legend-color.pending {
+  background-color: #ffc107;
+}
+
+.legend-color.overdue {
+  background-color: #dc3545;
+}
+
+/* Modal styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+  width: 90%;
+  max-width: 800px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.modal-content h3 {
+  margin-top: 0;
+  color: #2c3e50;
+  font-size: 22px;
+  margin-bottom: 20px;
+}
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #34495e;
+  font-size: 14px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: border 0.3s;
+  background-color: white;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  margin: 20px 0;
+}
+
+.form-grid .form-group {
+  margin-bottom: 0;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.save-btn {
+  background-color: #27ae60;
+  color: white;
+  padding: 10px 24px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: background-color 0.2s ease;
+}
+
+.save-btn:hover {
+  background-color: #219653;
+}
+
+.save-btn:disabled {
+  background-color: #95a5a6;
+  cursor: not-allowed;
+}
+
+.cancel-btn {
+  background-color: #95a5a6;
+  color: white;
+  padding: 10px 24px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.2s ease;
+}
+
+.cancel-btn:hover {
+  background-color: #7f8c8d;
+}
+
+/* Estilos responsive */
+@media (max-width: 1024px) {
+  .monthly-payments-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .attendance-tools {
+    justify-content: space-between;
+  }
+  
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .monthly-payments-section {
+    padding: 15px;
+  }
+  
+  .attendance-tools {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  
+  .report-load {
+    justify-content: space-between;
+    width: 100%;
+  }
+  
+  .search-box_tb {
+    width: 100%;
+  }
+  
+  .monthly-payments-table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  
+  .table-summary {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  
+  .status-legend {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  
+  .modal-content {
+    padding: 20px;
+    max-width: 95%;
+  }
+}
+
+@media (max-width: 480px) {
+  .report-load {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .filter-select {
+    width: 100%;
+    min-width: auto;
+  }
+  
+  .monthly-payments-table th,
+  .monthly-payments-table td {
+    padding: 8px 6px;
+    font-size: 13px;
+  }
+  
+  .status-badge {
+    min-width: 80px;
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+  
+  .add-payment-btn {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  
+  .modal-actions {
+    flex-direction: column;
+  }
+  
+  .save-btn, .cancel-btn {
+    width: 100%;
+  }
+}

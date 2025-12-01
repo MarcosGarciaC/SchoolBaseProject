@@ -71,7 +71,7 @@ export async function getStudentsWhoOweMonth(month, year) {
     .lte("payment_date", endDate)
     .not("payment_amount", "is", null)
     .gt("payment_amount", 0)
-    .eq("status", "completo"); // ✅ opcional, solo pagos completados
+    .eq("status", "completo"); // opcional, solo pagos completados
 
   if (payError) throw payError;
 
@@ -203,4 +203,57 @@ export async function getPayersByMonthAndYear(month, year) {
     month: monthNames[monthNum - 1],
     year: yearNum,
   }));
+}
+
+// Nueva función para el reporte de pagos
+export async function getPaymentsReport() {
+  const { data, error } = await supabase
+    .from('payments')
+    .select(`
+      paymentid,
+      payment_date,
+      payment_amount,
+      status,
+      months,
+      student_tuitions!inner (
+        tuition_date,
+        school_levelid,
+        school_levels (
+          grade,
+          level
+        ),
+        students!inner (
+          studentid,
+          first_name,
+          middle_name,
+          last_name,
+          code_MINED,
+          status
+        )
+      )
+    `)
+    .gt('payment_amount', 0)
+    .eq('student_tuitions.students.status', true)
+    .order('payment_date', { ascending: false });
+
+  if (error) throw error;
+
+  // Procesar los datos para matching the SQL format
+  return data.map((p) => {
+    const s = p.student_tuitions?.students || {};
+    const st = p.student_tuitions || {};
+    const sl = p.student_tuitions?.school_levels || {};
+
+    return {
+      Estudiante: `${s.first_name ? s.first_name.charAt(0).toUpperCase() + s.first_name.slice(1).toLowerCase() : ''} ${s.middle_name ? (s.middle_name.charAt(0).toUpperCase() + s.middle_name.slice(1).toLowerCase()) : ''} ${s.last_name ? s.last_name.charAt(0).toUpperCase() + s.last_name.slice(1).toLowerCase() : ''}`.trim(),
+      "Código MINED": s.code_MINED,
+      "Año Matrícula": st.tuition_date ? new Date(st.tuition_date).getFullYear().toString() : '',
+      "Fecha de Pago": p.payment_date ? new Date(p.payment_date).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '',
+      Monto: p.payment_amount ? Math.round(p.payment_amount * 100) / 100 : 0,
+      Estado: p.status === true ? '✅ Pagado' : p.status === false ? '⏳ Pendiente' : '❓ No registrado',
+      Mes: p.months ? p.months.charAt(0).toUpperCase() + p.months.slice(1).toLowerCase() : '',
+      Grado: sl.grade,
+      Nivel: sl.level
+    };
+  });
 }

@@ -6,7 +6,8 @@ import {
   updatePayment,
   deletePayment,
   getStudentsWhoOweMonth,
-  getPayersByMonthAndYear
+  getPayersByMonthAndYear,
+  getPaymentsReport
 } from '../services/paymentsService.js'
 
 export async function getPayments(req, res) {
@@ -87,5 +88,15 @@ export async function getPayersByMonth(req, res) {
   } catch (error) {
     console.error('❌ Error en getPayersByMonth:', error.message)
     res.status(500).json({ error: 'Error al obtener los pagadores del mes' })
+  }
+}
+
+// Obtener reporte de pagos
+export async function getPaymentsReportController(req, res) {
+  try {
+    const data = await getPaymentsReport();
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 }

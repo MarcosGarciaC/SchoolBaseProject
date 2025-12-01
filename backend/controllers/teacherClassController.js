@@ -103,16 +103,15 @@ export const getTeachersWithClassesBySchoolLevelController = async (req, res) =>
   }
 };
 
-// Crear un nuevo teacher con asignaciones a school_level y level_classes
 export const createTeacherWithAssignmentsController = async (req, res) => {
   try {
-    const { teacherData, schoolLevelId, levelClassIds } = req.body;
+    const { teacherData, schoolLevelId, levelClassIds, userData } = req.body;
 
     if (!teacherData) {
       return res.status(400).json({ message: 'Los datos del maestro (teacherData) son obligatorios.' });
     }
 
-    const teacher = await addTeacherWithAssignments(teacherData, schoolLevelId, levelClassIds || []);
+    const teacher = await addTeacherWithAssignments(teacherData, schoolLevelId, levelClassIds || [], userData);
 
     res.status(201).json(teacher);
   } catch (error) {

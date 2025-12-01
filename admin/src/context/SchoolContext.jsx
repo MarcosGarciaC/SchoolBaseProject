@@ -139,16 +139,18 @@ const SchoolContextProvider = (prop) => {
   const addNewTeacherWithAssignments = useCallback(async ({
     teacher,
     file,
-    homeroomLevelId = null,  // Cambia el nombre aquí
-    levelClassIds = []
+    homeroomLevelId = null,
+    levelClassIds = [],
+    user = null
   }) => {
     try {
       // El backend espera JSON en req.body (no multipart) para esta ruta.
-      // Enviar payload como JSON: { teacherData, schoolLevelId, levelClassIds }
+      // Enviar payload como JSON: { teacherData, schoolLevelId, levelClassIds, userData }
       const payload = {
         teacherData: teacher,
         schoolLevelId: homeroomLevelId || null,
-        levelClassIds: levelClassIds || []
+        levelClassIds: levelClassIds || [],
+        userData: user || null
       };
 
       const response = await axios.post(
@@ -170,7 +172,6 @@ const SchoolContextProvider = (prop) => {
       throw error;
     }
   }, [url, fetchTeachers, fetchTeachersGenders]);
-
 
   const [debtors, setDebtors] = useState([]);
   const fetchDebtors = useCallback(async () => {
@@ -669,6 +670,34 @@ const fetchFreeClasses = async () => {
   }
 };
 
+
+  // Función para crear un nuevo usuario
+  const createUser = useCallback(async (userData) => {
+    try {
+      console.log('📤 Creando usuario:', userData);
+      
+      const response = await axios.post(`${url}/api/users`, userData, {
+        headers: { 'Content-Type': 'application/json' }
+      });
+
+      console.log('✅ Usuario creado exitosamente:', response.data);
+      
+      // Actualizar la lista de usuarios después de crear uno nuevo
+      await fetchUsers();
+
+      return response.data;
+    } catch (error) {
+      console.error('❌ Error creando usuario:', error);
+      console.error('Detalles del error:', {
+        message: error.message,
+        response: error.response?.data,
+        status: error.response?.status
+      });
+      throw error;
+    }
+  }, [url, fetchUsers]);
+
+
   const contextValue = {
     genders,
     fetchGenders,
@@ -738,7 +767,8 @@ const fetchFreeClasses = async () => {
     assignTeacherClass,
     exchangeTeacherClasses,
     freeClasses,
-    fetchFreeClasses
+    fetchFreeClasses,
+    createUser
   };
 
   return (

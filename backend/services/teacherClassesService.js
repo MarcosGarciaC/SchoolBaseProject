@@ -241,9 +241,13 @@ export async function getTeachersWithClassesBySchoolLevel(school_levelid) {
   return filteredTeachers;
 }
 
-export async function addTeacherWithAssignments(teacherData, schoolLevelId = null, levelClassIds = []) {
+export async function addTeacherWithAssignments(
+  teacherData,
+  schoolLevelId = null,
+  levelClassIds = [],
+  userData = null
+) {
   try {
-    // 1. Insertar el nuevo maestro en la tabla 'teachers'
     const { data: newTeacherData, error: insertError } = await supabase
       .from('teachers')
       .insert([teacherData])
@@ -257,7 +261,32 @@ export async function addTeacherWithAssignments(teacherData, schoolLevelId = nul
 
     const teacherId = newTeacherData.teacherid;
 
-    // 2. Si se proporciona schoolLevelId, actualizar el teacherid en school_levels (asignación como guía)
+    // 👉 CREAR USUARIO SIN HASH PORQUE SE HASHERA EN LA BD
+    if (userData) {
+      const { user_name, password } = userData;
+
+      if (!user_name || !password) {
+        throw new Error('user_name y password son requeridos para crear el usuario');
+      }
+
+      const { error: userError } = await supabase
+        .from('users')
+        .insert([
+          {
+            user_name: user_name.trim(),
+            password: password.trim(), // 🔥 sin hash, tal como lo desea tu trigger/función
+            user_type: 'teacher',
+            teacherid: teacherId
+          }
+        ]);
+
+      if (userError) {
+        console.error('Error insertando usuario:', userError);
+        throw new Error('No se pudo crear el usuario para el maestro');
+      }
+    }
+
+    // 👉 ASIGNAR MAESTRO AL NIVEL
     if (schoolLevelId) {
       const { error: updateLevelError } = await supabase
         .from('school_levels')
@@ -270,7 +299,7 @@ export async function addTeacherWithAssignments(teacherData, schoolLevelId = nul
       }
     }
 
-    // 3. Asignar clases via teacher_classes si se proporcionan levelClassIds
+    // 👉 ASIGNAR CLASES
     for (const classId of levelClassIds) {
       const { error: assignClassError } = await supabase
         .from('teacher_classes')
@@ -282,7 +311,6 @@ export async function addTeacherWithAssignments(teacherData, schoolLevelId = nul
       }
     }
 
-    // 4. Retornar el maestro completo con sus asignaciones (usando la función existente)
     return await getTeacherWithClassesById(teacherId);
   } catch (error) {
     console.error('Error en addTeacherWithAssignments:', error);
