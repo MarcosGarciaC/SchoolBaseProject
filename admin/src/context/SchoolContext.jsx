@@ -402,6 +402,7 @@ const fetchDiscountByType = useCallback(async (type) => {
       
     }
   }, [url])
+  
 const [levels, setLevels] = useState([]);
   const [grades, setGrades] = useState([]);
   const [monthlyPayment, setMonthlyPayment] = useState(null);
@@ -409,7 +410,7 @@ const [levels, setLevels] = useState([]);
   // --- Obtener todos los levels ---
   const fetchLevels = useCallback(async () => {
     try {
-      const response = await axios.get(`${url}/api/school-levels`);
+      const response = await axios.get(`${url}/api/settings`);
       setLevels(response.data.data || []);
       return response.data.data;
     } catch (error) {
@@ -422,7 +423,7 @@ const [levels, setLevels] = useState([]);
   // --- Obtener grades por level ---
   const fetchGradesByLevel = useCallback(async (level) => {
     try {
-      const response = await axios.get(`${url}/api/school-levels/${level}/grades`);
+      const response = await axios.get(`${url}/api/settings/${level}/grades`);
       setGrades(response.data.data || []);
       return response.data.data;
     } catch (error) {
@@ -435,7 +436,7 @@ const [levels, setLevels] = useState([]);
   // --- Obtener monthly_payment por level y grade ---
   const fetchMonthlyPayment = useCallback(async (level, grade) => {
     try {
-      const response = await axios.get(`${url}/api/school-levels/${level}/${grade}`);
+      const response = await axios.get(`${url}/api/settings/${level}/${grade}`);
       setMonthlyPayment(response.data.data?.monthly_payment || null);
       return response.data.data;
     } catch (error) {
@@ -449,7 +450,7 @@ const [levels, setLevels] = useState([]);
   const updateMonthlyPayment = useCallback(async (level, grade, newPayment) => {
     try {
       const response = await axios.put(
-        `${url}/api/school-levels/${level}/${grade}`,
+        `${url}/api/settings/${level}/${grade}`,
         { monthly_payment: newPayment }
       );
       setMonthlyPayment(response.data.data?.[0]?.monthly_payment || newPayment);
