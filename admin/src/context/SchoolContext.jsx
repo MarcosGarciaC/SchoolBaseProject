@@ -403,6 +403,68 @@ const fetchDiscountByType = useCallback(async (type) => {
     }
   }, [url])
   
+  // --- Update helpers ---
+  const updateStudentBasic = useCallback(async (studentid, studentPayload = {}, file = null) => {
+    try {
+      const formData = new FormData();
+
+      // Append scalar fields
+      Object.keys(studentPayload || {}).forEach(key => {
+        const val = studentPayload[key];
+        if (val !== undefined && val !== null) formData.append(key, String(val));
+      });
+
+      // Append photo if provided
+      if (file) {
+        formData.append('photo', file);
+      }
+
+      const response = await axios.put(`${url}/api/students/edit/${studentid}`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+
+      // refresh students list
+      await fetchStudents();
+
+      return response.data;
+    } catch (error) {
+      console.error('Error updating student basic:', error);
+      throw error;
+    }
+  }, [url, fetchStudents]);
+
+  const updateTutorById = useCallback(async (tutorid, updates = {}) => {
+    try {
+      const response = await axios.put(`${url}/api/tutors/${tutorid}`, updates, {
+        headers: { 'Content-Type': 'application/json' }
+      });
+
+      // optionally refresh tutors list
+      await fetchTutors();
+
+      return response.data;
+    } catch (error) {
+      console.error('Error updating tutor:', error);
+      throw error;
+    }
+  }, [url, fetchTutors]);
+
+  const updateUserById = useCallback(async (userid, updates = {}) => {
+    try {
+      const response = await axios.put(`${url}/api/users/${userid}`, updates, {
+        headers: { 'Content-Type': 'application/json' }
+      });
+
+      // optionally refresh users
+      await fetchUsers();
+
+      return response.data;
+    } catch (error) {
+      console.error('Error updating user:', error);
+      throw error;
+    }
+  }, [url, fetchUsers]);
+  
 const [levels, setLevels] = useState([]);
   const [grades, setGrades] = useState([]);
   const [monthlyPayment, setMonthlyPayment] = useState(null);
@@ -507,6 +569,9 @@ const [levels, setLevels] = useState([]);
     updateDiscountByType,
     upStudent,
     fetchUpStudent,
+    updateStudentBasic,
+    updateTutorById,
+    updateUserById,
     levels,
     grades,
     monthlyPayment,
