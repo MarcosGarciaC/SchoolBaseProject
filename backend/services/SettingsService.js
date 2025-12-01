@@ -113,7 +113,7 @@ export async function getMonthlyPayment(level, grade) {
 
     if (error) throw error;
 
-    return data; // { monthly_payment: 180 }
+    return data; 
   } catch (err) {
     console.error("Error obteniendo monthly_payment:", err);
     return null;
@@ -135,6 +135,84 @@ export async function updateMonthlyPayment(level, grade, newPayment) {
   } catch (err) {
     console.error("Error actualizando monthly_payment:", err);
     return null;
+  }
+}
+//obtener el maestro guia
+export async function getTeacherByLevelAndGrade(level, grade) {
+  try {
+    const { data, error } = await supabase
+      .from("school_levels")
+      .select(`
+        teacherid,
+        level,
+        grade,
+        teachers (
+          teacherid,
+          first_name,
+          last_name
+        )
+      `)
+      .eq("level", level)
+      .eq("grade", grade)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    return {
+      teacherid: data.teacherid,
+      level: data.level,
+      grade: data.grade,
+      first_name: data.teachers?.first_name || null,
+      last_name: data.teachers?.last_name || null,
+    };
+
+  } catch (err) {
+    console.error("Error obteniendo teacher info:", err);
+    return null;
+  }
+}
+
+//actualizar al maestro guia
+export async function updateTeacherByLevelAndGrade(level, grade, newTeacherId) {
+  try {
+    //  Verificar si ese teacherid ya está asignado en otro grade
+    const { data: existing, error: verifyError } = await supabase
+      .from("school_levels")
+      .select("teacherid, level, grade")
+      .eq("teacherid", newTeacherId);
+
+    if (verifyError) throw verifyError;
+
+    if (existing && existing.length > 0) {
+      return {
+        error: true,
+        message: `El profesor ya está asignado al grado ${existing[0].grade} de ${existing[0].level}.`
+      };
+    }
+
+    //  Hacer el update
+    const { data, error } = await supabase
+      .from("school_levels")
+      .update({ teacherid: newTeacherId })
+      .eq("level", level)
+      .eq("grade", grade)
+      .select(`
+        level,
+        grade,
+        teacherid,
+        teachers (
+          first_name,
+          last_name
+        )
+      `);
+
+    if (error) throw error;
+
+    return { error: false, data };
+
+  } catch (err) {
+    console.error("Error actualizando teacherid:", err);
+    return { error: true, message: "Error actualizando teacher." };
   }
 }
 

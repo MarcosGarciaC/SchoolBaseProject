@@ -402,7 +402,7 @@ const fetchDiscountByType = useCallback(async (type) => {
       
     }
   }, [url])
-  
+
   // --- Update helpers ---
   const updateStudentBasic = useCallback(async (studentid, studentPayload = {}, file = null) => {
     try {
@@ -522,6 +522,35 @@ const [levels, setLevels] = useState([]);
       throw error;
     }
   }, [url]);
+//obtener maestros guias
+const fetchTeacherGuide = useCallback(async (level, grade) => {
+  try {
+    const response = await axios.get(
+      `${url}/api/settings/${level}/${grade}/teacher`
+    );
+    return response.data.data; 
+  } catch (error) {
+    console.error("Error obteniendo maestro guía:", error);
+    return null;
+  }
+}, [url]);
+//reasignar maestros guias 
+const updateTeacherGuide = useCallback(async (level, grade, newTeacherId) => {
+  try {
+    const response = await axios.put(
+      `${url}/api/settings/${level}/${grade}/teacher`,
+      {
+        teacherid: newTeacherId
+      }
+    );
+
+    return response.data; 
+  } catch (error) {
+    console.error("Error actualizando maestro guía:", error);
+    return { error: true, message: "No se pudo actualizar el maestro guía." };
+  }
+}, [url]);
+
   const contextValue = {
     genders,
     fetchGenders,
@@ -579,6 +608,8 @@ const [levels, setLevels] = useState([]);
     fetchGradesByLevel,
     fetchMonthlyPayment,
     updateMonthlyPayment,
+    fetchTeacherGuide,
+    updateTeacherGuide,
   };
 
   return (

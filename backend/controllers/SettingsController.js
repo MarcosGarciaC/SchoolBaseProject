@@ -1,7 +1,7 @@
 // controllers/tuitionController.js
 
 import { GetAllByLevel, UpdateAllByLevel,GetAllDiscountByType,UpdateDiscountByType,getAllLevels,
-    getGradesByLevel,getMonthlyPayment,updateMonthlyPayment
+    getGradesByLevel,getMonthlyPayment,updateMonthlyPayment,getTeacherByLevelAndGrade,updateTeacherByLevelAndGrade
  } from "../services/SettingsService.js";
 
 //  – obtener tuitions por nivel
@@ -23,6 +23,7 @@ export async function getTuitionByLevelController(req, res) {
     });
   }
 }
+
 
 // – actualizar tuitions por nivel
 export async function updateTuitionByLevelController(req, res) {
@@ -183,3 +184,67 @@ export const updateMonthlyPaymentController = async (req, res) => {
     });
   }
 };
+
+//controller de obtener el maestro guia
+export async function getTeacherByLevelAndGradeController(req, res) {
+  const { level, grade } = req.params;
+
+  try {
+    const data = await getTeacherByLevelAndGrade(level, grade);
+
+    if (!data) {
+      return res.status(404).json({
+        success: false,
+        message: "No se encontró información del maestro guía."
+      });
+    }
+
+    return res.json({
+      success: true,
+      data
+    });
+
+  } catch (error) {
+    console.error("Error en getTeacherByLevelAndGradeController:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Error interno del servidor."
+    });
+  }
+}
+//controller de actualizar al maestro guia
+export async function updateTeacherByLevelAndGradeController(req, res) {
+  const { level, grade } = req.params;
+  const { teacherid } = req.body;
+
+  if (!teacherid) {
+    return res.status(400).json({
+      success: false,
+      message: "El teacherid es obligatorio."
+    });
+  }
+
+  try {
+    const result = await updateTeacherByLevelAndGrade(level, grade, teacherid);
+
+    if (result.error) {
+      return res.status(400).json({
+        success: false,
+        message: result.message
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: "Profesor actualizado correctamente.",
+      data: result.data
+    });
+
+  } catch (error) {
+    console.error("Error en updateTeacherByLevelAndGradeController:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Error interno del servidor."
+    });
+  }
+}
