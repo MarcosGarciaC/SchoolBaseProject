@@ -19,6 +19,7 @@ import LoginPage from './pages/LoginPage/LoginPage.jsx';
 import { AuthContext } from './context/AuthContext.jsx'
 import Settings from './pages/Settings/Settings';
 import UpdateStudent from './pages/UpdateStudent/UpdateStudent.jsx';
+import UpdateTeacher from './pages/UpdateTeacher/UpdateTeacher.jsx'
 
 
 function App() {
@@ -59,6 +60,7 @@ function App() {
                 <Route path="/emails" element={<EmailSection />} />
                 <Route path="/settings" element={<Settings/>}/> {/*nueva ruta para settings*/}
                 <Route path='/students/update/:studentId' element = {<UpdateStudent />}/>
+                <Route path='/teachers/update' element={<UpdateTeacher/>} />
                 <Route path="*" element={<Navigate to="/dashboard" />} />
               </Routes>
             </div>
