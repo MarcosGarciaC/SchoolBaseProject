@@ -17,7 +17,8 @@ import {
   createCompleteStudent,
   updateStudentCompleteController,
   fetchStudentCompleteController,
-  ChangeStatusStudentController
+  ChangeStatusStudentController,
+  getStudentFullDataController
 } from '../controllers/studentController.js'
 
 const router = express.Router()
@@ -30,7 +31,7 @@ router.get('/tuition-grades/:id', getStudentTuitionAndGradesByIdController);
 router.get('/students/report', getAllStudentsTuitionAndGradesController);
 router.get('/gender-count', getStudentsGenderCountController);
 router.get('/report/student-info', getStudentsWithTuitionAndLevelInfoController);
-
+router.get('/:id/full-data', getStudentFullDataController)
 
 router.get('/', getStudents);
 router.get('/:id', getStudent);

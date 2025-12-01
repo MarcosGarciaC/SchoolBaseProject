@@ -16,8 +16,49 @@ import {
   addNewStudentComplete,
   updateStudentCompleteById,
   getStudentCompleteById,
-  ChangeStatusStudent
+  ChangeStatusStudent,
+  getFullStudentData
 } from '../services/studentsService.js'
+
+export async function getStudentFullDataController(req, res) {
+  try {
+    const { id } = req.params;
+    const studentId = parseInt(id);
+
+    if (!studentId || isNaN(studentId)) {
+      return res.status(400).json({
+        success: false,
+        error: true,
+        message: 'ID de estudiante inválido'
+      });
+    }
+
+    const studentData = await getFullStudentData(studentId);
+
+    // Si hay error en los datos (estudiante no encontrado)
+    if (studentData.error) {
+      return res.status(404).json({
+        success: false,
+        ...studentData
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'Datos completos del estudiante obtenidos correctamente',
+      data: studentData
+    });
+  } catch (error) {
+    console.error('Error en getStudentFullDataController:', error);
+    res.status(500).json({
+      success: false,
+      error: true,
+      message: 'Error interno del servidor al obtener datos del estudiante',
+      error: error.message
+    });
+  }
+}
+
 
 export async function getStudents(req, res) {
   try {
@@ -27,7 +68,6 @@ export async function getStudents(req, res) {
     res.status(500).json({ error: error.message })
   }
 }
-
 
 export async function getStudent(req, res) {
   try {

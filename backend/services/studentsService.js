@@ -1315,3 +1315,33 @@ export async function ChangeStatusStudent(studentid) {
     return { success: false, message: "Error interno del servidor" };
   }
 }
+
+
+export async function getFullStudentData(studentId) {
+  try {
+    // Llamar a la función PostgreSQL usando RPC (Remote Procedure Call)
+    const { data, error } = await supabase
+      .rpc('get_full_student_data', { 
+        p_studentid: studentId 
+      });
+
+    if (error) {
+      console.error('Error llamando a get_full_student_data:', error);
+      throw error;
+    }
+
+    // Si no se encuentra el estudiante
+    if (!data || data.error) {
+      return {
+        error: true,
+        message: data?.message || 'Estudiante no encontrado',
+        studentid: studentId
+      };
+    }
+
+    return data;
+  } catch (err) {
+    console.error('Error en getFullStudentData:', err);
+    throw err;
+  }
+}
