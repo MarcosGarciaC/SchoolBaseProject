@@ -1,82 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import './MonthlyPayments.css';
+import { SchoolContext } from '../../../context/SchoolContext';
 
 const MonthlyPayments = () => {
-  // Datos de ejemplo para la tabla
-  const [payments, setPayments] = useState([
-    {
-      id: 1,
-      paymentId: "PAY-001",
-      studentName: "Ana María López",
-      minedCode: "MINED-2023-001",
-      enrollmentYear: 2023,
-      tuitionId: "TUI-2023-001",
-      paymentDate: "2024-01-15",
-      paymentAmount: 125.50,
-      status: "Completado",
-      months: "Enero, Febrero, Marzo"
-    },
-    {
-      id: 2,
-      paymentId: "PAY-002",
-      studentName: "Carlos Javier Rodríguez",
-      minedCode: "MINED-2023-002",
-      enrollmentYear: 2023,
-      tuitionId: "TUI-2023-002",
-      paymentDate: "2024-01-20",
-      paymentAmount: 130.00,
-      status: "Completado",
-      months: "Enero"
-    },
-    {
-      id: 3,
-      paymentId: "PAY-003",
-      studentName: "María Fernanda González",
-      minedCode: "MINED-2024-001",
-      enrollmentYear: 2024,
-      tuitionId: "TUI-2024-001",
-      paymentDate: "2024-02-05",
-      paymentAmount: 150.75,
-      status: "Pendiente",
-      months: "Febrero, Marzo"
-    },
-    {
-      id: 4,
-      paymentId: "PAY-004",
-      studentName: "José Antonio Pérez",
-      minedCode: "MINED-2023-003",
-      enrollmentYear: 2023,
-      tuitionId: "TUI-2023-003",
-      paymentDate: "2024-02-10",
-      paymentAmount: 125.50,
-      status: "Completado",
-      months: "Febrero"
-    },
-    {
-      id: 5,
-      paymentId: "PAY-005",
-      studentName: "Lucía Elena Sánchez",
-      minedCode: "MINED-2024-002",
-      enrollmentYear: 2024,
-      tuitionId: "TUI-2024-002",
-      paymentDate: "2024-02-28",
-      paymentAmount: 0.00,
-      status: "Vencido",
-      months: "Marzo"
-    },
-    {
-      id: 6,
-      paymentId: "PAY-006",
-      studentName: "Roberto Carlos Díaz",
-      minedCode: "MINED-2022-001",
-      enrollmentYear: 2022,
-      tuitionId: "TUI-2022-001",
-      paymentDate: "2024-03-01",
-      paymentAmount: 140.25,
-      status: "Completado",
-      months: "Marzo"
-    }
-  ]);
+  const { monthlyPayments, fetchMonthlyPayments, activeStudents, fetchActiveStudents, addPayment } = useContext(SchoolContext);
 
   // Estados para filtros y búsqueda
   const [searchTerm, setSearchTerm] = useState('');
@@ -87,17 +14,20 @@ const MonthlyPayments = () => {
   // Estado para el modal de nuevo pago
   const [modalOpen, setModalOpen] = useState(false);
   const [nuevoPago, setNuevoPago] = useState({
+    student_tuitionID: '',
     studentName: '',
-    minedCode: '',
-    enrollmentYear: new Date().getFullYear(),
-    tuitionId: '',
     paymentDate: new Date().toISOString().split('T')[0],
-    paymentAmount: '',
-    status: 'Pendiente',
-    months: ''
+    months: '',
+    paymentAmount: ''
   });
 
-  // Lista de meses para el filtro
+  // Cargar datos al montar el componente
+  useEffect(() => {
+    fetchMonthlyPayments();
+    fetchActiveStudents();
+  }, [fetchMonthlyPayments, fetchActiveStudents]);
+
+  // Lista de meses para el filtro y selección
   const meses = [
     { value: 'todos', label: 'Todos los meses' },
     { value: 'Enero', label: 'Enero' },
@@ -115,33 +45,34 @@ const MonthlyPayments = () => {
   ];
 
   // Filtrar pagos según término de búsqueda y filtros
-  const filteredPayments = payments.filter(payment => {
-    const matchesSearch = 
-      payment.studentName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      payment.minedCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      payment.paymentId?.toLowerCase().includes(searchTerm.toLowerCase());
+  const filteredPayments = monthlyPayments.filter(payment => {
+    const cleanStatus = payment.Estado.replace(/^[✅⏳❓]/, '').trim(); // Remover emoji para filtrado
     
-    const matchesStatus = statusFilter === 'todos' || payment.status === statusFilter;
+    const matchesSearch = 
+      payment.Estudiante.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      payment["Código MINED"].toLowerCase().includes(searchTerm.toLowerCase());
+
+    const matchesStatus = statusFilter === 'todos' || 
+      (statusFilter === 'Completado' && cleanStatus === 'Pagado') || 
+      cleanStatus === statusFilter;
+
     const matchesYear = enrollmentYearFilter === 'todos' || 
-      payment.enrollmentYear.toString() === enrollmentYearFilter;
+      payment["Año Matrícula"].toString() === enrollmentYearFilter;
     
     const matchesMonth = monthFilter === 'todos' || 
-      (payment.months && payment.months.toLowerCase().includes(monthFilter.toLowerCase()));
+      (payment.Mes && payment.Mes.toLowerCase().includes(monthFilter.toLowerCase()));
     
     return matchesSearch && matchesStatus && matchesYear && matchesMonth;
   });
 
   // Obtener años únicos para el filtro
-  const uniqueYears = [...new Set(payments.map(p => p.enrollmentYear))].sort((a, b) => b - a);
+  const uniqueYears = [...new Set(monthlyPayments.map(p => p["Año Matrícula"]))].sort((a, b) => b - a);
 
-  // Formatear fecha para mostrar
+  // Formatear fecha para mostrar (asumiendo formato DD/MM/YYYY en datos fetched)
   const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('es-ES', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    });
+    if (!dateString) return '';
+    const [day, month, year] = dateString.split('/');
+    return `${day}/${month}/${year}`;
   };
 
   // Formatear cantidad de pago
@@ -151,12 +82,14 @@ const MonthlyPayments = () => {
 
   // Obtener clase CSS para el estado
   const getStatusClass = (status) => {
-    switch (status) {
-      case 'Completado':
+    const cleanStatus = status.replace(/^[✅⏳❓]/, '').trim();
+    switch (cleanStatus) {
+      case 'Pagado':
         return 'status-completed';
       case 'Pendiente':
         return 'status-pending';
       case 'Vencido':
+      case 'No registrado':
         return 'status-overdue';
       default:
         return '';
@@ -165,9 +98,37 @@ const MonthlyPayments = () => {
 
   // Manejar refrescar datos
   const handleRefresh = () => {
-    // Aquí normalmente harías una llamada a la API
-    // Por ahora solo mostramos un mensaje
+    fetchMonthlyPayments();
+    fetchActiveStudents();
     alert('Datos actualizados');
+  };
+
+  // Manejar selección de estudiante
+  const handleStudentSelect = (e) => {
+    const selectedId = e.target.value;
+    if (!selectedId) {
+      setNuevoPago(prev => ({
+        ...prev,
+        student_tuitionID: '',
+        studentName: '',
+        paymentAmount: ''
+      }));
+      return;
+    }
+
+    const selectedStudent = activeStudents.find(student => 
+      student.studentid.toString() === selectedId
+    );
+
+    if (selectedStudent && selectedStudent.current_tuitions?.[0]) {
+      const tuition = selectedStudent.current_tuitions[0];
+      setNuevoPago(prev => ({
+        ...prev,
+        student_tuitionID: tuition.student_tuitionid.toString(),
+        studentName: `${selectedStudent.first_name} ${selectedStudent.last_name}`,
+        paymentAmount: tuition.school_level.monthly_payment.toString()
+      }));
+    }
   };
 
   // Manejar cambios en el formulario de nuevo pago
@@ -180,37 +141,40 @@ const MonthlyPayments = () => {
   };
 
   // Guardar nuevo pago
-  const guardarNuevoPago = () => {
-    if (!nuevoPago.studentName || !nuevoPago.paymentAmount || !nuevoPago.paymentDate) {
-      alert('Por favor complete los campos obligatorios: Estudiante, Monto y Fecha');
+  const guardarNuevoPago = async () => {
+    if (!nuevoPago.student_tuitionID || !nuevoPago.paymentDate || !nuevoPago.months) {
+      alert('Por favor complete los campos obligatorios: Estudiante, Fecha de Pago y Mes');
       return;
     }
 
-    const nuevoPagoConId = {
-      id: payments.length + 1,
-      paymentId: `PAY-${String(payments.length + 1).padStart(3, '0')}`,
-      ...nuevoPago,
-      paymentAmount: parseFloat(nuevoPago.paymentAmount),
-      enrollmentYear: parseInt(nuevoPago.enrollmentYear)
-    };
+    try {
+      const paymentData = {
+        student_tuitionid: Number(nuevoPago.student_tuitionID),
+        payment_date: nuevoPago.paymentDate,
+        payment_amount: Number(nuevoPago.paymentAmount),
+        status: true,  // Asumiendo pagado/completo
+        months: nuevoPago.months
+      };
 
-    setPayments(prev => [...prev, nuevoPagoConId]);
-    cerrarModal();
-    alert('Pago agregado exitosamente');
+      await addPayment(paymentData);
+      alert('Pago agregado exitosamente');
+      fetchMonthlyPayments();
+      cerrarModal();
+    } catch (error) {
+      console.error('Error al guardar el pago:', error);
+      alert('Error al guardar el pago');
+    }
   };
 
   // Cerrar modal y limpiar formulario
   const cerrarModal = () => {
     setModalOpen(false);
     setNuevoPago({
+      student_tuitionID: '',
       studentName: '',
-      minedCode: '',
-      enrollmentYear: new Date().getFullYear(),
-      tuitionId: '',
       paymentDate: new Date().toISOString().split('T')[0],
-      paymentAmount: '',
-      status: 'Pendiente',
-      months: ''
+      months: '',
+      paymentAmount: ''
     });
   };
 
@@ -246,7 +210,7 @@ const MonthlyPayments = () => {
           <div className="search-wrapper_tb">
             <input
               className="search-box_tb"
-              placeholder="Buscar por estudiante, código o ID"
+              placeholder="Buscar por estudiante o código"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -298,35 +262,37 @@ const MonthlyPayments = () => {
             <th>Estudiante</th>
             <th>Código MINED</th>
             <th>Año Matrícula</th>
-            <th>ID Matrícula</th>
             <th>Fecha de Pago</th>
             <th>Monto</th>
             <th>Estado</th>
             <th>Meses</th>
+            <th>Grado</th>
+            <th>Nivel</th>
           </tr>
         </thead>
         <tbody>
           {filteredPayments.length === 0 ? (
             <tr>
-              <td colSpan="8" style={{ textAlign: 'center', color: '#999', padding: '30px' }}>
+              <td colSpan="9" style={{ textAlign: 'center', color: '#999', padding: '30px' }}>
                 No hay pagos que coincidan con los filtros
               </td>
             </tr>
           ) : (
-            filteredPayments.map((payment) => (
-              <tr key={payment.id}>
-                <td>{payment.studentName}</td>
-                <td className="mined-code">{payment.minedCode}</td>
-                <td className="enrollment-year">{payment.enrollmentYear}</td>
-                <td className="tuition-id">{payment.tuitionId}</td>
-                <td className="payment-date">{formatDate(payment.paymentDate)}</td>
-                <td className="payment-amount">{formatCurrency(payment.paymentAmount)}</td>
+            filteredPayments.map((payment, index) => (
+              <tr key={index}>
+                <td>{payment.Estudiante}</td>
+                <td className="mined-code">{payment["Código MINED"]}</td>
+                <td className="enrollment-year">{payment["Año Matrícula"]}</td>
+                <td className="payment-date">{formatDate(payment["Fecha de Pago"])}</td>
+                <td className="payment-amount">{formatCurrency(payment.Monto)}</td>
                 <td>
-                  <span className={`status-badge ${getStatusClass(payment.status)}`}>
-                    {payment.status}
+                  <span className={`status-badge ${getStatusClass(payment.Estado)}`}>
+                    {payment.Estado}
                   </span>
                 </td>
-                <td className="payment-months">{payment.months}</td>
+                <td className="payment-months">{payment.Mes}</td>
+                <td>{payment.Grado}</td>
+                <td>{payment.Nivel}</td>
               </tr>
             ))
           )}
@@ -334,11 +300,11 @@ const MonthlyPayments = () => {
       </table>
 
       <div className="table-summary">
-        <span>Mostrando {filteredPayments.length} de {payments.length} registros</span>
+        <span>Mostrando {filteredPayments.length} de {monthlyPayments.length} registros</span>
         <div className="status-legend">
           <span className="legend-title">Leyenda:</span>
           <span className="legend-item">
-            <span className="legend-color completed"></span> Completado
+            <span className="legend-color completed"></span> Pagado
           </span>
           <span className="legend-item">
             <span className="legend-color pending"></span> Pendiente
@@ -357,50 +323,22 @@ const MonthlyPayments = () => {
             
             <div className="form-grid">
               <div className="form-group">
-                <label>Nombre del Estudiante *</label>
-                <input
-                  type="text"
-                  name="studentName"
-                  value={nuevoPago.studentName}
-                  onChange={handleNuevoPagoChange}
-                  placeholder="Ej: Ana María López"
-                  required
-                />
-              </div>
-              
-              <div className="form-group">
-                <label>Código MINED</label>
-                <input
-                  type="text"
-                  name="minedCode"
-                  value={nuevoPago.minedCode}
-                  onChange={handleNuevoPagoChange}
-                  placeholder="Ej: MINED-2023-001"
-                />
-              </div>
-              
-              <div className="form-group">
-                <label>Año de Matrícula</label>
+                <label>Seleccionar Estudiante *</label>
                 <select
-                  name="enrollmentYear"
-                  value={nuevoPago.enrollmentYear}
-                  onChange={handleNuevoPagoChange}
+                  value={nuevoPago.student_tuitionID}
+                  onChange={handleStudentSelect}
+                  required
                 >
-                  {[2022, 2023, 2024, 2025].map(year => (
-                    <option key={year} value={year}>{year}</option>
+                  <option value="">-- Seleccione un estudiante --</option>
+                  {activeStudents.map(student => (
+                    <option 
+                      key={student.studentid} 
+                      value={student.studentid}
+                    >
+                      {student.first_name} {student.last_name} - {student.code_MINED}
+                    </option>
                   ))}
                 </select>
-              </div>
-              
-              <div className="form-group">
-                <label>ID de Matrícula</label>
-                <input
-                  type="text"
-                  name="tuitionId"
-                  value={nuevoPago.tuitionId}
-                  onChange={handleNuevoPagoChange}
-                  placeholder="Ej: TUI-2023-001"
-                />
               </div>
               
               <div className="form-group">
@@ -415,41 +353,20 @@ const MonthlyPayments = () => {
               </div>
               
               <div className="form-group">
-                <label>Monto ($) *</label>
-                <input
-                  type="number"
-                  name="paymentAmount"
-                  value={nuevoPago.paymentAmount}
-                  onChange={handleNuevoPagoChange}
-                  placeholder="Ej: 125.50"
-                  step="0.01"
-                  min="0"
-                  required
-                />
-              </div>
-              
-              <div className="form-group">
-                <label>Estado</label>
+                <label>Mes *</label>
                 <select
-                  name="status"
-                  value={nuevoPago.status}
-                  onChange={handleNuevoPagoChange}
-                >
-                  <option value="Pendiente">Pendiente</option>
-                  <option value="Completado">Completado</option>
-                  <option value="Vencido">Vencido</option>
-                </select>
-              </div>
-              
-              <div className="form-group">
-                <label>Meses</label>
-                <input
-                  type="text"
                   name="months"
                   value={nuevoPago.months}
                   onChange={handleNuevoPagoChange}
-                  placeholder="Ej: Enero, Febrero, Marzo"
-                />
+                  required
+                >
+                  <option value="">-- Seleccione un mes --</option>
+                  {meses.filter(m => m.value !== 'todos').map(mes => (
+                    <option key={mes.value} value={mes.value}>
+                      {mes.label}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
             
@@ -457,7 +374,7 @@ const MonthlyPayments = () => {
               <button 
                 onClick={guardarNuevoPago} 
                 className="save-btn"
-                disabled={!nuevoPago.studentName || !nuevoPago.paymentAmount || !nuevoPago.paymentDate}
+                disabled={!nuevoPago.student_tuitionID || !nuevoPago.paymentDate || !nuevoPago.months}
               >
                 Guardar Pago
               </button>

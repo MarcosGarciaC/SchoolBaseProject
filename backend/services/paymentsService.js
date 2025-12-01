@@ -250,7 +250,7 @@ export async function getPaymentsReport() {
       "Año Matrícula": st.tuition_date ? new Date(st.tuition_date).getFullYear().toString() : '',
       "Fecha de Pago": p.payment_date ? new Date(p.payment_date).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '',
       Monto: p.payment_amount ? Math.round(p.payment_amount * 100) / 100 : 0,
-      Estado: p.status === true ? '✅ Pagado' : p.status === false ? '⏳ Pendiente' : '❓ No registrado',
+      Estado: p.status === true ? 'Pagado' : p.status === false ? 'Pendiente' : 'No registrado',
       Mes: p.months ? p.months.charAt(0).toUpperCase() + p.months.slice(1).toLowerCase() : '',
       Grado: sl.grade,
       Nivel: sl.level

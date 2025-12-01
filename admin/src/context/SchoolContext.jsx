@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useSyncExternalStore } from 'react'
 import axios from 'axios'
 import { useState, useEffect, createContext, useCallback } from 'react'
 
@@ -697,6 +697,35 @@ const fetchFreeClasses = async () => {
     }
   }, [url, fetchUsers]);
 
+  const [monthlyPayments, setMonthlyPayments] = useState([]);
+  const fetchMonthlyPayments = useCallback(async () =>{
+    try {
+      const response = await axios.get(`${url}/api/payments/report`);
+      setMonthlyPayments(response.data);
+    } catch (error) {
+      
+    }
+  }, [url])
+
+  // Agregar nuevo pago
+const addPayment = useCallback(async (paymentData) => {
+  try {
+    const response = await axios.post(`${url}/api/payments`, paymentData, {
+      headers: { 'Content-Type': 'application/json' }
+    });
+
+    // Actualizar listas relevantes después de agregar el pago
+    await fetchPayments(); // Actualizar lista de pagos
+    await fetchDebtors(); // Actualizar lista de deudores
+    await fetchActiveStudents(); // Actualizar estudiantes activos si es necesario
+    await fetchMonthlyPayments(); // Actualizar reporte de pagos mensuales si existe
+
+    return response.data;
+  } catch (error) {
+    console.error('Error adding payment:', error);
+    throw error;
+  }
+}, [url, fetchPayments, fetchDebtors, fetchActiveStudents, fetchMonthlyPayments]);
 
   const contextValue = {
     genders,
@@ -768,7 +797,10 @@ const fetchFreeClasses = async () => {
     exchangeTeacherClasses,
     freeClasses,
     fetchFreeClasses,
-    createUser
+    createUser,
+    monthlyPayments,
+    fetchMonthlyPayments,
+    addPayment
   };
 
   return (
