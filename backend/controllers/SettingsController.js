@@ -2,7 +2,7 @@
 
 import { GetAllByLevel, UpdateAllByLevel,GetAllDiscountByType,UpdateDiscountByType,getAllLevels,
     getGradesByLevel,getMonthlyPayment,updateMonthlyPayment,getTeacherByLevelAndGrade,updateTeacherByLevelAndGrade
-    , getActiveTeachersService,getAllTeacherAndClasses,updateTeacherClass,exchangeTeacherClasses
+    , getActiveTeachersService,getAllTeacherAndClasses,updateTeacherClass,exchangeTeacherClasses,fetchFreeClasses
  } from "../services/SettingsService.js";
 
 //  – obtener tuitions por nivel
@@ -331,3 +331,12 @@ export const exchangeTeacherClassesController = async (req, res) => {
     });
   }
 };
+//controller clases free
+export async function getFreeClasses(req, res) {
+  try {
+    const data = await fetchFreeClasses();
+    res.json({ success: true, data });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}

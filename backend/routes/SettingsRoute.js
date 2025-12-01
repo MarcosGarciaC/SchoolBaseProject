@@ -14,7 +14,8 @@ import {
   getActiveTeachers,
   getAllTeacherAndClassesController,
   updateTeacherClassController,
-  exchangeTeacherClassesController
+  exchangeTeacherClassesController,
+  getFreeClasses
 
 } from "../controllers/SettingsController.js";
 
@@ -56,5 +57,7 @@ router.put("/assign", updateTeacherClassController);
 
 // Intercambiar clases entre 2 maestros
 router.put("/exchange", exchangeTeacherClassesController);
+//free classes
+router.get("/free", getFreeClasses);
 
 export default router;

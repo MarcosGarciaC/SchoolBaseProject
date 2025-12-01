@@ -657,6 +657,18 @@ const exchangeTeacherClasses = useCallback(
   [url]
 );
 
+  //free clases
+  const [freeClasses, setFreeClasses] = useState([]);
+
+const fetchFreeClasses = async () => {
+  try {
+    const res = await axios.get(`${url}/api/settings/free`);
+    if (res.data.success) setFreeClasses(res.data.data);
+  } catch (err) {
+    console.error("Error fetching free classes:", err);
+  }
+};
+
   const contextValue = {
     genders,
     fetchGenders,
@@ -725,6 +737,8 @@ const exchangeTeacherClasses = useCallback(
     fetchTeacherClasses,
     assignTeacherClass,
     exchangeTeacherClasses,
+    freeClasses,
+    fetchFreeClasses
   };
 
   return (

@@ -377,5 +377,30 @@ export async function exchangeTeacherClasses(teacherA, classX, teacherB, classY)
     return { error: true, message: "Hubo un error realizando el intercambio." };
   }
 }
+//classes free
+export async function fetchFreeClasses() {
+  try {
+    const { data, error } = await supabase
+      .from('level_classes')
+      .select(`
+        level_classesid,
+        class_name,
+        school_levelid,
+        school_levels!inner (
+          level
+        )
+      `)
+      .not('level_classesid', 'in', `
+        (SELECT level_classesid FROM teacher_classes WHERE level_classesid IS NOT NULL)
+      `);
 
+    if (error) throw error;
 
+    console.log("Clases libres encontradas:", data); // ← QUITA ESTO DESPUÉS
+    return data || [];
+
+  } catch (err) {
+    console.error("Error fetching free classes:", err);
+    return [];
+  }
+}

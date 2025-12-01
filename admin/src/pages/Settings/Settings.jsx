@@ -33,6 +33,8 @@ const Settings = () => {
   fetchTeacherClasses,
   assignTeacherClass,
   exchangeTeacherClasses,
+  fetchFreeClasses,
+  freeClasses,
 
     url, 
   } = useContext(SchoolContext);
@@ -205,12 +207,25 @@ useEffect(() => {
   fetchTeacherClasses();
 }, [fetchTeacherClasses]);
 
+const assignedClasses = Array.isArray(teacherClasses)
+  ? teacherClasses.filter(tc => tc.teacherid)
+  : [];
+
 // Filtrar clases libres (sin teacherid) para el select de "añadir clase"
-const freeClasses = teacherClasses.filter(tc => !tc.teacherid);
+//const freeClasses = teacherClasses.filter(tc => !tc.teacherid);
 
 // Para intercambio de clases, todas las clases con maestro asignado
-const assignedClasses = teacherClasses.filter(tc => tc.teacherid);
+useEffect(() => {
+    fetchTeacherClasses();
+    fetchActiveTeachers(); // ya lo tenías, lo dejamos
+  }, [fetchTeacherClasses, fetchActiveTeachers]);
 
+  // Calcular clases libres y asignadas de forma segura
+  useEffect(() => {
+  fetchFreeClasses();
+}, [fetchFreeClasses]);
+
+ 
   return (
     <div className="settings-container">
       <h1>Ajustes</h1>
@@ -386,13 +401,13 @@ const assignedClasses = teacherClasses.filter(tc => tc.teacherid);
   <h3>Añadir Clase</h3>
   <label>Clase Libre:</label>
   <select value={selectedClass} onChange={(e) => setSelectedClass(e.target.value)}>
-    <option value="">Seleccione una clase</option>
-    {freeClasses.map(tc => (
-      <option key={tc.level_classesid} value={tc.level_classesid}>
-        {tc.class_name}
-      </option>
-    ))}
-  </select>
+  <option value="">Seleccione una clase</option>
+  {freeClasses.map(tc => (
+    <option key={tc.level_classesid} value={tc.level_classesid}>
+      {tc.class_name}
+    </option>
+  ))}
+</select>
 
   <label>Maestro:</label>
   <select value={selectedTeacher} onChange={(e) => setSelectedTeacher(e.target.value)}>
