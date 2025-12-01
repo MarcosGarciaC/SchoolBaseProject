@@ -502,11 +502,15 @@ const [levels, setLevels] = useState([]);
   // --- Obtener todos los levels ---
   const fetchLevels = useCallback(async () => {
     try {
-      const response = await axios.get(`${url}/api/settings`);
+      const response = await axios.get(`${url}/api/settings/`);
+      console.log('fetchLevels response completa:', response);
+console.log('response.data:', response.data);
+console.log('response.data.data:', response.data?.data);
       setLevels(response.data.data || []);
       return response.data.data;
     } catch (error) {
       console.error("Error obteniendo levels:", error);
+
       setLevels([]);
       return [];
     }

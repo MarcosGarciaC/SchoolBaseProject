@@ -73,17 +73,20 @@ export async function getAllLevels() {
   try {
     const { data, error } = await supabase
       .from("school_levels")
-      .select("level")
-      
+      .select("level");
 
     if (error) throw error;
 
-    return data; 
+    // Filtrar niveles únicos
+    const uniqueLevels = [...new Set(data.map(item => item.level))];
+
+    return uniqueLevels; 
   } catch (err) {
     console.error("Error obteniendo levels:", err);
     return [];
   }
 }
+
 // obtener grade by level
 export async function getGradesByLevel(level) {
   try {

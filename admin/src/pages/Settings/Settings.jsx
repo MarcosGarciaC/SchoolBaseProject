@@ -151,21 +151,6 @@ const Settings = () => {
     }
   }, [selectedSchoolLevel, selectedGrade, fetchMonthlyPayment, fetchTeacherGuide]);
 
-  // Cargar lista de maestros disponibles
-  /*useEffect(() => {
-  const loadTeachers = async () => {
-    try {
-      const response = await axios.get(`${url}/api/settings/active`);
-  
-      setTeachers(response.data.data || []);
-      console.log("Maestros cargados:", response.data);
-
-    } catch (err) {
-      console.error("Error cargando maestros:", err);
-    }
-  };
-  loadTeachers();
-}, [url]);*/
 useEffect(() => {
   fetchActiveTeachers();
 }, [fetchActiveTeachers]);
@@ -260,66 +245,108 @@ useEffect(() => {
       )}
 
       {/* ---------------- Mensualidades y Maestro Guía ---------------- */}
-      <h2 style={{ marginTop: "40px" }}>Mensualidades</h2>
-      <div className="settings-card">
-        <label>Nivel:</label>
-        <select value={selectedSchoolLevel} onChange={(e) => setSelectedSchoolLevel(e.target.value)}>
-          <option value="">Seleccione un Nivel</option>
-          {levels.map((lvl) => <option key={lvl.level} value={lvl.level}>{lvl.level}</option>)}
-        </select>
+      <h2 className="section-title">Mensualidades</h2>
+
+<div className="settings-card">
+  <label>Nivel:</label>
+  <select value={selectedSchoolLevel} onChange={(e) => setSelectedSchoolLevel(e.target.value)}>
+    <option value="">Seleccione un Nivel</option>
+    {levels.map((lvl) => (
+      <option key={lvl} value={lvl}>
+        {lvl}
+      </option>
+    ))}
+  </select>
+</div>
+
+{grades.length > 0 && (
+  <div className="settings-card">
+    <label>Grado:</label>
+    <select value={selectedGrade} onChange={(e) => setSelectedGrade(e.target.value)}>
+      <option value="">Seleccione un grado</option>
+      {grades.map((g) => (
+        <option key={g.grade} value={g.grade}>
+          {g.grade}
+        </option>
+      ))}
+    </select>
+  </div>
+)}
+
+{selectedGrade && (
+  <div className="settings-form">
+    <h3 className="form-title">
+      Configuración – {selectedSchoolLevel} / {selectedGrade}
+    </h3>
+
+    {/* Mensualidad */}
+    <label>Mensualidad:</label>
+    <input
+      type="number"
+      value={monthlyInput}
+      onChange={(e) => setMonthlyInput(e.target.value)}
+      
+    />
+
+    {/* Maestro Guía Actual */}
+    <label>Maestro Guía Actual:</label>
+    <div className="teacher-current">
+      {teacherGuide ? (
+        <span className="teacher-name">
+          {teacherGuide.first_name} {teacherGuide.last_name}
+        </span>
+      ) : (
+        <span className="teacher-none">Sin maestro asignado</span>
+      )}
+    </div>
+
+    {/* Reasignación */}
+    {!isReassigning ? (
+      <div className="monthly-actions">
+        <button className="btn-reassign" onClick={() => setIsReassigning(true)}>
+          Reasignar Maestro Guía
+        </button>
+        <button className="btn-save" onClick={handleSaveMonthly}>
+          Guardar Mensualidad
+        </button>
       </div>
+    ) : (
+      <div className="reassign-section">
+        <label>Nuevo Maestro Guía:</label>
+        <select value={selectedNewTeacher} onChange={(e) => setSelectedNewTeacher(e.target.value)}>
+          <option value="">Seleccione un maestro</option>
+          {activeTeachers.map((t) => (
+            <option key={t.teacherid} value={t.teacherid}>
+              {t.first_name} {t.last_name}
+            </option>
+          ))}
+        </select>
 
-      {grades.length > 0 && (
-        <div className="settings-card">
-          <label>Grado:</label>
-          <select value={selectedGrade} onChange={(e) => setSelectedGrade(e.target.value)}>
-            <option value="">Seleccione un grado</option>
-            {grades.map((g) => <option key={g.grade} value={g.grade}>{g.grade}</option>)}
-          </select>
+        <div className="reassign-actions">
+          <button className="btn-save" onClick={handleReassignTeacher}>
+            Guardar Reasignación
+          </button>
+          <button
+            className="btn-cancel"
+            onClick={() => {
+              setIsReassigning(false);
+              setSelectedNewTeacher("");
+            }}
+          >
+            Cancelar
+          </button>
         </div>
-      )}
+      </div>
+    )}
 
-      {selectedGrade && (
-        <div className="settings-form">
-          <h3>Configuración – {selectedSchoolLevel} / {selectedGrade}</h3>
-
-          {/* Mensualidad */}
-          <label>Mensualidad:</label>
-          <input type="number" value={monthlyInput} onChange={(e) => setMonthlyInput(e.target.value)} />
-          <button className="save-btn" onClick={handleSaveMonthly}>Guardar Mensualidad</button>
-
-          {/* Maestro Guía */}
-          <label>Maestro Guía Actual:</label>
-          <div className="teacher-guide-info">
-            {teacherGuide ? (
-              <strong>{teacherGuide.first_name} {teacherGuide.last_name}</strong>
-            ) : (
-              <em style={{ color: "#e74c3c" }}>Sin maestro asignado</em>
-            )}
-          </div>
-
-          {!isReassigning ? (
-            <button className="save-btn reassign-btn" onClick={() => setIsReassigning(true)}>Reasignar Maestro Guía</button>
-          ) : (
-            <div>
-              <label>Nuevo Maestro Guía:</label>
-              <select value={selectedNewTeacher} onChange={(e) => setSelectedNewTeacher(e.target.value)}>
-                <option value="">Seleccione un maestro</option>
-                {activeTeachers.map((t) => (
-                  <option key={t.teacherid} value={t.teacherid}>
-                    {t.first_name} {t.last_name}
-                  </option>
-                ))}
-              </select>
-
-              <div className="btn-group">
-                <button className="save-btn" onClick={handleReassignTeacher}>Guardar Reasignación</button>
-                <button className="save-btn cancel-btn" onClick={() => {setIsReassigning(false); setSelectedNewTeacher("");}}>Cancelar</button>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+    {/* Botón de mensualidad cuando está reasignando */}
+    {isReassigning && (
+      <button className="btn-save monthly-save-bottom" onClick={handleSaveMonthly}>
+        Guardar Mensualidad
+      </button>
+    )}
+  </div>
+)}
     </div>
   );
 };

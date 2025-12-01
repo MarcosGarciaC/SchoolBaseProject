@@ -120,6 +120,156 @@
   margin-top: 10px;
 }
 
+/* Títulos de sección */
+.section-title {
+  margin: 40px 0 10px 0;
+  font-size: 1.8rem;
+  color: #333;
+}
+
+/* Título dentro del formulario */
+.form-title {
+  margin: 0 0 20px 0;
+  font-size: 1.4rem;
+  color: black;
+  font-weight: bold;
+}
+
+/* Maestro guía actual */
+.teacher-current {
+  background: #e3f2fd;
+  padding: 14px 16px;
+  border-radius: 8px;
+  border-left: 5px solid #1976d2;
+  font-size: 15px;
+  margin-bottom: 16px;
+}
+
+.teacher-name {
+  color: #1976d2;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.teacher-none {
+  color: #e74c3c;
+  font-weight: bold;
+  font-style: italic;
+}
+
+/* Botones cuando NO está reasignando */
+.monthly-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.btn-reassign {
+  padding: 12px 20px;
+  background-color: #f39c12;
+  color: white;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn-reassign:hover {
+  background-color: #e67e22;
+}
+
+.btn-save {
+  padding: 12px 20px;
+  background-color: #0E1554;
+  color: white;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn-save:hover {
+  background-color: #141766;
+}
+
+.reassign-section select {
+  width: 100%;
+  padding: 14px 16px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #2d3748;
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23174EA6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  border: 2px solid #a0c4ff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(160, 196, 255, 0.3);
+  transition: all 0.25s ease;
+  appearance: none;
+  cursor: pointer;
+}
+
+.reassign-section select:focus {
+  outline: none;
+  border-color: #174EA6;
+  box-shadow: 0 0 0 4px rgba(23, 78, 166, 0.2), 0 8px 25px rgba(23, 78, 166, 0.18);
+  transform: translateY(-1px);
+}
+
+.reassign-section select:hover {
+  border-color: #5a9eff;
+  box-shadow: 0 6px 20px rgba(90, 158, 255, 0.35);
+}
+
+/* Si quieres que la opción por defecto también se vea bien */
+.reassign-section option {
+  padding: 10px;
+  font-weight: 500;
+}
+
+/* Botones dentro de la reasignación – más pro */
+.reassign-actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+/* Animación sutil de entrada */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.btn-cancel {
+  padding: 12px 20px;
+  background-color: #0E1554;
+  color: white;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-cancel:hover {
+  background-color: #7f8c8d;
+}
+
+/* Botón de mensualidad cuando está reasignando (abajo del todo) */
+.monthly-save-bottom {
+  margin-top: 24px;
+  width: 100%;
+}
 /* para pantallas grandes, bloques lado a lado */
 @media (min-width: 900px) {
   .blocks-container {
