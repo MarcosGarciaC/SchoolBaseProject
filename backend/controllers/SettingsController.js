@@ -1,7 +1,7 @@
 // controllers/tuitionController.js
 
-import { GetAllByLevel, UpdateAllByLevel,GetAllDiscountByType,UpdateDiscountByType
-
+import { GetAllByLevel, UpdateAllByLevel,GetAllDiscountByType,UpdateDiscountByType,getAllLevels,
+    getGradesByLevel,getMonthlyPayment,updateMonthlyPayment
  } from "../services/SettingsService.js";
 
 //  – obtener tuitions por nivel
@@ -74,6 +74,112 @@ export const updateDiscountByTypeController = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Error actualizando discount por type.",
+    });
+  }
+};
+//  Obtener todos los levels
+export const getAllLevelsController = async (req, res) => {
+  try {
+    const data = await getAllLevels();
+
+    res.json({
+      success: true,
+      data,
+    });
+  } catch (err) {
+    console.error("Error en getAllLevelsController:", err);
+    res.status(500).json({
+      success: false,
+      message: "Error obteniendo levels.",
+    });
+  }
+};
+
+//  Obtener grades por level
+export const getGradesByLevelController = async (req, res) => {
+  const { level } = req.params;
+
+  try {
+    const data = await getGradesByLevel(level);
+
+    if (!data || data.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "No se encontraron grades para este level.",
+      });
+    }
+
+    res.json({
+      success: true,
+      data,
+    });
+  } catch (err) {
+    console.error("Error en getGradesByLevelController:", err);
+    res.status(500).json({
+      success: false,
+      message: "Error obteniendo grades por level.",
+    });
+  }
+};
+
+//  Obtener monthly_payment por level y grade
+export const getMonthlyPaymentController = async (req, res) => {
+  const { level, grade } = req.params;
+
+  try {
+    const data = await getMonthlyPayment(level, grade);
+
+    if (!data) {
+      return res.status(404).json({
+        success: false,
+        message: "No se encontró la mensualidad para este level y grade.",
+      });
+    }
+
+    res.json({
+      success: true,
+      data,
+    });
+  } catch (err) {
+    console.error("Error en getMonthlyPaymentController:", err);
+    res.status(500).json({
+      success: false,
+      message: "Error obteniendo monthly_payment.",
+    });
+  }
+};
+
+//  Actualizar monthly_payment por level y grade
+export const updateMonthlyPaymentController = async (req, res) => {
+  const { level, grade } = req.params;
+  const { monthly_payment } = req.body;
+
+  if (monthly_payment === undefined) {
+    return res.status(400).json({
+      success: false,
+      message: "Debe enviar el valor de monthly_payment a actualizar.",
+    });
+  }
+
+  try {
+    const data = await updateMonthlyPayment(level, grade, monthly_payment);
+
+    if (!data || data.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "No se encontró el registro para actualizar.",
+      });
+    }
+
+    res.json({
+      success: true,
+      data,
+    });
+  } catch (err) {
+    console.error("Error en updateMonthlyPaymentController:", err);
+    res.status(500).json({
+      success: false,
+      message: "Error actualizando monthly_payment.",
     });
   }
 };

@@ -402,7 +402,63 @@ const fetchDiscountByType = useCallback(async (type) => {
       
     }
   }, [url])
+const [levels, setLevels] = useState([]);
+  const [grades, setGrades] = useState([]);
+  const [monthlyPayment, setMonthlyPayment] = useState(null);
 
+  // --- Obtener todos los levels ---
+  const fetchLevels = useCallback(async () => {
+    try {
+      const response = await axios.get(`${url}/api/school-levels`);
+      setLevels(response.data.data || []);
+      return response.data.data;
+    } catch (error) {
+      console.error("Error obteniendo levels:", error);
+      setLevels([]);
+      return [];
+    }
+  }, [url]);
+
+  // --- Obtener grades por level ---
+  const fetchGradesByLevel = useCallback(async (level) => {
+    try {
+      const response = await axios.get(`${url}/api/school-levels/${level}/grades`);
+      setGrades(response.data.data || []);
+      return response.data.data;
+    } catch (error) {
+      console.error("Error obteniendo grades por level:", error);
+      setGrades([]);
+      return [];
+    }
+  }, [url]);
+
+  // --- Obtener monthly_payment por level y grade ---
+  const fetchMonthlyPayment = useCallback(async (level, grade) => {
+    try {
+      const response = await axios.get(`${url}/api/school-levels/${level}/${grade}`);
+      setMonthlyPayment(response.data.data?.monthly_payment || null);
+      return response.data.data;
+    } catch (error) {
+      console.error("Error obteniendo monthly_payment:", error);
+      setMonthlyPayment(null);
+      return null;
+    }
+  }, [url]);
+
+  // --- Actualizar monthly_payment ---
+  const updateMonthlyPayment = useCallback(async (level, grade, newPayment) => {
+    try {
+      const response = await axios.put(
+        `${url}/api/school-levels/${level}/${grade}`,
+        { monthly_payment: newPayment }
+      );
+      setMonthlyPayment(response.data.data?.[0]?.monthly_payment || newPayment);
+      return response.data;
+    } catch (error) {
+      console.error("Error actualizando monthly_payment:", error);
+      throw error;
+    }
+  }, [url]);
   const contextValue = {
     genders,
     fetchGenders,
@@ -449,7 +505,14 @@ const fetchDiscountByType = useCallback(async (type) => {
     fetchDiscountByType,
     updateDiscountByType,
     upStudent,
-    fetchUpStudent
+    fetchUpStudent,
+    levels,
+    grades,
+    monthlyPayment,
+    fetchLevels,
+    fetchGradesByLevel,
+    fetchMonthlyPayment,
+    updateMonthlyPayment,
   };
 
   return (
