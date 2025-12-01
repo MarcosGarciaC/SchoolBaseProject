@@ -1,23 +1,103 @@
-import React, { useSyncExternalStore } from 'react'
-import axios from 'axios'
-import { useState, useEffect, createContext, useCallback } from 'react'
+import React, { useState, useEffect, createContext, useCallback } from 'react';
+import axios from 'axios';
 
 export const SchoolContext = createContext(null);
 
+// Componente de modal para mostrar advertencias
+const WarningModal = ({ message, onClose }) => {
+  if (!message) return null;
+
+  return (
+    <div style={{
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: 'rgba(0,0,0,0.5)',
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      zIndex: 9999
+    }}>
+      <div style={{
+        backgroundColor: 'white',
+        padding: '30px',
+        borderRadius: '10px',
+        maxWidth: '500px',
+        width: '90%',
+        boxShadow: '0 5px 15px rgba(0,0,0,0.3)'
+      }}>
+        <h3 style={{ color: '#f39c12', marginTop: 0 }}>⚠️ Advertencia</h3>
+        <p style={{ fontSize: '16px', lineHeight: '1.5' }}>{message}</p>
+        <div style={{ textAlign: 'right', marginTop: '20px' }}>
+          <button
+            onClick={onClose}
+            style={{
+              backgroundColor: '#f39c12',
+              color: 'white',
+              border: 'none',
+              padding: '10px 20px',
+              borderRadius: '5px',
+              cursor: 'pointer',
+              fontSize: '14px'
+            }}
+          >
+            Entendido
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const SchoolContextProvider = (prop) => {
   const url = import.meta.env.VITE_LOCAL_HOST_API_URL;
+  
+  // Estado para manejar las advertencias
+  const [warning, setWarning] = useState(null);
+  
+  // Función para mostrar advertencias
+  const showWarning = useCallback((errorMessage) => {
+    console.warn('⚠️ Advertencia:', errorMessage);
+    setWarning(errorMessage);
+    
+    // Auto-cerrar después de 8 segundos
+    setTimeout(() => {
+      setWarning(null);
+    }, 8000);
+  }, []);
 
-  const [genders, setGenders] = useState({ male: 0, female: 0, total: 0 }); // objeto completo
+  // Función para manejar errores de manera consistente
+  const handleError = useCallback((error, contextMessage, defaultReturnValue) => {
+    const errorMessage = error.response?.data?.message || 
+                        error.message || 
+                        `Error en ${contextMessage}`;
+    
+    // Mostrar como advertencia en consola
+    console.warn(`⚠️ Advertencia en ${contextMessage}:`, {
+      mensaje: errorMessage,
+      error: error,
+      timestamp: new Date().toISOString()
+    });
+    
+    // Mostrar ventana emergente al usuario
+    showWarning(`Estás haciendo algo mal en ${contextMessage}. Revisa lo que has hecho.`);
+    
+    return defaultReturnValue;
+  }, [showWarning]);
+
+  const [genders, setGenders] = useState({ male: 0, female: 0, total: 0 });
 
   const fetchGenders = useCallback(async () => {
     try {
       const response = await axios.get(`${url}/api/students/gender-count`);
       setGenders(response.data);
     } catch (error) {
-      console.error('Error fetching genders:', error);
+      handleError(error, 'fetchGenders', { male: 0, female: 0, total: 0 });
       setGenders({ male: 0, female: 0, total: 0 });
     }
-  }, [url]);
+  }, [url, handleError]);
 
   const [teachersGenders, setTeachersGenders] = useState({ maleCount: 0, femaleCount: 0, totalTeachers: 0 });
   const fetchTeachersGenders = useCallback(async () => {
@@ -25,10 +105,10 @@ const SchoolContextProvider = (prop) => {
       const response = await axios.get(`${url}/api/teachers/gender-count`);
       setTeachersGenders(response.data.data);
     } catch (error) {
-      console.error('Error fetching genders:', error);
+      handleError(error, 'fetchTeachersGenders', { maleCount: 0, femaleCount: 0, totalTeachers: 0 });
       setTeachersGenders({ maleCount: 0, femaleCount: 0, totalTeachers: 0 });
     }
-  }, [url]);
+  }, [url, handleError]);
 
   const [studentsGradesReport, setStudentsGradesReport] = useState(null);
   const fetchStudentsGradesReport = useCallback(async (schooleLevelId) => {
@@ -36,10 +116,10 @@ const SchoolContextProvider = (prop) => {
       const response = await axios.get(`${url}/api/grades/report-cards/${schooleLevelId}`);
       setStudentsGradesReport(response.data);
     } catch (error) {
-      console.error('Error fetching students grades report:', error);
+      handleError(error, 'fetchStudentsGradesReport', null);
       setStudentsGradesReport(null);
     }
-  }, [url]);
+  }, [url, handleError]);
 
   const [schooLevels, setSchoolLevels] = useState([]);
   const fetchSchoolLevels = useCallback(async () => {
@@ -47,10 +127,10 @@ const SchoolContextProvider = (prop) => {
       const response = await axios.get(`${url}/api/school-grades`);
       setSchoolLevels(response.data);
     } catch (error) {
-      console.error('Error fetching school levels:', error);
+      handleError(error, 'fetchSchoolLevels', []);
       setSchoolLevels([]);
     }
-  }, [url]);
+  }, [url, handleError]);
 
   const [students, setStudents] = useState([]);
   const fetchStudents = useCallback(async () => {
@@ -58,23 +138,19 @@ const SchoolContextProvider = (prop) => {
       const response = await axios.get(`${url}/api/students/report/student-info`)
       setStudents(response.data.data);
     } catch (error) {
-      console.error('Error fetching students info:', error);
+      handleError(error, 'fetchStudents', []);
       setStudents([]);
     }
-  }, [url]);
-
-
+  }, [url, handleError]);
 
   const addNewStudentComplete = useCallback(async ({ student, file, tutors = [], academicData, tuitionData, user = null }) => {
     try {
       const formData = new FormData();
 
-      // Adjuntar la foto si existe
       if (file) {
         formData.append('photo', file);
       }
 
-      // Adjuntar los datos como strings JSON
       formData.append('student', JSON.stringify(student));
       formData.append('tutors', JSON.stringify(tutors));
       formData.append('academicData', JSON.stringify(academicData));
@@ -89,17 +165,15 @@ const SchoolContextProvider = (prop) => {
         },
       });
 
-      // Actualizar listas relevantes después de agregar (e.g., students y genders)
       await fetchStudents();
       await fetchGenders();
 
       return response.data;
     } catch (error) {
-      console.error('Error adding new student complete:', error);
+      handleError(error, 'addNewStudentComplete', null);
       throw error;
     }
-  }, [url, fetchStudents, fetchGenders]);
-
+  }, [url, fetchStudents, fetchGenders, handleError]);
 
   const [studentsInfo, setStudentsInfo] = useState([]);
   const fetchStudentsInfo = useCallback(async (studentID) => {
@@ -107,11 +181,10 @@ const SchoolContextProvider = (prop) => {
       const response = await axios.get(`${url}/api/students/${studentID}`);
       setStudentsInfo(response.data);
     } catch (error) {
-      console.error('Error fetching students info:', error);
+      handleError(error, 'fetchStudentsInfo', []);
       setStudentsInfo([]);
     }
-  }, [url]);
-
+  }, [url, handleError]);
 
   const [teachers, setTeachers] = useState([]);
   const fetchTeachers = useCallback(async () => {
@@ -119,22 +192,21 @@ const SchoolContextProvider = (prop) => {
       const response = await axios.get(`${url}/api/teachers`)
       setTeachers(response.data);
     } catch (error) {
-      console.error('Error fetching teachers info:', error);
+      handleError(error, 'fetchTeachers', []);
       setTeachers([]);
     }
-  }, [url]);
+  }, [url, handleError]);
 
   const [teachersInfo, setTeachersInfo] = useState([]);
   const fetchTeachersInfo = useCallback(async (teacherID) => {
     try {
       const response = await axios.get(`${url}/api/teachers/with-relations/${teacherID}`);
       setTeachersInfo(response.data);
-    }
-    catch (error) {
-      console.error('Error fetching teachers info:', error);
+    } catch (error) {
+      handleError(error, 'fetchTeachersInfo', []);
       setTeachersInfo([]);
     }
-  }, [url]);
+  }, [url, handleError]);
 
   const addNewTeacherWithAssignments = useCallback(async ({
     teacher,
@@ -144,8 +216,6 @@ const SchoolContextProvider = (prop) => {
     user = null
   }) => {
     try {
-      // El backend espera JSON en req.body (no multipart) para esta ruta.
-      // Enviar payload como JSON: { teacherData, schoolLevelId, levelClassIds, userData }
       const payload = {
         teacherData: teacher,
         schoolLevelId: homeroomLevelId || null,
@@ -168,108 +238,89 @@ const SchoolContextProvider = (prop) => {
 
       return response.data;
     } catch (error) {
-      console.error('Error adding new teacher with assignments:', error);
+      handleError(error, 'addNewTeacherWithAssignments', null);
       throw error;
     }
-  }, [url, fetchTeachers, fetchTeachersGenders]);
+  }, [url, fetchTeachers, fetchTeachersGenders, handleError]);
 
   const [debtors, setDebtors] = useState([]);
   const fetchDebtors = useCallback(async () => {
     try {
       const response = await axios.get(`${url}/api/debtors/details/all`);
       setDebtors(response.data);
-    }
-    catch (error) {
-      console.error('Error fetching debtors:', error);
+    } catch (error) {
+      handleError(error, 'fetchDebtors', []);
       setDebtors([]);
     }
-  }, [url]);
+  }, [url, handleError]);
 
   const toggleStudentStatus = useCallback(async (studentid) => {
     try {
       const response = await axios.put(`${url}/api/students/students/${studentid}/status`);
       return response.data;
     } catch (error) {
-      console.error("Error al cambiar estado del estudiante:", error);
+      handleError(error, 'toggleStudentStatus', { success: false });
       return { success: false };
     }
-  }, [url]);
+  }, [url, handleError]);
 
   const toggleteacherStatus = useCallback(async (teacherid) => {
     try {
       const response = await axios.patch(`${url}/api/teachers/status/${teacherid}`);
       return response.data;
     } catch (error) {
-      console.error("Error al cambiar estado del estudiante:", error);
+      handleError(error, 'toggleteacherStatus', { success: false });
       return { success: false };
     }
-  }, [url]);
+  }, [url, handleError]);
 
   const [tutors, setTutors] = useState([]);
   const fetchTutors = useCallback(async () => {
     try {
       const response = await axios.get(`${url}/api/tutors`);
       setTutors(response.data);
-    }
-    catch (error) {
-      console.error('Error fetching tutors:', error);
+    } catch (error) {
+      handleError(error, 'fetchTutors', []);
       setTutors([]);
     }
-  }, [url]);
+  }, [url, handleError]);
 
   const [activeStudents, setActiveStudents] = useState([]);
-
   const fetchActiveStudents = useCallback(async () => {
     try {
       const response = await axios.get(`${url}/api/student-tuitions`);
-
       const data = response.data?.data ?? response.data ?? [];
-
-      // 🔥 Filtrar solo estudiantes con status TRUE
       const activeOnly = data.filter(student => student.status === true);
-
       setActiveStudents(activeOnly);
     } catch (error) {
-      console.error('Error fetching active students:', error);
+      handleError(error, 'fetchActiveStudents', []);
       setActiveStudents([]);
     }
-  }, [url]);
+  }, [url, handleError]);
 
-    const [activeDebtorStudents, setActiveDebtorStudents] = useState([]);
-
+  const [activeDebtorStudents, setActiveDebtorStudents] = useState([]);
   const fetchActiveDebtorStudents = useCallback(async () => {
     try {
       const response = await axios.get(`${url}/api/student-tuitions/notdebtor`);
-
       const data = response.data?.data ?? response.data ?? [];
-
-      // 🔥 Filtrar solo estudiantes con status TRUE
       const activeOnly = data.filter(student => student.status === true);
-
       setActiveDebtorStudents(activeOnly);
     } catch (error) {
-      console.error('Error fetching active students:', error);
+      handleError(error, 'fetchActiveDebtorStudents', []);
       setActiveDebtorStudents([]);
     }
-  }, [url]);
+  }, [url, handleError]);
 
-  
-
-
-  // Agregar este método para crear deudores
   const addDebtor = useCallback(async (debtorData) => {
     try {
       const response = await axios.post(`${url}/api/debtors`, debtorData);
-
-      // Actualizar la lista de deudores después de agregar uno nuevo
       await fetchDebtors();
-
       return response.data;
     } catch (error) {
-      console.error('Error adding debtor:', error);
+      handleError(error, 'addDebtor', null);
       throw error;
     }
-  }, [url, fetchDebtors]);
+  }, [url, fetchDebtors, handleError]);
 
   const [payments, setPayments] = useState([]);
   const fetchPayments = useCallback(async () => {
@@ -277,23 +328,22 @@ const SchoolContextProvider = (prop) => {
       const response = await axios.get(`${url}/api/student-tuitions/payments/report`)
       setPayments(response.data);
     } catch (error) {
-      console.error('Error fetching payments:', error);
+      handleError(error, 'fetchPayments', []);
       throw error;
     }
-  }, [url]);
+  }, [url, handleError]);
 
   const [tuitions, setTuitions] = useState([]);
   const fetchTuitions = useCallback(async () => {
     try {
       const response = await axios.get(`${url}/api/tuitions`);
-      // backend may return { data: [...] } or directly array
       const data = response.data?.data ?? response.data ?? [];
       setTuitions(data);
     } catch (error) {
-      console.error('Error fetching tuitions:', error);
+      handleError(error, 'fetchTuitions', []);
       setTuitions([]);
     }
-  }, [url]);
+  }, [url, handleError]);
 
   const [discounts, setDiscounts] = useState([]);
   const fetchDiscounts = useCallback(async () => {
@@ -302,12 +352,11 @@ const SchoolContextProvider = (prop) => {
       const data = response.data?.data ?? response.data ?? [];
       setDiscounts(data);
     } catch (error) {
-      console.error('Error fetching discounts:', error);
+      handleError(error, 'fetchDiscounts', []);
       setDiscounts([]);
     }
-  }, [url])
+  }, [url, handleError]);
 
-  // Update addStudentTuition to post the full required payload
   const addStudentTuition = useCallback(async ({ studentid, tuitionid, discountid = null, school_levelid, tuition_date, scholarship = false }) => {
     try {
       const payload = {
@@ -323,76 +372,73 @@ const SchoolContextProvider = (prop) => {
         headers: { 'Content-Type': 'application/json' }
       });
 
-      // Refresh relevant lists
       await fetchActiveStudents();
       await fetchDebtors();
       await fetchPayments();
 
       return response.data;
     } catch (error) {
-      console.error('Error creating student tuition:', error);
+      handleError(error, 'addStudentTuition', null);
       throw error;
     }
-  }, [url, fetchActiveStudents, fetchDebtors, fetchPayments]);
+  }, [url, fetchActiveStudents, fetchDebtors, fetchPayments, handleError]);
 
-   const [users, setUsers] = useState([]);
+  const [users, setUsers] = useState([]);
   const fetchUsers = useCallback(async () => {
-      try {
-        const response = await axios.get(`${url}/api/users/with-student`);
-        setUsers(response.data.data);
-      }
-      catch (error) {
-        console.error('Error fetching users:', error);
-        setUsers([]);
-      
-      }
-    }, [url]);
-   // obtener info tuition by level
-    const [tuitionByLevel, setTuitionByLevel] = useState(null);
-    const fetchTuitionByLevel = useCallback(async (level) => {
-  try {
-    const response = await axios.get(`${url}/api/settings/gt/${level}`);
-    setTuitionByLevel(response.data.data || null);
-    return response.data.data;
-  } catch (error) {
-    console.error("Error obteniendo tuition por level:", error);
-    setTuitionByLevel(null);
-    return null;
-  }
-}, [url]);
-//actulizar esos mismo campos
+    try {
+      const response = await axios.get(`${url}/api/users/with-student`);
+      setUsers(response.data.data);
+    } catch (error) {
+      handleError(error, 'fetchUsers', []);
+      setUsers([]);
+    }
+  }, [url, handleError]);
+
+  const [tuitionByLevel, setTuitionByLevel] = useState(null);
+  const fetchTuitionByLevel = useCallback(async (level) => {
+    try {
+      const response = await axios.get(`${url}/api/settings/gt/${level}`);
+      setTuitionByLevel(response.data.data || null);
+      return response.data.data;
+    } catch (error) {
+      handleError(error, 'fetchTuitionByLevel', null);
+      setTuitionByLevel(null);
+      return null;
+    }
+  }, [url, handleError]);
+
   const updateTuitionByLevel = useCallback(async (level, updatedData) => {
-  try {
-    const response = await axios.put(`${url}/api/settings/udt/${level}`, updatedData);
-    return response.data;
-  } catch (error) {
-    console.error("Error actualizando tuition por level:", error);
-    throw error;
-  }
-}, [url]);
-//obtener todos los descuentos por type
+    try {
+      const response = await axios.put(`${url}/api/settings/udt/${level}`, updatedData);
+      return response.data;
+    } catch (error) {
+      handleError(error, 'updateTuitionByLevel', null);
+      throw error;
+    }
+  }, [url, handleError]);
+
   const [discountByType, setDiscountByType] = useState(null);
-const fetchDiscountByType = useCallback(async (type) => {
-  try {
-    const response = await axios.get(`${url}/api/settings/discount/gt/${type}`);
-    setDiscountByType(response.data.data || null);
-    return response.data.data;
-  } catch (error) {
-    console.error("Error obteniendo discount por type:", error);
-    setDiscountByType(null);
-    return null;
-  }
-}, [url]);
-//actualizar by type
+  const fetchDiscountByType = useCallback(async (type) => {
+    try {
+      const response = await axios.get(`${url}/api/settings/discount/gt/${type}`);
+      setDiscountByType(response.data.data || null);
+      return response.data.data;
+    } catch (error) {
+      handleError(error, 'fetchDiscountByType', null);
+      setDiscountByType(null);
+      return null;
+    }
+  }, [url, handleError]);
+
   const updateDiscountByType = useCallback(async (type, percent) => {
     try {
       const response = await axios.put(`${url}/api/settings/discount/udt/${type}`, { percent });
       return response.data;
     } catch (error) {
-      console.error("Error actualizando discount por type:", error);
+      handleError(error, 'updateDiscountByType', null);
       throw error;
     }
-  }, [url]);
+  }, [url, handleError]);
 
   const [upStudent, setUpStudent] = useState([]);
   const fetchUpStudent = useCallback(async (studentID) => {
@@ -400,22 +446,19 @@ const fetchDiscountByType = useCallback(async (type) => {
       const response = await axios.get(`${url}/api/students/${studentID}/full-data`)
       setUpStudent(response.data.data);
     } catch (error) {
-      
+      handleError(error, 'fetchUpStudent', []);
+      setUpStudent([]);
     }
-  }, [url])
+  }, [url, handleError]);
 
-  // --- Update helpers ---
   const updateStudentBasic = useCallback(async (studentid, studentPayload = {}, file = null) => {
     try {
       const formData = new FormData();
-
-      // Append scalar fields
       Object.keys(studentPayload || {}).forEach(key => {
         const val = studentPayload[key];
         if (val !== undefined && val !== null) formData.append(key, String(val));
       });
 
-      // Append photo if provided
       if (file) {
         formData.append('photo', file);
       }
@@ -424,15 +467,13 @@ const fetchDiscountByType = useCallback(async (type) => {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
 
-      // refresh students list
       await fetchStudents();
-
       return response.data;
     } catch (error) {
-      console.error('Error updating student basic:', error);
+      handleError(error, 'updateStudentBasic', null);
       throw error;
     }
-  }, [url, fetchStudents]);
+  }, [url, fetchStudents, handleError]);
 
   const updateTutorById = useCallback(async (tutorid, updates = {}) => {
     try {
@@ -440,15 +481,13 @@ const fetchDiscountByType = useCallback(async (type) => {
         headers: { 'Content-Type': 'application/json' }
       });
 
-      // optionally refresh tutors list
       await fetchTutors();
-
       return response.data;
     } catch (error) {
-      console.error('Error updating tutor:', error);
+      handleError(error, 'updateTutorById', null);
       throw error;
     }
-  }, [url, fetchTutors]);
+  }, [url, fetchTutors, handleError]);
 
   const updateUserById = useCallback(async (userid, updates = {}) => {
     try {
@@ -456,28 +495,22 @@ const fetchDiscountByType = useCallback(async (type) => {
         headers: { 'Content-Type': 'application/json' }
       });
 
-      // optionally refresh users
       await fetchUsers();
-
       return response.data;
     } catch (error) {
-      console.error('Error updating user:', error);
+      handleError(error, 'updateUserById', null);
       throw error;
     }
-  }, [url, fetchUsers]);
+  }, [url, fetchUsers, handleError]);
 
-  // Update teacher (multipart to allow photo upload)
   const updateTeacherById = useCallback(async (teacherid, teacherPayload = {}, file = null) => {
     try {
       const formData = new FormData();
-
-      // Append numeric/string fields
       Object.keys(teacherPayload || {}).forEach(key => {
         const val = teacherPayload[key];
         if (val !== undefined && val !== null) formData.append(key, String(val));
       });
 
-      // Append photo if provided
       if (file) {
         formData.append('photo', file);
       }
@@ -486,64 +519,54 @@ const fetchDiscountByType = useCallback(async (type) => {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
 
-      // refresh teachers list
       await fetchTeachers();
-
       return response.data;
     } catch (error) {
-      console.error('Error updating teacher:', error);
+      handleError(error, 'updateTeacherById', null);
       throw error;
     }
-  }, [url, fetchTeachers]);
-  
-const [levels, setLevels] = useState([]);
+  }, [url, fetchTeachers, handleError]);
+
+  const [levels, setLevels] = useState([]);
   const [grades, setGrades] = useState([]);
   const [monthlyPayment, setMonthlyPayment] = useState(null);
 
-  // --- Obtener todos los levels ---
   const fetchLevels = useCallback(async () => {
     try {
       const response = await axios.get(`${url}/api/settings/`);
-      console.log('fetchLevels response completa:', response);
-console.log('response.data:', response.data);
-console.log('response.data.data:', response.data?.data);
       setLevels(response.data.data || []);
       return response.data.data;
     } catch (error) {
-      console.error("Error obteniendo levels:", error);
-
+      handleError(error, 'fetchLevels', []);
       setLevels([]);
       return [];
     }
-  }, [url]);
+  }, [url, handleError]);
 
-  // --- Obtener grades por level ---
   const fetchGradesByLevel = useCallback(async (level) => {
     try {
       const response = await axios.get(`${url}/api/settings/${level}/grades`);
       setGrades(response.data.data || []);
       return response.data.data;
     } catch (error) {
-      console.error("Error obteniendo grades por level:", error);
+      handleError(error, 'fetchGradesByLevel', []);
       setGrades([]);
       return [];
     }
-  }, [url]);
+  }, [url, handleError]);
 
-  // --- Obtener monthly_payment por level y grade ---
   const fetchMonthlyPayment = useCallback(async (level, grade) => {
     try {
       const response = await axios.get(`${url}/api/settings/${level}/${grade}`);
       setMonthlyPayment(response.data.data?.monthly_payment || null);
       return response.data.data;
     } catch (error) {
-      console.error("Error obteniendo monthly_payment:", error);
+      handleError(error, 'fetchMonthlyPayment', null);
       setMonthlyPayment(null);
       return null;
     }
-  }, [url]);
+  }, [url, handleError]);
 
-  // --- Actualizar monthly_payment ---
   const updateMonthlyPayment = useCallback(async (level, grade, newPayment) => {
     try {
       const response = await axios.put(
@@ -553,179 +576,158 @@ console.log('response.data.data:', response.data?.data);
       setMonthlyPayment(response.data.data?.[0]?.monthly_payment || newPayment);
       return response.data;
     } catch (error) {
-      console.error("Error actualizando monthly_payment:", error);
+      handleError(error, 'updateMonthlyPayment', null);
       throw error;
     }
-  }, [url]);
-//obtener maestros guias
-const fetchTeacherGuide = useCallback(async (level, grade) => {
-  try {
-    const response = await axios.get(
-      `${url}/api/settings/${level}/${grade}/teacher`
-    );
-    return response.data.data; 
-  } catch (error) {
-    console.error("Error obteniendo maestro guía:", error);
-    return null;
-  }
-}, [url]);
-//reasignar maestros guias 
-const updateTeacherGuide = useCallback(async (level, grade, newTeacherId) => {
-  try {
-    const response = await axios.put(
-      `${url}/api/settings/${level}/${grade}/teacher`,
-      {
-        teacherid: newTeacherId
-      }
-    );
+  }, [url, handleError]);
 
-    return response.data; 
-  } catch (error) {
-    console.error("Error actualizando maestro guía:", error);
-    return { error: true, message: "No se pudo actualizar el maestro guía." };
-  }
-}, [url]);
-const [activeTeachers, setActiveTeachers] = useState([]);
+  const fetchTeacherGuide = useCallback(async (level, grade) => {
+    try {
+      const response = await axios.get(
+        `${url}/api/settings/${level}/${grade}/teacher`
+      );
+      return response.data.data;
+    } catch (error) {
+      handleError(error, 'fetchTeacherGuide', null);
+      return null;
+    }
+  }, [url, handleError]);
 
-const fetchActiveTeachers = useCallback(async () => {
-  try {
-    const response = await axios.get(`${url}/api/settings/active`);
-    const data = response.data?.data || response.data || [];
-    setActiveTeachers(data);
-    console.log("Maestros activos cargados:", data);
-    return data;
-  } catch (error) {
-    console.error("Error obteniendo maestros activos:", error);
-    setActiveTeachers([]);
-    return [];
-  }
-}, [url]);
+  const updateTeacherGuide = useCallback(async (level, grade, newTeacherId) => {
+    try {
+      const response = await axios.put(
+        `${url}/api/settings/${level}/${grade}/teacher`,
+        {
+          teacherid: newTeacherId
+        }
+      );
+      return response.data;
+    } catch (error) {
+      handleError(error, 'updateTeacherGuide', { error: true, message: "No se pudo actualizar el maestro guía." });
+      return { error: true, message: "No se pudo actualizar el maestro guía." };
+    }
+  }, [url, handleError]);
+
+  const [activeTeachers, setActiveTeachers] = useState([]);
+  const fetchActiveTeachers = useCallback(async () => {
+    try {
+      const response = await axios.get(`${url}/api/settings/active`);
+      const data = response.data?.data || response.data || [];
+      setActiveTeachers(data);
+      return data;
+    } catch (error) {
+      handleError(error, 'fetchActiveTeachers', []);
+      setActiveTeachers([]);
+      return [];
+    }
+  }, [url, handleError]);
 
   const [teacherCompleteInfo, setTeacherCompleteInfo] = useState([]);
-  const fetchTeacherCompleteInfo = useCallback( async (teacherID) => {
+  const fetchTeacherCompleteInfo = useCallback(async (teacherID) => {
     try {
       const response = await axios.get(`${url}/api/teachers/complete-info/${teacherID}`)
       setTeacherCompleteInfo(response.data.data);
     } catch (error) {
-      
+      handleError(error, 'fetchTeacherCompleteInfo', []);
+      setTeacherCompleteInfo([]);
     }
-  }, [url])
-  //Obtener los maestros y sus clases
-  const [teacherClasses, setTeacherClasses] = useState([]);
-const fetchTeacherClasses = useCallback(async () => {
-  try {
-    const response = await axios.get(`${url}/api/settings/clases`);
+  }, [url, handleError]);
 
-    if (response.data.success) {
-      setTeacherClasses(response.data.data);
-    } else {
+  const [teacherClasses, setTeacherClasses] = useState([]);
+  const fetchTeacherClasses = useCallback(async () => {
+    try {
+      const response = await axios.get(`${url}/api/settings/clases`);
+      if (response.data.success) {
+        setTeacherClasses(response.data.data);
+      } else {
+        setTeacherClasses([]);
+      }
+    } catch (error) {
+      handleError(error, 'fetchTeacherClasses', []);
       setTeacherClasses([]);
     }
-  } catch (error) {
-    console.error("Error obteniendo teacher classes:", error);
-    setTeacherClasses([]);
-  }
-}, [url]);
-//agregar asignaciones 
-  const assignTeacherClass = useCallback(async (teacherid, level_classesid) => {
-  try {
-    const response = await axios.put(
-      `${url}/api/settings/assign`,
-      { teacherid, level_classesid }
-    );
+  }, [url, handleError]);
 
-    return response.data; // success, error, message, etc.
-  } catch (error) {
-    console.error("Error asignando clase:", error);
-    return { success: false, message: "Error asignando clase." };
-  }
-}, [url]);
-//intercambio
-const exchangeTeacherClasses = useCallback(
-  async (teacherA, classX, teacherB, classY) => {
+  const assignTeacherClass = useCallback(async (teacherid, level_classesid) => {
     try {
       const response = await axios.put(
-        `${url}/api/settings/exchange`,
-        { teacherA, classX, teacherB, classY }
+        `${url}/api/settings/assign`,
+        { teacherid, level_classesid }
       );
-
       return response.data;
     } catch (error) {
-      console.error("Error intercambiando clases:", error);
-      return { success: false, message: "Error intercambiando clases." };
+      handleError(error, 'assignTeacherClass', { success: false, message: "Error asignando clase." });
+      return { success: false, message: "Error asignando clase." };
     }
-  },
-  [url]
-);
+  }, [url, handleError]);
 
-  //free clases
+  const exchangeTeacherClasses = useCallback(
+    async (teacherA, classX, teacherB, classY) => {
+      try {
+        const response = await axios.put(
+          `${url}/api/settings/exchange`,
+          { teacherA, classX, teacherB, classY }
+        );
+        return response.data;
+      } catch (error) {
+        handleError(error, 'exchangeTeacherClasses', { success: false, message: "Error intercambiando clases." });
+        return { success: false, message: "Error intercambiando clases." };
+      }
+    },
+    [url, handleError]
+  );
+
   const [freeClasses, setFreeClasses] = useState([]);
+  const fetchFreeClasses = useCallback(async () => {
+    try {
+      const res = await axios.get(`${url}/api/settings/free`);
+      if (res.data.success) setFreeClasses(res.data.data);
+    } catch (error) {
+      handleError(error, 'fetchFreeClasses', []);
+    }
+  }, [url, handleError]);
 
-const fetchFreeClasses = async () => {
-  try {
-    const res = await axios.get(`${url}/api/settings/free`);
-    if (res.data.success) setFreeClasses(res.data.data);
-  } catch (err) {
-    console.error("Error fetching free classes:", err);
-  }
-};
-
-
-  // Función para crear un nuevo usuario
   const createUser = useCallback(async (userData) => {
     try {
-      console.log('📤 Creando usuario:', userData);
-      
       const response = await axios.post(`${url}/api/users`, userData, {
         headers: { 'Content-Type': 'application/json' }
       });
-
-      console.log('✅ Usuario creado exitosamente:', response.data);
-      
-      // Actualizar la lista de usuarios después de crear uno nuevo
       await fetchUsers();
-
       return response.data;
     } catch (error) {
-      console.error('❌ Error creando usuario:', error);
-      console.error('Detalles del error:', {
-        message: error.message,
-        response: error.response?.data,
-        status: error.response?.status
-      });
+      handleError(error, 'createUser', null);
       throw error;
     }
-  }, [url, fetchUsers]);
+  }, [url, fetchUsers, handleError]);
 
   const [monthlyPayments, setMonthlyPayments] = useState([]);
-  const fetchMonthlyPayments = useCallback(async () =>{
+  const fetchMonthlyPayments = useCallback(async () => {
     try {
       const response = await axios.get(`${url}/api/payments/report`);
       setMonthlyPayments(response.data);
     } catch (error) {
-      
+      handleError(error, 'fetchMonthlyPayments', []);
+      setMonthlyPayments([]);
     }
-  }, [url])
+  }, [url, handleError]);
 
-  // Agregar nuevo pago
-const addPayment = useCallback(async (paymentData) => {
-  try {
-    const response = await axios.post(`${url}/api/payments`, paymentData, {
-      headers: { 'Content-Type': 'application/json' }
-    });
+  const addPayment = useCallback(async (paymentData) => {
+    try {
+      const response = await axios.post(`${url}/api/payments`, paymentData, {
+        headers: { 'Content-Type': 'application/json' }
+      });
 
-    // Actualizar listas relevantes después de agregar el pago
-    await fetchPayments(); // Actualizar lista de pagos
-    await fetchDebtors(); // Actualizar lista de deudores
-    await fetchActiveStudents(); // Actualizar estudiantes activos si es necesario
-    await fetchMonthlyPayments(); // Actualizar reporte de pagos mensuales si existe
+      await fetchPayments();
+      await fetchDebtors();
+      await fetchActiveStudents();
+      await fetchMonthlyPayments();
 
-    return response.data;
-  } catch (error) {
-    console.error('Duplicidad en pago:');
-    throw error;
-  }
-}, [url, fetchPayments, fetchDebtors, fetchActiveStudents, fetchMonthlyPayments]);
+      return response.data;
+    } catch (error) {
+      handleError(error, 'addPayment', null);
+      throw error;
+    }
+  }, [url, fetchPayments, fetchDebtors, fetchActiveStudents, fetchMonthlyPayments, handleError]);
 
   const contextValue = {
     genders,
@@ -768,7 +770,7 @@ const addPayment = useCallback(async (paymentData) => {
     fetchDiscounts,
     tuitionByLevel,
     fetchTuitionByLevel,
-    updateTuitionByLevel, 
+    updateTuitionByLevel,
     discountByType,
     fetchDiscountByType,
     updateDiscountByType,
@@ -800,13 +802,23 @@ const addPayment = useCallback(async (paymentData) => {
     createUser,
     monthlyPayments,
     fetchMonthlyPayments,
-    addPayment
+    addPayment,
+    // Exponer función para cerrar advertencia manualmente
+    closeWarning: () => setWarning(null)
   };
 
   return (
-    <SchoolContext.Provider value={contextValue}>
-      {prop.children}
-    </SchoolContext.Provider>
+    <>
+      <SchoolContext.Provider value={contextValue}>
+        {prop.children}
+      </SchoolContext.Provider>
+      
+      {/* Modal de advertencia */}
+      <WarningModal 
+        message={warning} 
+        onClose={() => setWarning(null)} 
+      />
+    </>
   );
 };
 
