@@ -160,7 +160,7 @@ export async function getStudentReportCards(schoolLevelId) {
   const filteredTuitions = Array.from(latestMap.values());
   const validTuitionIds = filteredTuitions.map(t => t.student_tuitionid);
 
-  // 3️⃣ Obtener todas las notas de los estudiantes válidos
+  // 3️⃣ Obtener todas las notas del año actual para las matrículas válidas
   const { data: grades, error: gradesError } = await supabase
     .from('grades')
     .select(`
@@ -175,82 +175,159 @@ export async function getStudentReportCards(schoolLevelId) {
 
   if (gradesError) throw gradesError;
 
-  // 4️⃣ Reproducir la lógica del SQL proporcionado en JS:
-  // - Calcular average por student/class/evaluative_cut (grade_totals)
-  // - Calcular annual_average por student/class (average de los average_grade)
-  // - Pivotear por materia dejando columnas 'I P','II P','III P','IV P' y annual_average
-
-  // Mapa de student_tuitionid -> tuition (para obtener studentid y tuition_date)
+  // Mapa de student_tuitionid -> tuition (para obtener studentid)
   const tuitionById = new Map();
   filteredTuitions.forEach(t => tuitionById.set(t.student_tuitionid, t));
 
-  // 1) Agregar sum/count por studentid|level_classesid|evaluative_cut
-  const totals = new Map(); // key -> { sum, count, studentid, level_classesid, class_name, evaluative_cut }
-
-  for (const g of grades) {
-    if (g.grade == null) continue;
-    const tuition = tuitionById.get(g.student_tuitionid);
-    if (!tuition) continue; // seguridad
+  // 4️⃣ Calcular SUMAS por estudiante/materia/parcial (no promedios)
+  const gradeSums = []; // { studentid, student_name, level_classesid, class_name, evaluative_cut, sum_grade }
+  
+  // Agrupar por studentid + level_classesid + evaluative_cut
+  const gradeGroups = new Map();
+  
+  for (const grade of grades) {
+    if (grade.grade == null) continue;
+    
+    const tuition = tuitionById.get(grade.student_tuitionid);
+    if (!tuition) continue;
+    
     const studentid = tuition.studentid;
-    const key = `${studentid}|${g.level_classesid}|${g.evaluative_cut}`;
-    const entry = totals.get(key) || { sum: 0, count: 0, studentid, level_classesid: g.level_classesid, class_name: g.level_classes?.class_name || null, evaluative_cut: g.evaluative_cut };
-    entry.sum += Number(g.grade);
-    entry.count += 1;
-    totals.set(key, entry);
+    const key = `${studentid}|${grade.level_classesid}|${grade.evaluative_cut}`;
+    
+    if (!gradeGroups.has(key)) {
+      gradeGroups.set(key, {
+        studentid,
+        level_classesid: grade.level_classesid,
+        class_name: grade.level_classes?.class_name || `Class ${grade.level_classesid}`,
+        evaluative_cut: grade.evaluative_cut,
+        sum: 0,
+        count: 0
+      });
+    }
+    
+    const group = gradeGroups.get(key);
+    group.sum += Number(grade.grade);
+    group.count += 1;
   }
 
-  // 2) Convertir totals a grade_totals con average
-  const gradeTotals = []; // { studentid, student_name, level_classesid, class_name, evaluative_cut, average_grade }
-  for (const [k, v] of totals.entries()) {
-    const avg = v.count > 0 ? Number((v.sum / v.count).toFixed(2)) : 0;
-    // student_name: concat from tuition -> students
-    const sampleTuition = filteredTuitions.find(t => t.studentid === v.studentid);
+  // Preparar datos de sumas
+  for (const [key, group] of gradeGroups.entries()) {
+    const sum_grade = Number(group.sum.toFixed(2));
+    
+    // Obtener nombre del estudiante
+    const sampleTuition = filteredTuitions.find(t => t.studentid === group.studentid);
     const stu = sampleTuition?.students || {};
-    const student_name = `${stu.first_name || ''} ${stu.middle_name || ''} ${stu.last_name || ''} ${stu.second_last_name || ''}`.trim();
-    gradeTotals.push({ studentid: v.studentid, student_name, level_classesid: v.level_classesid, class_name: v.class_name, evaluative_cut: v.evaluative_cut, average_grade: avg });
+    const student_name = `${stu.first_name || ''} ${stu.middle_name || ''} ${stu.last_name || ''} ${stu.second_last_name || ''}`.replace(/\s+/g, ' ').trim();
+    
+    gradeSums.push({
+      studentid: group.studentid,
+      student_name,
+      level_classesid: group.level_classesid,
+      class_name: group.class_name,
+      evaluative_cut: group.evaluative_cut,
+      sum_grade,
+      total_grades: group.count // Para referencia
+    });
   }
 
-  // 3) annual_averages: average of the average_grade per studentid+level_classesid
-  const annualMap = new Map(); // key studentid|level_classesid -> { sumAvg, countAvg }
-  for (const gt of gradeTotals) {
-    const k = `${gt.studentid}|${gt.level_classesid}`;
-    const cur = annualMap.get(k) || { sumAvg: 0, countAvg: 0 };
-    cur.sumAvg += Number(gt.average_grade);
-    cur.countAvg += 1;
-    annualMap.set(k, cur);
+  // 5️⃣ Calcular promedios anuales (average de las sumas de los parciales)
+  const annualAverages = new Map();
+  const studentClassGroups = new Map();
+  
+  for (const gs of gradeSums) {
+    const key = `${gs.studentid}|${gs.level_classesid}`;
+    
+    if (!studentClassGroups.has(key)) {
+      studentClassGroups.set(key, {
+        studentid: gs.studentid,
+        level_classesid: gs.level_classesid,
+        class_name: gs.class_name,
+        partial_sums: [],
+        total_sum: 0,
+        partials_count: 0
+      });
+    }
+    
+    const group = studentClassGroups.get(key);
+    group.partial_sums.push(gs.sum_grade);
+    group.total_sum += gs.sum_grade;
+    group.partials_count += 1;
+  }
+  
+  // Calcular promedio anual: suma de todos los parciales ÷ cantidad de parciales con notas
+  for (const [key, group] of studentClassGroups.entries()) {
+    const annual_average = group.partials_count > 0 ? 
+      Number((group.total_sum / group.partials_count).toFixed(2)) : 0;
+    annualAverages.set(key, annual_average);
   }
 
-  const annualAverages = new Map(); // same key -> annual_average
-  for (const [k, v] of annualMap.entries()) {
-    const aa = v.countAvg > 0 ? Number((v.sumAvg / v.countAvg).toFixed(2)) : 0;
-    annualAverages.set(k, aa);
-  }
-
-  // 4) Pivot: build per-student report structure similar to previous return shape
-  const reportsByStudentTuition = filteredTuitions.map(tuition => {
+  // 6️⃣ Construir reporte final
+  const reportsByStudent = [];
+  
+  for (const tuition of filteredTuitions) {
     const studentid = tuition.studentid;
     const stu = tuition.students || {};
-    const studentKeyPrefix = `${studentid}|`;
-
-    // find all gradeTotals entries for this student
-    const entries = gradeTotals.filter(gt => gt.studentid === studentid);
-
+    
+    // Filtrar gradeSums para este estudiante
+    const studentSums = gradeSums.filter(gs => gs.studentid === studentid);
+    
     const classMap = {};
-    for (const e of entries) {
-      const cname = e.class_name || `Class ${e.level_classesid}`;
-      if (!classMap[cname]) classMap[cname] = { 'I P': null, 'II P': null, 'III P': null, 'IV P': null, annual_average: null };
-      classMap[cname][e.evaluative_cut] = e.average_grade;
-      const aaKey = `${e.studentid}|${e.level_classesid}`;
-      classMap[cname].annual_average = annualAverages.has(aaKey) ? annualAverages.get(aaKey) : classMap[cname].annual_average;
+    
+    // Organizar por materia
+    for (const gradeSum of studentSums) {
+      const className = gradeSum.class_name;
+      
+      if (!classMap[className]) {
+        classMap[className] = { 
+          'I P': null, 
+          'II P': null, 
+          'III P': null, 
+          'IV P': null, 
+          annual_average: null 
+        };
+      }
+      
+      // Asignar SUMA al parcial correspondiente (no promedio)
+      classMap[className][gradeSum.evaluative_cut] = gradeSum.sum_grade;
+      
+      // Calcular/actualizar promedio anual
+      const annualKey = `${studentid}|${gradeSum.level_classesid}`;
+      classMap[className].annual_average = annualAverages.get(annualKey) || null;
     }
-
-    return {
-      student: stu,
+    
+    // Para materias que tienen promedio anual pero no necesariamente todos los parciales
+    const studentClassKeys = Array.from(studentClassGroups.keys())
+      .filter(k => k.startsWith(`${studentid}|`));
+    
+    for (const key of studentClassKeys) {
+      const group = studentClassGroups.get(key);
+      if (!classMap[group.class_name]) {
+        classMap[group.class_name] = { 
+          'I P': null, 
+          'II P': null, 
+          'III P': null, 
+          'IV P': null, 
+          annual_average: annualAverages.get(key) 
+        };
+      } else {
+        classMap[group.class_name].annual_average = annualAverages.get(key);
+      }
+    }
+    
+    reportsByStudent.push({
+      student: {
+        studentid: stu.studentid,
+        first_name: stu.first_name,
+        middle_name: stu.middle_name,
+        last_name: stu.last_name,
+        second_last_name: stu.second_last_name,
+        full_name: `${stu.first_name || ''} ${stu.middle_name || ''} ${stu.last_name || ''} ${stu.second_last_name || ''}`.replace(/\s+/g, ' ').trim()
+      },
       student_tuitionid: tuition.student_tuitionid,
       tuition_date: tuition.tuition_date,
       report: classMap
-    };
-  });
+    });
+  }
 
-  return reportsByStudentTuition;
+  return reportsByStudent;
 }
