@@ -1,14 +1,25 @@
-import React, { useState, useEffect, useContext } from 'react'
-import { useParams } from 'react-router-dom'
+import React, { useState, useEffect, useContext, useRef } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
 import './UpdateTeacher.css'
 import { SchoolContext } from '../../context/SchoolContext'
 
 const UpdateTeacher = () => {
   const { teacherId } = useParams()
-  const { fetchTeacherCompleteInfo, teacherCompleteInfo } = useContext(SchoolContext)
+  const navigate = useNavigate()
+  const { 
+    fetchTeacherCompleteInfo, 
+    teacherCompleteInfo,
+    updateTeacherById,
+    updateUserById
+  } = useContext(SchoolContext)
+  
   const [teacher, setTeacher] = useState(null)
   const [loading, setLoading] = useState(true)
   const [isEditing, setIsEditing] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState({ type: '', text: '' })
+  
+  const photoInputRef = useRef(null)
 
   // Load teacher complete info on mount / when teacherId changes
   useEffect(() => {
@@ -18,6 +29,7 @@ const UpdateTeacher = () => {
         await fetchTeacherCompleteInfo(teacherId)
       } catch (err) {
         console.error('Error fetching teacher complete info:', err)
+        setMessage({ type: 'error', text: 'Error cargando información del maestro' })
       } finally {
         setLoading(false)
       }
@@ -30,7 +42,6 @@ const UpdateTeacher = () => {
   useEffect(() => {
     if (!teacherCompleteInfo) return
 
-    // SchoolContext sets `teacherCompleteInfo` to response.data.data (already the payload)
     const data = teacherCompleteInfo
     const t = data.teacher || {}
     const u = data.user || {}
@@ -60,7 +71,9 @@ const UpdateTeacher = () => {
       user_id: u.userid || null,
       user_name: u.user_name || '',
       user_type: u.user_type || '',
-      assigned_classes: classes
+      assigned_classes: classes,
+      // Campo para nueva contraseña (solo se envía si se modifica)
+      new_password: ''
     })
   }, [teacherCompleteInfo])
 
@@ -72,12 +85,120 @@ const UpdateTeacher = () => {
     }))
   }
 
-  const handleSave = () => {
-    // Aquí iría la lógica para guardar los cambios
-    console.log('Guardando cambios:', teacher)
-    setIsEditing(false)
-    // En una app real: API call para actualizar el teacher
+  const handlePhotoChange = (e) => {
+    const file = e.target.files[0]
+    if (file) {
+      // Crear URL temporal para previsualización
+      const previewUrl = URL.createObjectURL(file)
+      setTeacher(prev => ({
+        ...prev,
+        photo: previewUrl,
+        photoFile: file // Guardar el archivo para enviarlo
+      }))
+    }
   }
+
+  const triggerPhotoInput = () => {
+    photoInputRef.current.click()
+  }
+
+const handleSave = async () => {
+  if (!teacher) return
+
+  setSaving(true)
+  setMessage({ type: '', text: '' })
+
+  try {
+    // 1. Validaciones
+    const errors = []
+    
+    if (!teacher.first_name?.trim()) errors.push('Primer nombre es requerido')
+    if (!teacher.last_name?.trim()) errors.push('Primer apellido es requerido')
+    if (!teacher.email_address?.trim()) errors.push('Email es requerido')
+    if (!teacher.phone_number?.trim()) errors.push('Teléfono es requerido')
+    
+    if (errors.length > 0) {
+      throw new Error(errors.join(', '))
+    }
+
+    // 2. Preparar datos del teacher
+    const teacherPayload = {
+      first_name: teacher.first_name.trim(),
+      middle_name: teacher.middle_name?.trim() || '',
+      last_name: teacher.last_name.trim(),
+      second_last_name: teacher.second_last_name?.trim() || '',
+      gender: teacher.gender,
+      phone_number: teacher.phone_number.trim(),
+      identification_card: teacher.identification_card?.trim() || '',
+      major: teacher.major?.trim() || '',
+      email_address: teacher.email_address.trim(),
+      status: teacher.teacher_status
+    }
+
+    // 3. Preparar datos del usuario (si existe)
+    let userUpdatePromise = Promise.resolve(null)
+    if (teacher.user_id) {
+      const userUpdates = {
+        user_name: teacher.user_name?.trim() || '',
+        user_type: teacher.user_type || 'teacher'
+      }
+
+      // Validar nombre de usuario si se está actualizando
+      if (userUpdates.user_name === '') {
+        throw new Error('El nombre de usuario es requerido')
+      }
+
+      // Solo incluir password si se proporcionó uno nuevo
+      if (teacher.new_password && teacher.new_password.trim() !== '') {
+        if (teacher.new_password.trim().length < 6) {
+          throw new Error('La contraseña debe tener al menos 6 caracteres')
+        }
+        userUpdates.password = teacher.new_password.trim()
+      }
+
+      // Crear la promesa de actualización del usuario
+      userUpdatePromise = updateUserById(teacher.user_id, userUpdates)
+    }
+
+    // 4. Ejecutar actualizaciones en paralelo (o secuencial si prefieres)
+    const teacherFile = teacher.photoFile || null
+    const [teacherResponse, userResponse] = await Promise.all([
+      updateTeacherById(teacher.teacher_id, teacherPayload, teacherFile),
+      userUpdatePromise
+    ])
+
+    // 5. Verificar resultados
+    console.log('Teacher actualizado:', teacherResponse)
+    if (teacher.user_id) {
+      console.log('Usuario actualizado:', userResponse)
+    }
+
+    // 6. Recargar datos actualizados
+    await fetchTeacherCompleteInfo(teacherId)
+
+    setMessage({ 
+      type: 'success', 
+      text: teacher.user_id 
+        ? 'Maestro y usuario actualizados exitosamente' 
+        : 'Maestro actualizado exitosamente (sin cuenta de usuario)'
+    })
+    
+    // Salir del modo edición después de 2 segundos
+    setTimeout(() => {
+      setIsEditing(false)
+      setMessage({ type: '', text: '' })
+    }, 2000)
+
+  } catch (error) {
+    console.error('Error actualizando maestro:', error)
+    setMessage({ 
+      type: 'error', 
+      text: error.message || error.response?.data?.message || 'Error al actualizar el maestro' 
+    })
+  } finally {
+    setSaving(false)
+  }
+}
 
   const handleCancel = () => {
     // Recargar datos originales desde el servidor
@@ -85,6 +206,7 @@ const UpdateTeacher = () => {
       fetchTeacherCompleteInfo(teacherId)
     }
     setIsEditing(false)
+    setMessage({ type: '', text: '' })
   }
 
   if (loading) {
@@ -97,6 +219,13 @@ const UpdateTeacher = () => {
 
   return (
     <div className="update-teacher">
+      {/* Mensaje de estado */}
+      {message.text && (
+        <div className={`message ${message.type}`}>
+          {message.text}
+        </div>
+      )}
+
       <div className="teacher-header">
         <div className="teacher-photo-section">
           <img
@@ -105,7 +234,21 @@ const UpdateTeacher = () => {
             className="teacher-photo"
           />
           {isEditing && (
-            <button className="change-photo-btn">Cambiar foto</button>
+            <>
+              <button 
+                className="change-photo-btn" 
+                onClick={triggerPhotoInput}
+              >
+                Cambiar foto
+              </button>
+              <input
+                type="file"
+                ref={photoInputRef}
+                onChange={handlePhotoChange}
+                accept="image/*"
+                style={{ display: 'none' }}
+              />
+            </>
           )}
         </div>
 
@@ -126,6 +269,7 @@ const UpdateTeacher = () => {
             <button
               className="edit-btn"
               onClick={() => setIsEditing(!isEditing)}
+              disabled={saving}
             >
               {isEditing ? 'Cancelar' : 'Editar'}
             </button>
@@ -139,7 +283,7 @@ const UpdateTeacher = () => {
                 name="first_name"
                 value={teacher.first_name}
                 onChange={handleInputChange}
-                disabled={!isEditing}
+                disabled={!isEditing || saving}
               />
             </div>
 
@@ -150,7 +294,7 @@ const UpdateTeacher = () => {
                 name="middle_name"
                 value={teacher.middle_name}
                 onChange={handleInputChange}
-                disabled={!isEditing}
+                disabled={!isEditing || saving}
               />
             </div>
 
@@ -161,7 +305,7 @@ const UpdateTeacher = () => {
                 name="last_name"
                 value={teacher.last_name}
                 onChange={handleInputChange}
-                disabled={!isEditing}
+                disabled={!isEditing || saving}
               />
             </div>
 
@@ -172,7 +316,7 @@ const UpdateTeacher = () => {
                 name="second_last_name"
                 value={teacher.second_last_name}
                 onChange={handleInputChange}
-                disabled={!isEditing}
+                disabled={!isEditing || saving}
               />
             </div>
 
@@ -182,7 +326,7 @@ const UpdateTeacher = () => {
                 name="gender"
                 value={teacher.gender}
                 onChange={handleInputChange}
-                disabled={!isEditing}
+                disabled={!isEditing || saving}
               >
                 <option value="M">Masculino</option>
                 <option value="F">Femenino</option>
@@ -202,8 +346,9 @@ const UpdateTeacher = () => {
                 name="phone_number"
                 value={teacher.phone_number}
                 onChange={handleInputChange}
-                disabled={!isEditing}
+                disabled={!isEditing || saving}
                 pattern="^\+505[7852][0-9]{7}$"
+                placeholder="+505XXXXXXXX"
               />
             </div>
 
@@ -214,7 +359,8 @@ const UpdateTeacher = () => {
                 name="email_address"
                 value={teacher.email_address}
                 onChange={handleInputChange}
-                disabled={!isEditing}
+                disabled={!isEditing || saving}
+                placeholder="ejemplo@colegio.edu"
               />
             </div>
           </div>
@@ -231,7 +377,7 @@ const UpdateTeacher = () => {
                 name="identification_card"
                 value={teacher.identification_card}
                 onChange={handleInputChange}
-                disabled={!isEditing}
+                disabled={!isEditing || saving}
               />
             </div>
 
@@ -242,7 +388,7 @@ const UpdateTeacher = () => {
                 name="major"
                 value={teacher.major}
                 onChange={handleInputChange}
-                disabled={!isEditing}
+                disabled={!isEditing || saving}
               />
             </div>
 
@@ -254,7 +400,7 @@ const UpdateTeacher = () => {
                   name="teacher_status"
                   checked={teacher.teacher_status}
                   onChange={handleInputChange}
-                  disabled={!isEditing}
+                  disabled={!isEditing || saving}
                 />
                 <span>Activo</span>
               </div>
@@ -270,25 +416,41 @@ const UpdateTeacher = () => {
               <label>Nombre de Usuario</label>
               <input
                 type="text"
-                value={teacher.user_name || 'No asignado'}
-                disabled={!isEditing}
+                name="user_name"
+                value={teacher.user_name || ''}
+                onChange={handleInputChange}
+                disabled={!isEditing || saving}
               />
             </div>
+            
             <div className="form-group">
-              <label>Contraseña</label>
+              <label>Nueva Contraseña</label>
               <input
                 type="password"
-                value={teacher.password || 'No asignado'}
-                disabled={!isEditing}
+                name="new_password"
+                value={teacher.new_password || ''}
+                onChange={handleInputChange}
+                disabled={!isEditing || saving}
+                placeholder="Dejar vacío para no cambiar"
               />
+              <small className="password-hint">
+                Solo llenar si desea cambiar la contraseña
+              </small>
             </div>
+            
             <div className="form-group">
               <label>Tipo de Usuario</label>
-              <input
-                type="text"
-                value={teacher.user_type || 'No asignado'}
-                disabled
-              />
+              <select
+                name="user_type"
+                value={teacher.user_type || ''}
+                onChange={handleInputChange}
+                disabled={!isEditing || saving}
+              >
+                <option value="">Seleccionar tipo</option>
+                <option value="admin">Administrador</option>
+                <option value="teacher">Maestro</option>
+                <option value="tutor">Tutor</option>
+              </select>
             </div>
           </div>
         </div>
@@ -317,10 +479,18 @@ const UpdateTeacher = () => {
         {/* Botones de acción */}
         {isEditing && (
           <div className="action-buttons">
-            <button className="save-btn" onClick={handleSave}>
-              Guardar Cambios
+            <button 
+              className="save-btn" 
+              onClick={handleSave}
+              disabled={saving}
+            >
+              {saving ? 'Guardando...' : 'Guardar Cambios'}
             </button>
-            <button className="cancel-btn" onClick={handleCancel}>
+            <button 
+              className="cancel-btn" 
+              onClick={handleCancel}
+              disabled={saving}
+            >
               Cancelar
             </button>
           </div>

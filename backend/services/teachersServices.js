@@ -658,7 +658,7 @@ export async function updateTeacher(id, updates, file) {
       Object.entries(updates).map(([k, v]) => [k.trim(), v])
     );
 
-    //  Actualizar datos del maestro sin imagen
+    // 1. Actualizar datos del maestro sin imagen
     const { data, error } = await supabase
       .from(TABLE)
       .update(cleanUpdates)
@@ -667,29 +667,44 @@ export async function updateTeacher(id, updates, file) {
 
     if (error) throw error;
 
-    //  Subir imagen en background
+    // 2. Si hay archivo, subirlo y actualizar el campo photo de forma síncrona
     if (file) {
-      console.log(' Subida de imagen iniciada...');
+      console.log('Subida de imagen iniciada...');
       const fileExt = file.originalname.split('.').pop();
       const fileName = `${Date.now()}.${fileExt}`;
       const filePath = `${FOLDER}/${fileName}`;
 
-      supabase.storage
+      // Await the upload
+      const { error: uploadError } = await supabase.storage
         .from(BUCKET)
-        .upload(filePath, file.buffer, { contentType: file.mimetype, upsert: true })
-        .then(() => {
-          console.log('✅ Imagen subida, generando URL pública...');
-          return supabase.storage.from(BUCKET).getPublicUrl(filePath);
-        })
-        .then(({ data: urlData, error: urlError }) => {
-          if (urlError) throw urlError;
-          return supabase.from(TABLE).update({ photo: urlData.publicUrl }).eq(PK, id);
-        })
-        .then(() => console.log('🎉 Imagen lista y campo photo actualizado'))
-        .catch(err => console.error('❌ Error subiendo foto en background:', err));
+        .upload(filePath, file.buffer, { contentType: file.mimetype, upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      console.log('✅ Imagen subida, generando URL pública...');
+      const { data: urlData } = supabase.storage.from(BUCKET).getPublicUrl(filePath);
+
+      // Await the photo field update
+      const { error: photoError } = await supabase
+        .from(TABLE)
+        .update({ photo: urlData.publicUrl })
+        .eq(PK, id);
+
+      if (photoError) throw photoError;
+
+      console.log('🎉 Imagen lista y campo photo actualizado');
+
+      // Reload the final updated data to include the new photo URL
+      const { data: finalData, error: reloadError } = await supabase
+        .from(TABLE)
+        .select()
+        .eq(PK, id);
+
+      if (reloadError) throw reloadError;
+      return finalData;
     }
 
-    // 3️⃣ Devuelve datos actualizados sin esperar la foto
+    // 3. Devuelve datos actualizados después de todo
     return data;
   } catch (err) {
     console.error('updateTeacher error:', err);

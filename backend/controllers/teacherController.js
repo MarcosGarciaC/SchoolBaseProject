@@ -60,12 +60,12 @@ export async function editTeacher(req, res) {
   try {
     const { id } = req.params;
     const data = await updateTeacher(id, req.body, req.file);
+    res.status(200).json({ success: true, data });  // Send response with data
   } catch (error) {
     console.error('editTeacher error:', error);
     res.status(500).json({ error: error.message });
   }
 }
-
 export async function removeTeacher(req, res) {
   try {
     await deleteTeacher(req.params.id)
