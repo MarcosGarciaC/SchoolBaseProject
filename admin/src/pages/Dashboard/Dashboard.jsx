@@ -23,7 +23,7 @@ const { isAuthenticated, loading: authLoading } = useContext(AuthContext);
    // Verificar autenticación al cargar el componente
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
-      console.log('🔐 No autenticado, redirigiendo al login...');
+      //console.log('🔐 No autenticado, redirigiendo al login...');
       navigate('/admin/login');
     }
   }, [isAuthenticated, authLoading, navigate]);
@@ -67,7 +67,7 @@ const { isAuthenticated, loading: authLoading } = useContext(AuthContext);
   const [selectedReport, setSelectedReport] = useState('grade-reports'); // Reporte por defecto
 
   useEffect(() => {
-    console.log('🔄 Iniciando Dashboard - Cargando datos del contexto');
+    //console.log('🔄 Iniciando Dashboard - Cargando datos del contexto');
     fetchGenders();
     fetchTeachersGenders();
     fetchSchoolLevels();
@@ -77,7 +77,7 @@ const { isAuthenticated, loading: authLoading } = useContext(AuthContext);
   // Obtener grados disponibles DESDE EL CONTEXTO
   useEffect(() => {
     if (schooLevels && schooLevels.length > 0) {
-      console.log('📋 Obteniendo grados desde el contexto...', schooLevels);
+      //console.log('📋 Obteniendo grados desde el contexto...', schooLevels);
       
       const uniqueGrades = [...new Set(schooLevels.map(level => level.grade))]
         .sort((a, b) => {
@@ -89,10 +89,10 @@ const { isAuthenticated, loading: authLoading } = useContext(AuthContext);
           return a.localeCompare(b);
         });
       
-      console.log('✅ Grados disponibles desde contexto:', uniqueGrades);
+      //console.log('✅ Grados disponibles desde contexto:', uniqueGrades);
       setAvailableGrades(uniqueGrades);
     } else {
-      console.log('⏳ Esperando que se carguen los grados en el contexto...');
+      //console.log('⏳ Esperando que se carguen los grados en el contexto...');
       setAvailableGrades([]);
     }
   }, [schooLevels]);
@@ -100,7 +100,7 @@ const { isAuthenticated, loading: authLoading } = useContext(AuthContext);
   // Obtener estudiantes disponibles DESDE EL CONTEXTO
   useEffect(() => {
     if (students && students.length > 0) {
-      console.log('👥 Obteniendo estudiantes desde el contexto...', students);
+      //console.log('👥 Obteniendo estudiantes desde el contexto...', students);
       
       const formattedStudents = students.map(student => ({
         studentid: student.studentid,
@@ -110,20 +110,20 @@ const { isAuthenticated, loading: authLoading } = useContext(AuthContext);
         second_last_name: student.second_last_name || ''
       }));
       
-      console.log(`✅ ${formattedStudents.length} estudiantes disponibles desde contexto`);
+      //console.log(`✅ ${formattedStudents.length} estudiantes disponibles desde contexto`);
       setAvailableStudents(formattedStudents);
     } else {
-      console.log('⏳ Esperando que se carguen los estudiantes en el contexto...');
+      //console.log('⏳ Esperando que se carguen los estudiantes en el contexto...');
       setAvailableStudents([]);
     }
   }, [students]);
 
   const loadReport = async () => {
     if (!schoolLevelId) {
-      console.log('⚠️ Selecciona un aula primero');
+      //console.log('⚠️ Selecciona un aula primero');
       return;
     }
-    console.log('📊 Cargando boletín para aula:', schoolLevelId);
+    //console.log('📊 Cargando boletín para aula:', schoolLevelId);
     await fetchStudentsGradesReport(Number(schoolLevelId));
   };
 
@@ -188,7 +188,7 @@ const { isAuthenticated, loading: authLoading } = useContext(AuthContext);
       year: new Date().getFullYear().toString(),
       month: ''
     });
-    console.log(`📊 Abriendo modal para: ${selectedReport}`);
+    //console.log(`📊 Abriendo modal para: ${selectedReport}`);
   };
 
   // Función auxiliar para descripción de grados
@@ -223,23 +223,23 @@ const { isAuthenticated, loading: authLoading } = useContext(AuthContext);
 
       const queryParams = new URLSearchParams();
       
-      console.log('🔍 Filtros aplicados:', reportFilters);
-      console.log('📋 Grados disponibles:', availableGrades);
+      //console.log('🔍 Filtros aplicados:', reportFilters);
+      //console.log('📋 Grados disponibles:', availableGrades);
 
       if (reportFilters.grade && (selectedReportType === 'grade-reports' || selectedReportType === 'students-tutors')) {
         const cleanGrade = reportFilters.grade.trim();
         queryParams.append('grade', cleanGrade);
-        console.log('🎯 Filtro grado aplicado (limpio):', cleanGrade);
+        //console.log('🎯 Filtro grado aplicado (limpio):', cleanGrade);
       }
       
       if (reportFilters.year) {
         queryParams.append('year', reportFilters.year);
-        console.log('🎯 Filtro año aplicado:', reportFilters.year);
+        //console.log('🎯 Filtro año aplicado:', reportFilters.year);
       }
       
       if (reportFilters.month && selectedReportType === 'payments') {
         queryParams.append('month', reportFilters.month);
-        console.log('🎯 Filtro mes aplicado:', reportFilters.month);
+        //console.log('🎯 Filtro mes aplicado:', reportFilters.month);
       }
 
       const queryString = queryParams.toString();
@@ -271,7 +271,7 @@ const { isAuthenticated, loading: authLoading } = useContext(AuthContext);
       }
 
       const fullUrl = `${baseUrl}${endpoint}`;
-      console.log('🔗 Generando reporte URL completa:', fullUrl);
+      //console.log('🔗 Generando reporte URL completa:', fullUrl);
 
       const response = await fetch(fullUrl, {
         method: 'GET',
@@ -284,7 +284,7 @@ const { isAuthenticated, loading: authLoading } = useContext(AuthContext);
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error('❌ Error en respuesta:', response.status, errorText);
+        //console.error('❌ Error en respuesta:', response.status, errorText);
         
         if (response.status === 200 && errorText.includes('No hay datos')) {
           alert('⚠️ No se encontraron datos para los filtros aplicados');
@@ -300,7 +300,7 @@ const { isAuthenticated, loading: authLoading } = useContext(AuthContext);
         throw new Error('El archivo recibido está vacío');
       }
 
-      console.log('✅ Archivo recibido, tamaño:', blob.size, 'bytes');
+      //console.log('✅ Archivo recibido, tamaño:', blob.size, 'bytes');
 
       const urlBlob = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -327,7 +327,7 @@ const { isAuthenticated, loading: authLoading } = useContext(AuthContext);
         window.URL.revokeObjectURL(urlBlob);
       }, 100);
 
-      console.log('✅ Reporte administrativo descargado exitosamente');
+      //console.log('✅ Reporte administrativo descargado exitosamente');
       alert(`✅ Reporte ${getReportTypeName(selectedReportType)} generado exitosamente`);
       closeReportModal();
     } catch (error) {

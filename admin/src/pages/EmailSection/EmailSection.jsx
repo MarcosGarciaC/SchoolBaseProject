@@ -34,7 +34,7 @@ const EmailSection = () => {
             try {
                 await Promise.all([fetchTeachers(), fetchTutors(), fetchUsers()]);
                 setHasLoaded(true);
-                  console.log("USERS RECIBIDOS:", users);
+                  //console.log("USERS RECIBIDOS:", users);
             } catch (error) {
                 setMessage({ type: "error", text: "Error cargando datos." });
             } finally {
