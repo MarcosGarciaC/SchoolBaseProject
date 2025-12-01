@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useContext } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
+import { SchoolContext } from '../../context/SchoolContext'
 import './UpdateStudent.css'
 
 const UpdateStudent = () => {
@@ -37,67 +38,13 @@ const UpdateStudent = () => {
 
   // Cargar datos del estudiante
   useEffect(() => {
-    const fetchStudentData = async () => {
+    const load = async () => {
       try {
         setIsLoading(true)
-        // Aquí iría tu llamada a la API
-        // const response = await fetch(`/api/students/${studentId}`)
-        // const data = await response.json()
-        
-        // Datos de ejemplo (simulando respuesta de la API)
-        const mockData = {
-          studentid: 23,
-          first_name: 'Juan Carlos',
-          middle_name: 'Antonio',
-          last_name: 'García',
-          second_last_name: 'López',
-          gender: 'M',
-          birth_date: '2015-03-15',
-          home_address: 'Calle Principal #123, Colonia Centro, San Salvador',
-          illnesses: 'Alergia estacional',
-          phone_number: '+50575551234',
-          photo: null,
-          student_status: true,
-          code_MINED: 'JAGL-150315-0731197',
-          userid: 45,
-          user_name: 'juan.garcia2024@email.com',
-          user_type: 'student',
-          password: '********',
-          tutors: [
-            {
-              tutorid: 1,
-              tutor_first_name: 'Roberto',
-              tutor_middle_name: 'Carlos',
-              tutor_last_name: 'García',
-              tutor_second_last_name: 'Hernández',
-              profession: 'Ingeniero Civil',
-              identification_card: '0614-198075-102-5',
-              tutor_gender: 'M',
-              work_place: 'Ministerio de Obras Públicas',
-              relationship: 'Padre',
-              tutor_home_address: 'Calle Principal #123, Colonia Centro, San Salvador',
-              tutor_email: 'roberto.garcia@email.com',
-              tutor_phone: '+50575551235'
-            },
-            {
-              tutorid: 2,
-              tutor_first_name: 'María Elena',
-              tutor_middle_name: 'Isabel',
-              tutor_last_name: 'López',
-              tutor_second_last_name: 'de García',
-              profession: 'Doctora',
-              identification_card: '0512-198280-103-2',
-              tutor_gender: 'F',
-              work_place: 'Hospital Nacional',
-              relationship: 'Madre',
-              tutor_home_address: 'Calle Principal #123, Colonia Centro, San Salvador',
-              tutor_email: 'maria.lopez@email.com',
-              tutor_phone: '+50575551236'
-            }
-          ]
+        // Usar fetchUpStudent del contexto para poblar upStudent
+        if (fetchUpStudent && studentId) {
+          await fetchUpStudent(studentId)
         }
-        
-        setStudentData(mockData)
       } catch (error) {
         console.error('Error cargando datos del estudiante:', error)
         alert('Error al cargar los datos del estudiante')
@@ -106,8 +53,56 @@ const UpdateStudent = () => {
       }
     }
 
-    fetchStudentData()
+    load()
   }, [studentId])
+
+  // Cuando upStudent en contexto cambia, mapearlo a studentData local
+  const { upStudent, fetchUpStudent } = useContext(SchoolContext)
+
+  useEffect(() => {
+    if (!upStudent || !upStudent.student) return
+
+    const s = upStudent.student
+    const u = upStudent.user || {}
+    const tutorsFromApi = upStudent.tutors || []
+
+    const mappedTutors = tutorsFromApi.map(t => ({
+      tutorid: t.tutorid || Date.now(),
+      tutor_first_name: t.first_name || '',
+      tutor_middle_name: t.middle_name || '',
+      tutor_last_name: t.last_name || '',
+      tutor_second_last_name: t.second_last_name || '',
+      profession: t.profession || '',
+      identification_card: t.identification_card || t.identification_card || '',
+      tutor_gender: t.gender || 'M',
+      work_place: t.work_place || '',
+      relationship: t.relationship || '',
+      tutor_home_address: t.home_address || t.home_address || '',
+      tutor_email: t.email_address || '',
+      tutor_phone: t.phone_number || ''
+    }))
+
+    setStudentData({
+      studentid: s.studentid,
+      first_name: s.first_name || '',
+      middle_name: s.middle_name || '',
+      last_name: s.last_name || '',
+      second_last_name: s.second_last_name || '',
+      gender: s.gender || 'M',
+      birth_date: s.birth_date || '',
+      home_address: s.home_address || '',
+      illnesses: s.illnesses || '',
+      phone_number: s.phone_number || '',
+      photo: s.photo || null,
+      student_status: typeof s.status !== 'undefined' ? s.status : true,
+      code_MINED: s.code_MINED || '',
+      userid: u.userid || '',
+      user_name: u.user_name || '',
+      user_type: u.user_type || '',
+      password: '',
+      tutors: mappedTutors
+    })
+  }, [upStudent])
 
   // Manejar cambios en los datos del estudiante
   const handleStudentChange = (field, value) => {
