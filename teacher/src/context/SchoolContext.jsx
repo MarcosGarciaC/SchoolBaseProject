@@ -261,7 +261,7 @@ const SchoolContextProvider = (props) => {
       const genderData = response.data.gender_count || response.data;
 
       setGenders(genderData);
-      console.log("Géneros cargados:", genderData);
+      //console.log("Géneros cargados:", genderData);
 
     } catch (error) {
       console.error("Error fetching genders:", error.response?.data || error);

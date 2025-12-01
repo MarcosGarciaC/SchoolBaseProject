@@ -57,7 +57,7 @@ const DashboardPage = () => {
   // Redirigir si no hay datos de clase
   useEffect(() => {
     if (!levelClassId || !schoolLevelId) {
-      console.log('No hay datos de clase, redirigiendo...');
+      //console.log('No hay datos de clase, redirigiendo...');
       navigate('/class-selection');
       return;
     }
@@ -209,11 +209,11 @@ const DashboardPage = () => {
 
       // DEBUG: Mostrar información de la URL
       const fullUrl = `${url}${endpoint}`;
-      console.log('🔗 URL completa del reporte:', fullUrl);
-      console.log('📊 Tipo de reporte:', reportType);
-      console.log('📁 Formato:', format);
-      console.log('🏫 Clase ID:', levelClassId);
-      console.log('📅 Parcial seleccionado:', selectedPartial);
+      //console.log('🔗 URL completa del reporte:', fullUrl);
+      //console.log('📊 Tipo de reporte:', reportType);
+      //console.log('📁 Formato:', format);
+      //console.log('🏫 Clase ID:', levelClassId);
+      //console.log('📅 Parcial seleccionado:', selectedPartial);
 
       const response = await fetch(fullUrl, {
         method: 'GET',
@@ -237,8 +237,8 @@ const DashboardPage = () => {
       // Obtener el blob de la respuesta
       const blob = await response.blob();
 
-      console.log('📦 Tamaño del blob:', blob.size);
-      console.log('📦 Tipo del blob:', blob.type);
+      //console.log('📦 Tamaño del blob:', blob.size);
+      //console.log('📦 Tipo del blob:', blob.type);
 
       // Verificar que el blob no esté vacío
       if (blob.size === 0) {
@@ -269,7 +269,7 @@ const DashboardPage = () => {
         window.URL.revokeObjectURL(urlBlob);
       }, 100);
 
-      console.log('✅ Reporte descargado exitosamente');
+      //console.log('✅ Reporte descargado exitosamente');
       alert(`Reporte ${getReportTypeName(reportType)} generado exitosamente`);
       closeReportModal();
     } catch (error) {
