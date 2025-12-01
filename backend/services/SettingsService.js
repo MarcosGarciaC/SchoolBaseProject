@@ -381,26 +381,22 @@ export async function exchangeTeacherClasses(teacherA, classX, teacherB, classY)
 export async function fetchFreeClasses() {
   try {
     const { data, error } = await supabase
-      .from('level_classes')
+      .from("level_classes")
       .select(`
         level_classesid,
         class_name,
-        school_levelid,
-        school_levels!inner (
-          level
-        )
-      `)
-      .not('level_classesid', 'in', `
-        (SELECT level_classesid FROM teacher_classes WHERE level_classesid IS NOT NULL)
+        school_levels:school_levels!inner(level, school_levelid),
+        teacher_classes:teacher_classes(level_classesid)
       `);
 
     if (error) throw error;
 
-    console.log("Clases libres encontradas:", data); // ← QUITA ESTO DESPUÉS
-    return data || [];
+    // Filtrar las clases sin maestro (teacher_classes vacío)
+    const freeClasses = data.filter(item => !item.teacher_classes || item.teacher_classes.length === 0);
 
-  } catch (err) {
-    console.error("Error fetching free classes:", err);
-    return [];
+    return { success: true, data: freeClasses };
+  } catch (error) {
+    console.error("Error fetching free classes:", error);
+    return { success: false, error };
   }
 }
