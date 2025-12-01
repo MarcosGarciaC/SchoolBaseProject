@@ -28,8 +28,13 @@ const Settings = () => {
     updateTeacherGuide,
     activeTeachers,          
   fetchActiveTeachers,
+    
+    teacherClasses,
+  fetchTeacherClasses,
+  assignTeacherClass,
+  exchangeTeacherClasses,
 
-    url, // <- tu base URL desde el contexto
+    url, 
   } = useContext(SchoolContext);
 
   // -------------------------
@@ -187,6 +192,24 @@ useEffect(() => {
       setSelectedNewTeacher("");
     }
   };
+
+  const [selectedTeacher, setSelectedTeacher] = useState("");
+const [selectedClass, setSelectedClass] = useState("");
+const [selectedTeacherA, setSelectedTeacherA] = useState("");
+const [selectedClassX, setSelectedClassX] = useState("");
+const [selectedTeacherB, setSelectedTeacherB] = useState("");
+const [selectedClassY, setSelectedClassY] = useState("");
+
+// Cargar teacherClasses al montar
+useEffect(() => {
+  fetchTeacherClasses();
+}, [fetchTeacherClasses]);
+
+// Filtrar clases libres (sin teacherid) para el select de "añadir clase"
+const freeClasses = teacherClasses.filter(tc => !tc.teacherid);
+
+// Para intercambio de clases, todas las clases con maestro asignado
+const assignedClasses = teacherClasses.filter(tc => tc.teacherid);
 
   return (
     <div className="settings-container">
@@ -347,6 +370,127 @@ useEffect(() => {
     )}
   </div>
 )}
+      {/* ---------------- Asignación de Clases ---------------- */}
+<h2 style={{ marginTop: "40px" }}>Configuración de Asignación de Clases</h2>
+<div className="settings-card">
+  <h3>Clases Actuales y Maestros</h3>
+  <textarea
+    value={teacherClasses.map(tc => `${tc.class_name} → ${tc.first_name || "Sin maestro"} ${tc.last_name || ""}`).join("\n")}
+    readOnly
+    rows={Math.max(teacherClasses.length, 5)}
+  />
+</div>
+
+{/* ---------------- Añadir Clases ---------------- */}
+<div className="settings-card">
+  <h3>Añadir Clase</h3>
+  <label>Clase Libre:</label>
+  <select value={selectedClass} onChange={(e) => setSelectedClass(e.target.value)}>
+    <option value="">Seleccione una clase</option>
+    {freeClasses.map(tc => (
+      <option key={tc.level_classesid} value={tc.level_classesid}>
+        {tc.class_name}
+      </option>
+    ))}
+  </select>
+
+  <label>Maestro:</label>
+  <select value={selectedTeacher} onChange={(e) => setSelectedTeacher(e.target.value)}>
+    <option value="">Seleccione un maestro</option>
+    {activeTeachers.map(t => (
+      <option key={t.teacherid} value={t.teacherid}>
+        {t.first_name} {t.last_name}
+      </option>
+    ))}
+  </select>
+
+  <button
+    className="save-btn"
+    onClick={async () => {
+      if (!selectedClass || !selectedTeacher) return alert("Seleccione clase y maestro");
+      const res = await assignTeacherClass(selectedTeacher, selectedClass);
+      alert(res.message || "Clase asignada correctamente");
+      fetchTeacherClasses();
+      setSelectedClass("");
+      setSelectedTeacher("");
+    }}
+  >
+    Asignar Clase
+  </button>
+</div>
+
+{/* ---------------- Intercambio de Clases ---------------- */}
+<div className="settings-card">
+  <h3>Intercambio de Clases</h3>
+
+  <label>Maestro A:</label>
+  <select value={selectedTeacherA} onChange={(e) => setSelectedTeacherA(e.target.value)}>
+    <option value="">Seleccione Maestro A</option>
+    {activeTeachers.map(t => (
+      <option key={t.teacherid} value={t.teacherid}>
+        {t.first_name} {t.last_name}
+      </option>
+    ))}
+  </select>
+
+  <label>Clase de Maestro A:</label>
+  <select value={selectedClassX} onChange={(e) => setSelectedClassX(e.target.value)}>
+    <option value="">Seleccione Clase</option>
+    {assignedClasses.filter(tc => tc.teacherid == selectedTeacherA).map(tc => (
+      <option key={tc.level_classesid} value={tc.level_classesid}>{tc.class_name}</option>
+    ))}
+  </select>
+
+  <label>Maestro B:</label>
+  <select value={selectedTeacherB} onChange={(e) => setSelectedTeacherB(e.target.value)}>
+    <option value="">Seleccione Maestro B</option>
+    {activeTeachers.map(t => (
+      <option key={t.teacherid} value={t.teacherid}>
+        {t.first_name} {t.last_name}
+      </option>
+    ))}
+  </select>
+
+  <label>Clase de Maestro B:</label>
+  <select value={selectedClassY} onChange={(e) => setSelectedClassY(e.target.value)}>
+    <option value="">Seleccione Clase</option>
+    {assignedClasses.filter(tc => tc.teacherid == selectedTeacherB).map(tc => (
+      <option key={tc.level_classesid} value={tc.level_classesid}>{tc.class_name}</option>
+    ))}
+  </select>
+
+  <div className="exchange-actions">
+    <button
+      className="save-btn"
+      onClick={async () => {
+        if (!selectedTeacherA || !selectedClassX || !selectedTeacherB || !selectedClassY)
+          return alert("Seleccione maestros y clases para el intercambio");
+        const res = await exchangeTeacherClasses(selectedTeacherA, selectedClassX, selectedTeacherB, selectedClassY);
+        alert(res.message || "Intercambio realizado correctamente");
+        fetchTeacherClasses();
+        setSelectedTeacherA("");
+        setSelectedClassX("");
+        setSelectedTeacherB("");
+        setSelectedClassY("");
+      }}
+    >
+      Guardar Intercambio
+    </button>
+    <button
+      className="btn-cancel"
+      onClick={() => {
+        setSelectedTeacherA("");
+        setSelectedClassX("");
+        setSelectedTeacherB("");
+        setSelectedClassY("");
+      }}
+    >
+      Cancelar
+    </button>
+  </div>
+</div>
+
+
     </div>
   );
 };
