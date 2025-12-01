@@ -249,19 +249,26 @@ export async function getAllTeacherAndClasses() {
         level_classesid,
         level_classes (
           level_classesid,
-          class_name
+          class_name,
+          school_levels (
+            level,
+            grade
+          )
         )
       `);
 
     if (error) throw error;
 
-    
     const result = data.map(item => ({
       teacherid: item.teachers.teacherid,
-      level_classesid: item.level_classes.level_classesid,
       first_name: item.teachers.first_name,
       last_name: item.teachers.last_name,
-      class_name: item.level_classes.class_name
+
+      level_classesid: item.level_classes.level_classesid,
+      class_name: item.level_classes.class_name,
+
+      level: item.level_classes.school_levels.level,
+      grade: item.level_classes.school_levels.grade
     }));
 
     return result;

@@ -217,7 +217,7 @@ const assignedClasses = Array.isArray(teacherClasses)
 // Para intercambio de clases, todas las clases con maestro asignado
 useEffect(() => {
     fetchTeacherClasses();
-    fetchActiveTeachers(); // ya lo tenías, lo dejamos
+    fetchActiveTeachers(); 
   }, [fetchTeacherClasses, fetchActiveTeachers]);
 
   // Calcular clases libres y asignadas de forma segura
@@ -386,15 +386,28 @@ useEffect(() => {
   </div>
 )}
       {/* ---------------- Asignación de Clases ---------------- */}
-<h2 style={{ marginTop: "40px" }}>Configuración de Asignación de Clases</h2>
-<div className="settings-card">
-  <h3>Clases Actuales y Maestros</h3>
-  <textarea
-    value={teacherClasses.map(tc => `${tc.class_name} → ${tc.first_name || "Sin maestro"} ${tc.last_name || ""}`).join("\n")}
-    readOnly
-    rows={Math.max(teacherClasses.length, 5)}
-  />
+<h2 className="section-title">Configuración de Asignación de Clases</h2>
+
+<div className="settings-card class-assignment">
+  <div className="card-header">
+    <h3>Clases Actuales y Maestros</h3>
+  </div>
+
+  <div className="class-list-container">
+    <textarea
+      className="class-list"
+      value={teacherClasses
+       .map(tc => 
+            `${tc.class_name.padEnd(28)}  |  ${(tc.first_name || "Sin maestro") + " " + (tc.last_name || "")}`.padEnd(60) +
+            `  |  ${tc.level} ${tc.grade}`
+          )
+        .join("\n")}
+      readOnly
+      rows={Math.max(teacherClasses.length, 5)}
+    />
+  </div>
 </div>
+
 
 {/* ---------------- Añadir Clases ---------------- */}
 <div className="settings-card">
