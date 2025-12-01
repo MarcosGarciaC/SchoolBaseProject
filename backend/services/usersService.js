@@ -21,7 +21,6 @@ export async function addUser(userData) {
     if (error) throw error;
     return data[0];
   } catch (err) {
-    console.error('Error en addUser:', err.message);
     throw err;
   }
 }
@@ -36,7 +35,6 @@ export async function getAllUsers() {
     if (error) throw error;
     return data;
   } catch (err) {
-    console.error('Error en getAllUsers:', err.message);
     throw err;
   }
 }
@@ -52,7 +50,6 @@ export async function getUserById(id) {
     if (error) throw error;
     return data;
   } catch (err) {
-    console.error('Error en getUserById:', err.message);
     throw err;
   }
 } 
@@ -68,7 +65,6 @@ export async function updateUser(id, updates) {
     if (error) throw error;
     return data[0];
   } catch (err) {
-    console.error('Error en updateUser:', err.message);
     throw err;
   }
 }
@@ -83,7 +79,6 @@ export async function deleteUser(id) {
     if (error) throw error;
     return true;
   } catch (err) {
-    console.error('Error en deleteUser:', err.message);
     throw err;
   }
 }
@@ -99,10 +94,8 @@ export async function getUserByName(user_name) {
   return data;
 }
 
-// En la función loginStudent - CORREGIR
 export async function loginStudent(user_name, password) {
   try {
-    // Primero obtenemos el usuario
     const { data: userData, error: userError } = await supabase
       .from('users')
       .select(`
@@ -126,7 +119,6 @@ export async function loginStudent(user_name, password) {
 
     if (!userData) return null;
 
-    // Ahora obtenemos los datos del estudiante
     const { data: studentData, error: studentError } = await supabase
       .from('students')
       .select(`
@@ -148,20 +140,14 @@ export async function loginStudent(user_name, password) {
 
     if (studentError) throw studentError;
 
-    // VERIFICACIÓN IMPORTANTE: La condición estaba invertida
-    // Debe verificar si el status es false (inactivo)
     if (studentData.status === false) {
-      console.log(`Estudiante ${user_name} está INACTIVO (status: ${studentData.status})`);
       return { 
         inactive: true, 
         message: "El estudiante se encuentra inactivo en el sistema",
-        studentData: studentData // Para debug
+        studentData: studentData
       };
     }
 
-    console.log(`Estudiante ${user_name} está ACTIVO (status: ${studentData.status})`);
-
-    // Obtenemos los tutores del estudiante
     const { data: tutorRelations, error: tutorError } = await supabase
       .from('student_tutors')
       .select(`
@@ -174,7 +160,6 @@ export async function loginStudent(user_name, password) {
 
     let tutorData = null;
     
-    // Si hay tutores, obtenemos la información del primer tutor
     if (tutorRelations && tutorRelations.length > 0) {
       const { data: tutorInfo, error: tutorInfoError } = await supabase
         .from('tutors')
@@ -208,12 +193,10 @@ export async function loginStudent(user_name, password) {
     };
 
   } catch (err) {
-    console.error('Error en loginStudent:', err.message);
     throw err;
   }
 }
 
-// En la función loginTeacher - CORREGIR similarmente
 export async function loginTeacher(user_name, password) {
   try {
     const { data, error } = await supabase
@@ -239,7 +222,6 @@ export async function loginTeacher(user_name, password) {
 
     if (!data) return null;
 
-    // Obtenemos los datos del profesor por separado
     const { data: teacherData, error: teacherError } = await supabase
       .from('teachers')
       .select(`
@@ -261,9 +243,7 @@ export async function loginTeacher(user_name, password) {
 
     if (teacherError) throw teacherError;
 
-    // VERIFICACIÓN: Solo inactivo si status es false
     if (teacherData.status === false) {
-      console.log(`Profesor ${user_name} está INACTIVO (status: ${teacherData.status})`);
       return { 
         inactive: true, 
         message: "El profesor se encuentra inactivo en el sistema",
@@ -271,20 +251,16 @@ export async function loginTeacher(user_name, password) {
       };
     }
 
-    console.log(`Profesor ${user_name} está ACTIVO (status: ${teacherData.status})`);
-
     return {
       ...data,
       teachers: teacherData
     };
 
   } catch (err) {
-    console.error('Error en loginTeacher:', err.message);
     throw err;
   }
 }
 
-// Login específico para Admin (se mantiene igual)
 export async function loginAdmin(user_name, password) {
   try {
     const { data, error } = await supabase
@@ -304,12 +280,10 @@ export async function loginAdmin(user_name, password) {
     }
     return data;
   } catch (err) {
-    console.error('Error en loginAdmin:', err.message);
     throw err;
   }
 }
 
-// Función genérica corregida
 export async function getUserByUsername(user_name) {
   try {
     const { data, error } = await supabase
@@ -336,7 +310,6 @@ export async function getUserByUsername(user_name) {
 
     let additionalData = {};
 
-    // Si es teacher, obtenemos datos del profesor
     if (data.user_type === 'teacher' && data.teacherid) {
       const { data: teacherData, error: teacherError } = await supabase
         .from('teachers')
@@ -349,7 +322,6 @@ export async function getUserByUsername(user_name) {
       }
     }
 
-    // Si es student, obtenemos datos del estudiante
     if (data.user_type === 'student' && data.studentID) {
       const { data: studentData, error: studentError } = await supabase
         .from('students')
@@ -368,7 +340,6 @@ export async function getUserByUsername(user_name) {
     };
 
   } catch (err) {
-    console.error('Error en getUserByUsername:', err.message);
     throw err;
   }
 }
@@ -390,7 +361,6 @@ export async function GetUserIdAndUsername() {
       throw error;
     }
 
-    // Mapear los datos para devolver un objeto limpio
     return data.map(item => ({
       user_name: item.user_name,
       studentid: item.students.studentid,
@@ -398,14 +368,13 @@ export async function GetUserIdAndUsername() {
       last_name: item.students.last_name
     }));
   } catch (error) {
-    console.error('Error obteniendo usuarios con studentID:', error);
     throw error;
   }
 }
 
 export const loginSecurity = {
   getBlockConfig: () => ({
-    initialBlock: 15,    // minutos
+    initialBlock: 15,
     secondBlock: 20,     
     thirdPlusBlock: 30 
   })

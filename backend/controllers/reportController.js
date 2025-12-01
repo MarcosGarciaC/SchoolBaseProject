@@ -14,8 +14,6 @@ export async function generateAttendanceReport(req, res) {
     const { levelClassId, format } = req.params;
     const { startDate, endDate } = req.query; // Nuevos parámetros opcionales
     
-    console.log('🎯 generateAttendanceReport llamado con:', { levelClassId, format, startDate, endDate });
-    
     if (!levelClassId) {
       return res.status(400).json({ 
         success: false, 
@@ -37,7 +35,6 @@ export async function generateAttendanceReport(req, res) {
     }
 
   } catch (error) {
-    console.error('❌ Error en generateAttendanceReport:', error);
     if (!res.headersSent) {
       res.status(500).json({ 
         success: false, 
@@ -51,8 +48,6 @@ export async function generateAttendanceReport(req, res) {
 export async function generateAssignmentGradesReport(req, res) {
   try {
     const { levelClassId, format } = req.params;
-    
-    console.log('🎯 generateAssignmentGradesReport llamado con:', { levelClassId, format });
     
     if (!levelClassId) {
       return res.status(400).json({ 
@@ -75,7 +70,6 @@ export async function generateAssignmentGradesReport(req, res) {
     }
 
   } catch (error) {
-    console.error('❌ Error en generateAssignmentGradesReport:', error);
     if (!res.headersSent) {
       res.status(500).json({ 
         success: false, 
@@ -90,8 +84,6 @@ export async function generateAverageGradesReport(req, res) {
   try {
     const { levelClassId, format } = req.params;
     const { partial = 'all' } = req.query; 
-    
-    console.log('🎯 generateAverageGradesReport llamado con:', { levelClassId, format, partial });
     
     if (!levelClassId) {
       return res.status(400).json({ 
@@ -114,7 +106,6 @@ export async function generateAverageGradesReport(req, res) {
     }
 
   } catch (error) {
-    console.error('❌ Error en generateAverageGradesReport:', error);
     if (!res.headersSent) {
       res.status(500).json({ 
         success: false, 
@@ -129,8 +120,6 @@ export async function generateTopStudentsReport(req, res) {
   try {
     const { levelClassId, format } = req.params;
     const { partial = 'all', topCount = 10 } = req.query; 
-    
-    console.log('🎯 generateTopStudentsReport llamado con:', { levelClassId, format, partial, topCount });
     
     if (!levelClassId) {
       return res.status(400).json({ 
@@ -153,7 +142,6 @@ export async function generateTopStudentsReport(req, res) {
     }
 
   } catch (error) {
-    console.error('❌ Error en generateTopStudentsReport:', error);
     if (!res.headersSent) {
       res.status(500).json({ 
         success: false, 
@@ -302,7 +290,6 @@ async function generateAttendanceExcel(reportData, res) {
     res.send(Buffer.from(buffer));
 
   } catch (error) {
-    console.error('❌ Error en generateAttendanceExcel:', error);
     if (!res.headersSent) {
       res.status(500).json({ 
         success: false, 
@@ -469,7 +456,6 @@ async function generateAttendancePDF(reportData, res) {
 
     doc.end();
   } catch (error) {
-    console.error('❌ Error en generateAttendancePDF:', error);
     if (!res.headersSent) {
       res.status(500).json({ 
         success: false, 
@@ -619,7 +605,6 @@ async function generateAssignmentGradesExcel(reportData, res) {
     res.send(Buffer.from(buffer));
 
   } catch (error) {
-    console.error('❌ Error en generateAssignmentGradesExcel:', error);
     if (!res.headersSent) {
       res.status(500).json({ 
         success: false, 
@@ -813,7 +798,6 @@ async function generateAssignmentGradesPDF(reportData, res) {
 
     doc.end();
   } catch (error) {
-    console.error('❌ Error en generateAssignmentGradesPDF:', error);
     if (!res.headersSent) {
       res.status(500).json({ 
         success: false, 
@@ -914,7 +898,6 @@ async function generateAverageGradesExcel(reportData, res) {
     res.send(Buffer.from(buffer));
 
   } catch (error) {
-    console.error('❌ Error en generateAverageGradesExcel:', error);
     if (!res.headersSent) {
       res.status(500).json({ 
         success: false, 
@@ -1028,7 +1011,6 @@ async function generateAverageGradesPDF(reportData, res) {
 
     doc.end();
   } catch (error) {
-    console.error('❌ Error en generateAverageGradesPDF:', error);
     if (!res.headersSent) {
       res.status(500).json({ 
         success: false, 
@@ -1131,7 +1113,6 @@ async function generateTopStudentsExcel(reportData, res) {
     res.send(Buffer.from(buffer));
 
   } catch (error) {
-    console.error('❌ Error en generateTopStudentsExcel:', error);
     if (!res.headersSent) {
       res.status(500).json({ 
         success: false, 
@@ -1257,7 +1238,6 @@ async function generateTopStudentsPDF(reportData, res) {
 
     doc.end();
   } catch (error) {
-    console.error('❌ Error en generateTopStudentsPDF:', error);
     if (!res.headersSent) {
       res.status(500).json({ 
         success: false, 

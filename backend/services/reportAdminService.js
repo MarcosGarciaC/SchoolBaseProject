@@ -3,8 +3,6 @@ import supabase from '../config/db.js'
 // --- REPORTE DE BOLETINES 
 export async function getGradeReports(filters = {}) {
   try {
-    console.log('🔍 getGradeReports llamado con:', filters);
-    
     const { studentId, grade, year, format = 'json' } = filters;
 
     let tuitionQuery = supabase
@@ -22,31 +20,23 @@ export async function getGradeReports(filters = {}) {
 
     if (studentId) {
       tuitionQuery = tuitionQuery.eq('studentid', studentId);
-      console.log('🎯 Filtro studentId aplicado:', studentId);
     }
 
     // Filtrar por grado
     if (grade) {
-      console.log('🎯 Buscando school_levels para grado:', grade);
-      
       const { data: schoolLevelsData, error: schoolLevelsError } = await supabase
         .from('school_levels')
         .select('school_levelid, grade, level')
         .eq('grade', grade.trim());
 
       if (schoolLevelsError) {
-        console.error('❌ Error obteniendo school_levels:', schoolLevelsError);
         throw schoolLevelsError;
       }
-
-      console.log('📋 SchoolLevels encontrados:', schoolLevelsData);
 
       if (schoolLevelsData && schoolLevelsData.length > 0) {
         const schoolLevelIds = schoolLevelsData.map(sl => sl.school_levelid);
         tuitionQuery = tuitionQuery.in('school_levelid', schoolLevelIds);
-        console.log('✅ Filtro grade aplicado:', grade, 'SchoolLevelIDs:', schoolLevelIds);
       } else {
-        console.log('⚠️ No se encontraron school_levels para el grado:', grade);
         return {
           grade: grade || 'Todos los grados',
           year: year || new Date().getFullYear().toString(),
@@ -64,20 +54,15 @@ export async function getGradeReports(filters = {}) {
     if (year) {
       tuitionQuery = tuitionQuery.gte('tuition_date', `${year}-01-01`)
                  .lte('tuition_date', `${year}-12-31`);
-      console.log('🎯 Filtro year aplicado:', year);
     }
 
     const { data: tuitionData, error: tuitionError } = await tuitionQuery;
 
     if (tuitionError) {
-      console.error('❌ Error en consulta de matrículas:', tuitionError);
       throw tuitionError;
     }
-    
-    console.log('📊 Matrículas encontradas después de filtros:', tuitionData?.length || 0);
 
     if (!tuitionData || tuitionData.length === 0) {
-      console.log('ℹ️ No se encontraron matrículas con los filtros aplicados');
       return {
         grade: grade || 'Todos los grados',
         year: year || new Date().getFullYear().toString(),
@@ -93,9 +78,6 @@ export async function getGradeReports(filters = {}) {
     const studentTuitionIds = tuitionData.map(t => t.student_tuitionid);
     const studentIds = [...new Set(tuitionData.map(t => t.studentid))];
 
-    console.log('📝 StudentTuitionIDs:', studentTuitionIds);
-    console.log('👥 StudentIDs:', studentIds);
-
     const { data: studentsData, error: studentsError } = await supabase
       .from('students')
       .select(`
@@ -108,20 +90,14 @@ export async function getGradeReports(filters = {}) {
       .in('studentid', studentIds);
 
     if (studentsError) {
-      console.error('❌ Error en consulta de estudiantes:', studentsError);
       throw studentsError;
     }
-
-    console.log('👤 Estudiantes encontrados:', studentsData?.length || 0);
 
     const schoolLevelId = tuitionData[0]?.school_levels?.school_levelid;
     
     if (!schoolLevelId) {
-      console.log('❌ No se pudo obtener school_levelid');
       throw new Error('No se pudo identificar el nivel escolar');
     }
-
-    console.log('🎯 Usando school_levelid:', schoolLevelId);
 
     // OBTENER TODAS LAS NOTAS - INCLUYENDO LAS DE evaluative_cut
     const { data: gradesData, error: gradesError } = await supabase
@@ -144,11 +120,8 @@ export async function getGradeReports(filters = {}) {
       .order('evaluative_cut', { ascending: true });
 
     if (gradesError) {
-      console.error('❌ Error en consulta de notas:', gradesError);
       throw gradesError;
     }
-
-    console.log('📊 Notas encontradas:', gradesData?.length || 0);
 
     // OBTENER NOTAS DE evaluative_cut (PARCIALES)
     const { data: evaluativeCutData, error: evaluativeCutError } = await supabase
@@ -167,11 +140,8 @@ export async function getGradeReports(filters = {}) {
       .in('student_tuitionid', studentTuitionIds);
 
     if (evaluativeCutError) {
-      console.error('❌ Error en consulta de evaluative_cut:', evaluativeCutError);
       throw evaluativeCutError;
     }
-
-    console.log('📊 Notas de evaluative_cut encontradas:', evaluativeCutData?.length || 0);
 
     // COMBINAR AMBAS FUENTES DE NOTAS
     const allGradesData = [...gradesData || [], ...evaluativeCutData?.map(ec => ({
@@ -184,12 +154,8 @@ export async function getGradeReports(filters = {}) {
       level_classes: ec.level_classes
     })) || []];
 
-    console.log('📊 Total de notas combinadas:', allGradesData.length);
-
     const validGrades = allGradesData.filter(grade => grade.level_classes?.class_name);
     const uniqueSubjects = [...new Set(validGrades.map(grade => grade.level_classes.class_name))].sort();
-
-    console.log('📚 Materias únicas encontradas:', uniqueSubjects);
 
     const standardPartials = ['I P', 'II P', 'III P', 'IV P'];
 
@@ -197,7 +163,6 @@ export async function getGradeReports(filters = {}) {
       const student = studentsData.find(s => s.studentid === tuition.studentid);
       
       if (!student) {
-        console.warn(`⚠️ No se encontró estudiante para studentid: ${tuition.studentid}`);
         return null;
       }
 
@@ -213,8 +178,6 @@ export async function getGradeReports(filters = {}) {
       const studentGrades = allGradesData.filter(grade => 
         grade.student_tuitionid === tuition.student_tuitionid
       ) || [];
-
-      console.log(`📝 Estudiante ${fullName}: ${studentGrades.length} notas encontradas`);
 
       const studentSubjects = [];
 
@@ -238,8 +201,6 @@ export async function getGradeReports(filters = {}) {
             grade.evaluative_cut === partial
           );
 
-          console.log(`   📊 ${subject} - ${partial}: ${partialNotes.length} notas encontradas`);
-
           if (partialNotes.length > 0) {
             const validGrades = partialNotes.filter(g => g.grade !== null && !isNaN(parseFloat(g.grade)));
             
@@ -255,8 +216,6 @@ export async function getGradeReports(filters = {}) {
               
               subjectData.partials[partial] = Math.round(partialTotal * 100) / 100;
               partialAverages.push(partialTotal);
-              
-              console.log(`   ➕ ${subject} - ${partial}: Suma = ${partialTotal} (de ${validGrades.length} notas)`);
             }
           }
         });
@@ -265,7 +224,6 @@ export async function getGradeReports(filters = {}) {
         if (partialAverages.length > 0) {
           const annualAvg = partialAverages.reduce((sum, grade) => sum + grade, 0) / partialAverages.length;
           subjectData.annualAverage = Math.round(annualAvg * 100) / 100;
-          console.log(`   📈 ${subject} - Promedio anual: ${subjectData.annualAverage} (de ${partialAverages.length} parciales)`);
         }
 
         if (partialAverages.length > 0) {
@@ -281,8 +239,6 @@ export async function getGradeReports(filters = {}) {
       const overallAverage = validAnnualAverages.length > 0 
         ? Math.round(validAnnualAverages.reduce((sum, avg) => sum + avg, 0) / validAnnualAverages.length * 100) / 100
         : '-';
-
-      console.log(`   🎯 ${fullName} - Promedio general: ${overallAverage} (de ${validAnnualAverages.length} materias)`);
 
       return {
         studentId: student.studentid,
@@ -312,22 +268,10 @@ export async function getGradeReports(filters = {}) {
       message: reportData.length > 0 ? 'Reporte generado exitosamente' : 'No se pudieron procesar los datos',
       calculationMethod: 'Sumatoria directa de puntos por parcial'
     };
-
-    console.log('📋 RESUMEN FINAL - Reporte de boletines (CORREGIDO):');
-    console.log(`• Grado: ${reportWithGradeInfo.grade}`);
-    console.log(`• Año: ${reportWithGradeInfo.year}`);
-    console.log(`• Materias: ${uniqueSubjects.join(', ')}`);
-    console.log(`• Parciales: ${standardPartials.join(', ')}`);
-    console.log(`• Total estudiantes: ${reportData.length}`);
-    console.log(`• Estudiantes con datos: ${reportData.filter(s => s.totalSubjects > 0).length}`);
-    console.log(`• Método de cálculo: ${reportWithGradeInfo.calculationMethod}`);
-    console.log(`• Mensaje: ${reportWithGradeInfo.message}`);
     
     return reportWithGradeInfo;
 
   } catch (error) {
-    console.error('❌ Error en getGradeReports:', error);
-    console.error('🔍 Stack trace:', error.stack);
     throw error;
   }
 }
@@ -335,8 +279,6 @@ export async function getGradeReports(filters = {}) {
 // --- REPORTE DE ESTUDIANTES Y TUTORES CON AÑOS DE MATRÍCULA ---
 export async function getStudentsTutorsReport(filters = {}) {
   try {
-    console.log('🔍 getStudentsTutorsReport llamado con:', filters);
-
     const { grade, year, format = 'json' } = filters;
 
     let tuitionQuery = supabase
@@ -353,26 +295,19 @@ export async function getStudentsTutorsReport(filters = {}) {
       `);
 
     if (grade) {
-      console.log('🎯 Buscando school_levels para grado:', grade);
-      
       const { data: schoolLevelsData, error: schoolLevelsError } = await supabase
         .from('school_levels')
         .select('school_levelid, grade, level')
         .eq('grade', grade.trim());
 
       if (schoolLevelsError) {
-        console.error('❌ Error obteniendo school_levels:', schoolLevelsError);
         throw schoolLevelsError;
       }
-
-      console.log('📋 SchoolLevels encontrados:', schoolLevelsData);
 
       if (schoolLevelsData && schoolLevelsData.length > 0) {
         const schoolLevelIds = schoolLevelsData.map(sl => sl.school_levelid);
         tuitionQuery = tuitionQuery.in('school_levelid', schoolLevelIds);
-        console.log('✅ Filtro grade aplicado:', grade, 'SchoolLevelIDs:', schoolLevelIds);
       } else {
-        console.log('⚠️ No se encontraron school_levels para el grado:', grade);
         return {
           grade: grade || 'Todos los grados',
           year: year || 'Todos los años',
@@ -387,7 +322,6 @@ export async function getStudentsTutorsReport(filters = {}) {
     if (year) {
       tuitionQuery = tuitionQuery.gte('tuition_date', `${year}-01-01`)
                  .lte('tuition_date', `${year}-12-31`);
-      console.log('🎯 Filtro año aplicado:', year);
     }
 
     tuitionQuery = tuitionQuery.order('tuition_date', { ascending: false });
@@ -396,10 +330,7 @@ export async function getStudentsTutorsReport(filters = {}) {
 
     if (tuitionError) throw tuitionError;
 
-    console.log('📊 Matrículas encontradas después de filtros:', tuitionData?.length || 0);
-
     if (!tuitionData || tuitionData.length === 0) {
-      console.log('ℹ️ No se encontraron matrículas con los filtros aplicados');
       return {
         grade: grade || 'Todos los grados',
         year: year || 'Todos los años',
@@ -411,7 +342,6 @@ export async function getStudentsTutorsReport(filters = {}) {
     }
 
     const studentIds = [...new Set(tuitionData.map(t => t.studentid))];
-    console.log('👥 StudentIDs después de filtros:', studentIds);
 
     const { data: studentsData, error: studentsError } = await supabase
       .from('students')
@@ -431,8 +361,6 @@ export async function getStudentsTutorsReport(filters = {}) {
       .order('last_name', { ascending: true });
 
     if (studentsError) throw studentsError;
-
-    console.log('👤 Estudiantes encontrados después de filtros:', studentsData?.length || 0);
 
     const { data: tutorsData, error: tutorsError } = await supabase
       .from('student_tutors')
@@ -515,15 +443,9 @@ export async function getStudentsTutorsReport(filters = {}) {
       generatedDate: new Date().toLocaleDateString('es-ES')
     };
 
-    console.log('✅ Reporte de estudiantes y tutores generado exitosamente');
-    console.log(`• Grado: ${reportWithFilterInfo.grade}`);
-    console.log(`• Año: ${reportWithFilterInfo.year}`);
-    console.log(`• Total estudiantes: ${reportData.length}`);
-
     return reportWithFilterInfo;
 
   } catch (error) {
-    console.error('❌ Error en getStudentsTutorsReport:', error);
     throw error;
   }
 }
@@ -531,8 +453,6 @@ export async function getStudentsTutorsReport(filters = {}) {
 // --- REPORTE DE MAESTROS Y SUS CLASES ---
 export async function getTeachersClassesReport(filters = {}) {
   try {
-    console.log('🔍 getTeachersClassesReport llamado con:', filters);
-
     const { format = 'json' } = filters;
 
     const { data: teachersData, error: teachersError } = await supabase
@@ -632,11 +552,9 @@ export async function getTeachersClassesReport(filters = {}) {
       };
     });
 
-    console.log('✅ Reporte de maestros y clases generado exitosamente');
     return reportData;
 
   } catch (error) {
-    console.error('❌ Error en getTeachersClassesReport:', error);
     throw error;
   }
 }
@@ -644,8 +562,6 @@ export async function getTeachersClassesReport(filters = {}) {
 // --- REPORTE DE NOTAS INDIVIDUALES POR ESTUDIANTE ---
 export async function getIndividualGradesReport(studentId, filters = {}) {
   try {
-    console.log('🔍 getIndividualGradesReport llamado con:', { studentId, filters });
-
     if (!studentId) {
       throw new Error('studentId es requerido');
     }
@@ -766,11 +682,9 @@ export async function getIndividualGradesReport(studentId, filters = {}) {
       generatedDate: new Date().toLocaleDateString('es-ES')
     };
 
-    console.log('✅ Reporte de notas individuales generado exitosamente');
     return reportData;
 
   } catch (error) {
-    console.error('❌ Error en getIndividualGradesReport:', error);
     throw error;
   }
 }
@@ -778,8 +692,6 @@ export async function getIndividualGradesReport(studentId, filters = {}) {
 // --- REPORTE DE PAGOS DE MENSUALIDADES ---
 export async function getPaymentsReport(filters = {}) {
   try {
-    console.log('🔍 getPaymentsReport llamado con:', filters);
-
     const { year, month, format = 'json' } = filters;
 
     let query = supabase
@@ -810,7 +722,6 @@ export async function getPaymentsReport(filters = {}) {
             type,
             percent
           )
-        )
       `)
       .order('payment_date', { ascending: false });
 
@@ -872,11 +783,9 @@ export async function getPaymentsReport(filters = {}) {
       pendingCount: reportData.filter(p => p.status === 'Pendiente').length
     };
 
-    console.log('✅ Reporte de pagos generado exitosamente');
     return { payments: reportData, totals };
 
   } catch (error) {
-    console.error('❌ Error en getPaymentsReport:', error);
     throw error;
   }
 }
@@ -884,8 +793,6 @@ export async function getPaymentsReport(filters = {}) {
 // --- REPORTE DE DEUDORES ---
 export async function getDebtorsReport(filters = {}) {
   try {
-    console.log('🔍 getDebtorsReport llamado con:', filters);
-
     const { format = 'json' } = filters;
 
     const { data, error } = await supabase
@@ -989,11 +896,9 @@ export async function getDebtorsReport(filters = {}) {
         reportData.reduce((sum, d) => sum + d.totalDebt, 0) / reportData.length : 0
     };
 
-    console.log('✅ Reporte de deudores generado exitosamente');
     return { debtors: reportData, totals };
 
   } catch (error) {
-    console.error('❌ Error en getDebtorsReport:', error);
     throw error;
   }
 }
@@ -1001,8 +906,6 @@ export async function getDebtorsReport(filters = {}) {
 // --- FUNCIÓN DE DIAGNÓSTICO PARA GRADOS ---
 export async function diagnoseGradeIssues(grade) {
   try {
-    console.log('🔧 Iniciando diagnóstico para grado:', grade);
-    
     // 1. Verificar si el grado existe
     const { data: schoolLevels, error: levelsError } = await supabase
       .from('school_levels')
@@ -1019,7 +922,6 @@ export async function diagnoseGradeIssues(grade) {
     }
 
     const schoolLevelIds = schoolLevels.map(sl => sl.school_levelid);
-    console.log('📋 SchoolLevelIDs encontrados:', schoolLevelIds);
 
     // 2. Verificar si hay matrículas para este grado
     const { data: tuitions, error: tuitionError } = await supabase
@@ -1028,8 +930,6 @@ export async function diagnoseGradeIssues(grade) {
       .in('school_levelid', schoolLevelIds);
 
     if (tuitionError) throw tuitionError;
-
-    console.log('🎫 Matrículas encontradas:', tuitions?.length || 0);
 
     if (!tuitions || tuitions.length === 0) {
       return {
@@ -1050,8 +950,6 @@ export async function diagnoseGradeIssues(grade) {
 
     if (gradesError) throw gradesError;
 
-    console.log('📊 Notas encontradas:', grades?.length || 0);
-
     // 4. Verificar si hay materias asignadas a las notas
     const gradesWithSubjects = grades?.filter(g => g.level_classes?.class_name) || [];
     const uniqueSubjects = [...new Set(gradesWithSubjects.map(g => g.level_classes.class_name))];
@@ -1063,8 +961,6 @@ export async function diagnoseGradeIssues(grade) {
       .in('school_levelid', schoolLevelIds);
 
     if (classesError) throw classesError;
-
-    console.log('📚 Clases definidas para el grado:', levelClasses?.length || 0);
 
     return {
       exists: true,
@@ -1085,7 +981,6 @@ export async function diagnoseGradeIssues(grade) {
     };
 
   } catch (error) {
-    console.error('❌ Error en diagnoseGradeIssues:', error);
     throw error;
   }
 }

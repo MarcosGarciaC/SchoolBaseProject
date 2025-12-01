@@ -3,8 +3,6 @@ import supabase from '../config/db.js'
 // --- REPORTE DE ASISTENCIAS MEJORADO (con fechas específicas) ---
 export async function getAttendanceReport(levelClassId, startDate = null, endDate = null) {
   try {
-    console.log('🔍 getAttendanceReport llamado con:', { levelClassId, startDate, endDate });
-    
     if (!levelClassId) {
       throw new Error('levelClassId es requerido');
     }
@@ -170,11 +168,9 @@ export async function getAttendanceReport(levelClassId, startDate = null, endDat
       generatedDate: new Date().toLocaleDateString('es-ES')
     };
 
-    console.log('✅ Reporte de asistencias generado exitosamente');
     return { classInfo, students: reportData };
 
   } catch (error) {
-    console.error('❌ Error en getAttendanceReport:', error);
     throw error;
   }
 }
@@ -182,8 +178,6 @@ export async function getAttendanceReport(levelClassId, startDate = null, endDat
 // --- REPORTE DE ASIGNACIONES CORREGIDO ---
 export async function getAssignmentGradesReport(levelClassId) {
   try {
-    console.log('🔍 getAssignmentGradesReport llamado con levelClassId:', levelClassId);
-    
     if (!levelClassId) {
       throw new Error('levelClassId es requerido');
     }
@@ -364,7 +358,6 @@ export async function getAssignmentGradesReport(levelClassId) {
     };
 
   } catch (error) {
-    console.error('❌ Error en getAssignmentGradesReport:', error);
     throw error;
   }
 }
@@ -402,8 +395,6 @@ function formatDate(dateString) {
 // --- REPORTE DE NOTAS PROMEDIO 
 export async function getAverageGradesReport(levelClassId, partial = 'all') {
   try {
-    console.log('🔍 getAverageGradesReport llamado con:', { levelClassId, partial });
-    
     if (!levelClassId) {
       throw new Error('levelClassId es requerido');
     }
@@ -465,14 +456,12 @@ export async function getAverageGradesReport(levelClassId, partial = 'all') {
         });
 
         if (partialAverages.length > 0) {
-
           const averageOfAverages = partialAverages.reduce((sum, avg) => sum + avg, 0) / partialAverages.length;
           finalGrade = averageOfAverages.toFixed(1);
           numericFinalGrade = averageOfAverages;
           assignmentsWithGrades = partialAverages.length;
         }
       } else {
-
         if (hasGrades) {
           finalGrade = totalScore.toFixed(1);
           numericFinalGrade = totalScore;
@@ -503,13 +492,6 @@ export async function getAverageGradesReport(levelClassId, partial = 'all') {
 
     const partialTitle = partialTitles[partial] || 'Todos los Parciales (Promedio)';
 
-    console.log('📊 Reporte de notas promedio (con filtro parcial):', {
-      totalEstudiantes: sortedData.length,
-      parcial: partial,
-      estudiantesConNotas: sortedData.filter(s => s.totalGrade !== 'N/A').length,
-      metodoCalculo: partial === 'all' ? 'Promedio de parciales' : 'Suma directa'
-    });
-
     return {
       classInfo: {
         ...assignmentReport.classInfo,
@@ -525,7 +507,6 @@ export async function getAverageGradesReport(levelClassId, partial = 'all') {
     };
 
   } catch (error) {
-    console.error('❌ Error en getAverageGradesReport:', error);
     throw error;
   }
 }
@@ -533,8 +514,6 @@ export async function getAverageGradesReport(levelClassId, partial = 'all') {
 // --- REPORTE DE MEJORES ESTUDIANTES 
 export async function getTopStudentsReport(levelClassId, topCount = 10, partial = 'all') {
   try {
-    console.log('🔍 getTopStudentsReport llamado con:', { levelClassId, topCount, partial });
-    
     if (!levelClassId) {
       throw new Error('levelClassId es requerido');
     }
@@ -564,14 +543,6 @@ export async function getTopStudentsReport(levelClassId, topCount = 10, partial 
 
     const criteria = criteriaTitles[partial] || criteriaTitles['all'];
 
-    console.log('🏆 Reporte de mejores estudiantes (con filtro parcial):', {
-      totalEnRanking: topStudents.length,
-      parcial: partial,
-      metodoCalculo: averageReport.calculationMethod,
-      rangoNotas: topStudents.length > 0 ? 
-        `${topStudents[topStudents.length - 1].numericGrade.toFixed(1)} - ${topStudents[0].numericGrade.toFixed(1)}` : 'N/A'
-    });
-
     return {
       classInfo: averageReport.classInfo,
       students: topStudents.map((student, index) => ({
@@ -594,7 +565,6 @@ export async function getTopStudentsReport(levelClassId, topCount = 10, partial 
     };
 
   } catch (error) {
-    console.error('❌ Error en getTopStudentsReport:', error);
     throw error;
   }
 }

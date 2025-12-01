@@ -16,8 +16,6 @@ export async function generateGradeReports(req, res) {
     const { format } = req.params;
     const { studentId, grade, year } = req.query;
     
-    console.log('🎯 generateGradeReports llamado con:', { format, studentId, grade, year });
-    
     const filters = { studentId, grade, year, format };
     const reportData = await getGradeReports(filters);
     
@@ -34,7 +32,6 @@ export async function generateGradeReports(req, res) {
     }
 
   } catch (error) {
-    console.error('❌ Error en generateGradeReports:', error);
     if (!res.headersSent) {
       res.status(500).json({ 
         success: false, 
@@ -49,8 +46,6 @@ export async function generateStudentsTutorsReport(req, res) {
   try {
     const { format } = req.params;
     const { grade, year } = req.query;
-    
-    console.log('🎯 generateStudentsTutorsReport llamado con:', { format, grade, year });
     
     const filters = { grade, year, format };
     const reportData = await getStudentsTutorsReport(filters);
@@ -68,7 +63,6 @@ export async function generateStudentsTutorsReport(req, res) {
     }
 
   } catch (error) {
-    console.error('❌ Error en generateStudentsTutorsReport:', error);
     if (!res.headersSent) {
       res.status(500).json({ 
         success: false, 
@@ -82,8 +76,6 @@ export async function generateStudentsTutorsReport(req, res) {
 export async function generateTeachersClassesReport(req, res) {
   try {
     const { format } = req.params;
-    
-    console.log('🎯 generateTeachersClassesReport llamado con:', { format });
     
     const filters = { format };
     const reportData = await getTeachersClassesReport(filters);
@@ -101,7 +93,6 @@ export async function generateTeachersClassesReport(req, res) {
     }
 
   } catch (error) {
-    console.error('❌ Error en generateTeachersClassesReport:', error);
     if (!res.headersSent) {
       res.status(500).json({ 
         success: false, 
@@ -115,8 +106,6 @@ export async function generateTeachersClassesReport(req, res) {
 export async function generateIndividualGradesReport(req, res) {
   try {
     const { studentId, format } = req.params;
-    
-    console.log('🎯 generateIndividualGradesReport llamado con:', { studentId, format });
     
     if (!studentId) {
       return res.status(400).json({ 
@@ -141,7 +130,6 @@ export async function generateIndividualGradesReport(req, res) {
     }
 
   } catch (error) {
-    console.error('❌ Error en generateIndividualGradesReport:', error);
     if (!res.headersSent) {
       res.status(500).json({ 
         success: false, 
@@ -156,8 +144,6 @@ export async function generatePaymentsReport(req, res) {
   try {
     const { format } = req.params;
     const { year, month } = req.query;
-    
-    console.log('🎯 generatePaymentsReport llamado con:', { format, year, month });
     
     const filters = { year, month, format };
     const reportData = await getPaymentsReport(filters);
@@ -175,7 +161,6 @@ export async function generatePaymentsReport(req, res) {
     }
 
   } catch (error) {
-    console.error('❌ Error en generatePaymentsReport:', error);
     if (!res.headersSent) {
       res.status(500).json({ 
         success: false, 
@@ -189,8 +174,6 @@ export async function generatePaymentsReport(req, res) {
 export async function generateDebtorsReport(req, res) {
   try {
     const { format } = req.params;
-    
-    console.log('🎯 generateDebtorsReport llamado con:', { format });
     
     const filters = { format };
     const reportData = await getDebtorsReport(filters);
@@ -208,7 +191,6 @@ export async function generateDebtorsReport(req, res) {
     }
 
   } catch (error) {
-    console.error('❌ Error en generateDebtorsReport:', error);
     if (!res.headersSent) {
       res.status(500).json({ 
         success: false, 
@@ -395,7 +377,6 @@ async function generateGradeReportsExcel(reportData, res) {
     res.send(Buffer.from(buffer));
 
   } catch (error) {
-    console.error('❌ Error en generateGradeReportsExcel:', error);
     throw error;
   }
 }
@@ -515,7 +496,6 @@ async function generateGradeReportsPDF(reportData, res) {
 
     doc.end();
   } catch (error) {
-    console.error('❌ Error en generateGradeReportsPDF:', error);
     throw error;
   }
 }
@@ -613,7 +593,6 @@ async function generateStudentsTutorsExcel(reportData, res) {
     res.send(Buffer.from(buffer));
 
   } catch (error) {
-    console.error('❌ Error en generateStudentsTutorsExcel:', error);
     throw error;
   }
 }
@@ -710,7 +689,6 @@ async function generateStudentsTutorsPDF(reportData, res) {
 
     doc.end();
   } catch (error) {
-    console.error('❌ Error en generateStudentsTutorsPDF:', error);
     throw error;
   }
 }
@@ -797,7 +775,6 @@ async function generateTeachersClassesExcel(reportData, res) {
     res.send(Buffer.from(buffer));
 
   } catch (error) {
-    console.error('❌ Error en generateTeachersClassesExcel:', error);
     throw error;
   }
 }
@@ -857,7 +834,6 @@ async function generateTeachersClassesPDF(reportData, res) {
 
     doc.end();
   } catch (error) {
-    console.error('❌ Error en generateTeachersClassesPDF:', error);
     throw error;
   }
 }
@@ -947,7 +923,6 @@ async function generateIndividualGradesExcel(reportData, res) {
     res.send(Buffer.from(buffer));
 
   } catch (error) {
-    console.error('❌ Error en generateIndividualGradesExcel:', error);
     throw error;
   }
 }
@@ -1021,7 +996,6 @@ async function generateIndividualGradesPDF(reportData, res) {
 
     doc.end();
   } catch (error) {
-    console.error('❌ Error en generateIndividualGradesPDF:', error);
     throw error;
   }
 }
@@ -1122,7 +1096,6 @@ async function generatePaymentsExcel(reportData, res) {
     res.send(Buffer.from(buffer));
 
   } catch (error) {
-    console.error('❌ Error en generatePaymentsExcel:', error);
     throw error;
   }
 }
@@ -1221,7 +1194,6 @@ async function generatePaymentsPDF(reportData, res) {
 
     doc.end();
   } catch (error) {
-    console.error('❌ Error en generatePaymentsPDF:', error);
     throw error;
   }
 }
@@ -1325,7 +1297,6 @@ async function generateDebtorsExcel(reportData, res) {
     res.send(Buffer.from(buffer));
 
   } catch (error) {
-    console.error('❌ Error en generateDebtorsExcel:', error);
     throw error;
   }
 }
@@ -1386,7 +1357,6 @@ async function generateDebtorsPDF(reportData, res) {
 
     doc.end();
   } catch (error) {
-    console.error('❌ Error en generateDebtorsPDF:', error);
     throw error;
   }
 }
@@ -1427,7 +1397,6 @@ export async function diagnoseGradeProblems(req, res) {
     });
 
   } catch (error) {
-    console.error('❌ Error en diagnoseGradeProblems:', error);
     res.status(500).json({
       success: false,
       error: 'Error en diagnóstico: ' + error.message

@@ -17,7 +17,6 @@ export async function getAssignments(req, res) {
     const data = await getAllAssignments();
     res.json(data);
   } catch (error) {
-    console.error('Error en getAssignments:', error);
     res.status(500).json({ error: error.message });
   }
 }
@@ -52,7 +51,6 @@ export async function getAssignment(req, res) {
     });
 
   } catch (error) {
-    console.error('Error en getAssignment:', error);
     res.status(500).json({ error: error.message });
   }
 }
@@ -106,8 +104,6 @@ export async function createAssignment(req, res) {
     });
 
   } catch (error) {
-    console.error('Error en createAssignment:', error);
-    
     // Manejar error de validación de suma total
     if (error.message.includes('excede 100 puntos') || error.message.includes('no puede ser menor a 0')) {
       return res.status(400).json({
@@ -165,8 +161,6 @@ export async function editAssignment(req, res) {
     });
 
   } catch (error) {
-    console.error('Error en editAssignment:', error);
-    
     // Manejar error de validación de suma total
     if (error.message.includes('excede 100 puntos') || error.message.includes('no puede ser menor a 0')) {
       return res.status(400).json({
@@ -202,7 +196,6 @@ export async function removeAssignment(req, res) {
     res.status(204).send();
 
   } catch (error) {
-    console.error('Error en removeAssignment:', error);
     res.status(500).json({ error: error.message });
   }
 }
@@ -238,7 +231,6 @@ export async function getAssignmentsByClassIdController(req, res) {
     });
 
   } catch (error) {
-    console.error('Error en getAssignmentsByClassIdController:', error);
     res.status(500).json({ error: error.message });
   }
 }
@@ -266,7 +258,6 @@ export async function getAssignmentTotalsController(req, res) {
     });
 
   } catch (error) {
-    console.error('Error en getAssignmentTotalsController:', error);
     res.status(500).json({ 
       success: false,
       error: error.message 
@@ -304,7 +295,6 @@ export async function validateAssignmentTotalController(req, res) {
     });
 
   } catch (error) {
-    console.error('Error en validateAssignmentTotalController:', error);
     res.status(500).json({ 
       success: false,
       error: error.message 

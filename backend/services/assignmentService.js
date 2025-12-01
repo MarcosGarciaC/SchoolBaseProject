@@ -44,7 +44,6 @@ export async function validateAssignmentTotal(level_classesid, semester_cut, new
         : `Total válido: ${total.toFixed(2)}/100 puntos`
     };
   } catch (err) {
-    console.error('Error en validateAssignmentTotal:', err.message);
     throw err;
   }
 }
@@ -76,7 +75,6 @@ export async function getAssignmentTotalsByPartial(level_classesid) {
 
     return totals;
   } catch (err) {
-    console.error('Error en getAssignmentTotalsByPartial:', err.message);
     throw err;
   }
 }
@@ -163,7 +161,6 @@ export async function addAssignment(assignment) {
       validation: validation
     };
   } catch (error) {
-    console.error('Error en addAssignment:', error.message);
     throw error;
   }
 }
@@ -205,7 +202,6 @@ export async function updateAssignment(id, updates) {
     if (error) throw error;
     return data[0];
   } catch (error) {
-    console.error('Error en updateAssignment:', error.message);
     throw error;
   }
 }
