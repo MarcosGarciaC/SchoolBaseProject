@@ -9,6 +9,7 @@ const StudentDashboard = () => {
   const { studentClasses, fetchStudentClasses, guiderTeacher, fetchGuiderTeacher } = useContext(SchoolContext);
   const STUDENT_ID = localStorage.getItem('studentID');
   const [classNotes, setClassNotes] = useState({});
+  const [classStats, setClassStats] = useState({});
   const apiUrl = import.meta.env.VITE_LOCAL_HOST_API_URL;
   const [search, setSearch] = useState("");
 
@@ -41,44 +42,151 @@ const StudentDashboard = () => {
             ? payload
             : payload.data?.grades || [];
 
-        if (!grades || !grades.length) return { className, note: 'N/A', count: 0 };
+        if (!grades || !grades.length) {
+          return {
+            className,
+            note: 'N/A',
+            finalAverage: 0,
+            partialsCount: 0,
+            partials: []
+          };
+        }
 
-        const sumGrades = grades.reduce((s, g) => s + (Number(g.grade) || 0), 0);
-        const sumMax = grades.reduce((s, g) => s + (Number(g.gradeMax) || Number(g.grade_max) || 0), 0);
+        const partialsMap = {};
+        
+        grades.forEach((grade) => {
+          const gradeValue = grade.grade || grade.note || grade.value || grade.score;
+          const evaluativeCut = grade.evaluative_cut || grade.evaluativeCut || grade.partial || 'Sin parcial';
+          
+          if (gradeValue != null && !isNaN(Number(gradeValue))) {
+            const numGrade = Number(gradeValue);
+            
+            if (!partialsMap[evaluativeCut]) {
+              partialsMap[evaluativeCut] = {
+                sum: numGrade,
+                count: 1,
+                grades: [numGrade]
+              };
+            } else {
+              partialsMap[evaluativeCut].sum += numGrade;
+              partialsMap[evaluativeCut].count++;
+              partialsMap[evaluativeCut].grades.push(numGrade);
+            }
+          }
+        });
 
-        let percent = 0;
-        if (sumMax > 0) percent = Math.round((sumGrades / 100) * 100);
-        else percent = Math.round(sumGrades / grades.length || 0);
+        const partials = [];
+        Object.entries(partialsMap).forEach(([partialName, data]) => {
+          partials.push({
+            name: partialName,
+            sum: data.sum,
+            count: data.count,
+            grades: data.grades
+          });
+        });
 
-        return { className, note: `${percent}%`, count: grades.length };
+        let classAverage = 0;
+        
+        if (partials.length > 0) {
+          const sumOfAllPartials = partials.reduce((total, partial) => total + partial.sum, 0);
+          classAverage = sumOfAllPartials / partials.length;
+        }
+
+        const formattedAverage = classAverage > 0 ? `${classAverage.toFixed(1)}%` : 'N/A';
+
+        return {
+          className,
+          note: formattedAverage,
+          finalAverage: classAverage,
+          partialsCount: partials.length,
+          partials: partials
+        };
 
       } catch (err) {
-        console.error('Error fetching grades for class', className, err);
-        return { className, note: 'N/A', count: 0 };
+        return {
+          className,
+          note: 'N/A',
+          finalAverage: 0,
+          partialsCount: 0,
+          partials: []
+        };
       }
     };
 
     Promise.all(classes.map((c) => fetchForClass(c.class_name))).then((results) => {
-      const map = {};
+      const notesMap = {};
+      const statsMap = {};
+      
       results.forEach((r) => {
-        if (r) map[r.className] = r.note;
+        if (r) {
+          notesMap[r.className] = r.note;
+          statsMap[r.className] = {
+            average: r.finalAverage,
+            partialsCount: r.partialsCount,
+            partials: r.partials
+          };
+        }
       });
-      setClassNotes(map);
+      
+      setClassNotes(notesMap);
+      setClassStats(statsMap);
     });
   }, [studentClasses]);
 
-
-  // ✅ AGREGADO: Esto es lo único nuevo necesario
   const filteredClasses = studentClasses?.classes
     ? studentClasses.classes.filter(c =>
         c.class_name.toLowerCase().includes(search.toLowerCase())
       )
     : [];
 
+  const calculateGeneralAverage = () => {
+    const stats = Object.values(classStats);
+    const validClasses = stats.filter(s => s.average > 0);
+    
+    if (validClasses.length === 0) return '—';
+    
+    const sumAverages = validClasses.reduce((sum, stat) => sum + stat.average, 0);
+    const generalAverage = sumAverages / validClasses.length;
+    
+    return `${generalAverage.toFixed(1)}%`;
+  };
+
+  const getAverageDetails = () => {
+    const stats = Object.entries(classStats);
+    const validStats = stats.filter(([className, stat]) => stat.average > 0);
+    
+    if (validStats.length === 0) {
+      return {
+        classCount: studentClasses?.classes?.length || 0,
+        maxClass: null,
+        minClass: null
+      };
+    }
+    
+    let maxClass = validStats[0];
+    let minClass = validStats[0];
+    
+    validStats.forEach(([className, stat]) => {
+      if (stat.average > maxClass[1].average) {
+        maxClass = [className, stat];
+      }
+      if (stat.average < minClass[1].average) {
+        minClass = [className, stat];
+      }
+    });
+    
+    return {
+      classCount: validStats.length,
+      maxClass,
+      minClass
+    };
+  };
 
   if (!studentClasses) {
     return <div className="loading-spinner"></div>;
   }
+
+  const averageDetails = getAverageDetails();
 
   return (
     <div>
@@ -134,56 +242,31 @@ const StudentDashboard = () => {
           </div>
         </div>
 
-        {/* 🔹 Promedio general */}
         <div className="avg-grade">
           <h2>Promedio Actual</h2>
           <div className="avg-grade__note">
             <h1>
-              {(() => {
-                const entries = Object.entries(classNotes)
-                  .map(([className, note]) => ({
-                    className,
-                    value: parseFloat(String(note).replace('%', '')),
-                  }))
-                  .filter((n) => !isNaN(n.value));
-
-                if (!entries.length) return '—';
-                const avg = Math.round(entries.reduce((s, v) => s + v.value, 0) / entries.length);
-                return `${avg}%`;
-              })()}
+              {calculateGeneralAverage()}
             </h1>
           </div>
 
           <div className="avg-grade__details">
-            {(() => {
-              const entries = Object.entries(classNotes)
-                .map(([className, note]) => ({
-                  className,
-                  value: parseFloat(String(note).replace('%', '')),
-                }))
-                .filter((n) => !isNaN(n.value));
-
-              if (!entries.length) {
-                return (
-                  <>
-                    <p><strong>Número de clases:</strong> {studentClasses.classes.length}</p>
-                    <p><strong>Clase con mayor nota:</strong> —</p>
-                    <p><strong>Clase con menor nota:</strong> —</p>
-                  </>
-                );
-              }
-
-              const max = entries.reduce((a, b) => (a.value > b.value ? a : b));
-              const min = entries.reduce((a, b) => (a.value < b.value ? a : b));
-
-              return (
-                <>
-                  <p><strong>Número de clases:</strong> {entries.length}</p>
-                  <p><strong>Clase con mayor nota:</strong> {max.className} ({max.value}%)</p>
-                  <p><strong>Clase con menor nota:</strong> {min.className} ({min.value}%)</p>
-                </>
-              );
-            })()}
+            <p><strong>Número de clases:</strong> {averageDetails.classCount}</p>
+            {averageDetails.maxClass ? (
+              <>
+                <p>
+                  <strong>Clase con mayor nota:</strong> {averageDetails.maxClass[0]} ({averageDetails.maxClass[1].average.toFixed(1)}%)
+                </p>
+                <p>
+                  <strong>Clase con menor nota:</strong> {averageDetails.minClass[0]} ({averageDetails.minClass[1].average.toFixed(1)}%)
+                </p>
+              </>
+            ) : (
+              <>
+                <p><strong>Clase con mayor nota:</strong> —</p>
+                <p><strong>Clase con menor nota:</strong> —</p>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -191,7 +274,6 @@ const StudentDashboard = () => {
     </div>
   );
 };
-
 
 function ChatBot() {
   const [open, setOpen] = useState(false);
@@ -227,12 +309,10 @@ function ChatBot() {
 
   return (
     <>
-      {/* BOTÓN FLOTANTE */}
       <button className="ia-floating-btn" onClick={toggleChat}>
         <GrRobot size={28} color="#ffffff" />
       </button>
 
-      {/* CHAT WINDOW */}
       {open && (
         <div className="ia-chat-window"
           onDragOver={(e) => e.preventDefault()}
