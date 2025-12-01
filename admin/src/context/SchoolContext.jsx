@@ -551,6 +551,16 @@ const updateTeacherGuide = useCallback(async (level, grade, newTeacherId) => {
   }
 }, [url]);
 
+  const [teacherCompleteInfo, setTeacherCompleteInfo] = useState([]);
+  const fetchTeacherCompleteInfo = useCallback( async (teacherID) => {
+    try {
+      const response = await axios.get(`${url}/api/teachers/complete-info/${teacherID}`)
+      setTeacherCompleteInfo(response.data.data);
+    } catch (error) {
+      
+    }
+  }, [url])
+
   const contextValue = {
     genders,
     fetchGenders,
@@ -610,6 +620,8 @@ const updateTeacherGuide = useCallback(async (level, grade, newTeacherId) => {
     updateMonthlyPayment,
     fetchTeacherGuide,
     updateTeacherGuide,
+    teacherCompleteInfo,
+    fetchTeacherCompleteInfo
   };
 
   return (
