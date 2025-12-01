@@ -18,6 +18,7 @@ export async function getAllStudentTuitions() {
         scholarship,
         school_levelid,
         discountid,
+        tuitionid,
         students(
           studentid,
           first_name,
@@ -43,7 +44,8 @@ export async function getAllStudentTuitions() {
           discountid,
           type,
           percent
-        )
+        ),
+        tuitions(*)
       `)
       .gte('tuition_date', `${currentYear}-01-01`)
       .lte('tuition_date', `${currentYear}-12-31`)
@@ -73,7 +75,9 @@ export async function getAllStudentTuitions() {
         tuition_date: tuition.tuition_date,
         scholarship: tuition.scholarship,
         school_level: tuition.school_levels,
-        discount: tuition.discount
+        discount: tuition.discount,
+        tuitionid: tuition.tuitionid,
+        tuition: tuition.tuitions
       });
     });
 
@@ -88,7 +92,6 @@ export async function getAllStudentTuitions() {
     throw new Error("No se pudieron obtener los estudiantes activos del año actual");
   }
 }
-
 
 //obtener todos los estudiantes que no tienen deudas segun studenttuitionid
 export async function getAllDebtorStudentTuitions() {
@@ -116,6 +119,7 @@ export async function getAllDebtorStudentTuitions() {
         scholarship,
         school_levelid,
         discountid,
+        tuitionid,
         students(
           studentid,
           first_name,
@@ -141,7 +145,8 @@ export async function getAllDebtorStudentTuitions() {
           discountid,
           type,
           percent
-        )
+        ),
+        tuitions(*)
       `)
       .gte('tuition_date', `${currentYear}-01-01`)
       .lte('tuition_date', `${currentYear}-12-31`)
@@ -171,7 +176,9 @@ export async function getAllDebtorStudentTuitions() {
         tuition_date: tuition.tuition_date,
         scholarship: tuition.scholarship,
         school_level: tuition.school_levels,
-        discount: tuition.discount
+        discount: tuition.discount,
+        tuitionid: tuition.tuitionid,
+        tuition: tuition.tuitions
       });
     });
 
