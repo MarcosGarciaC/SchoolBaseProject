@@ -722,7 +722,7 @@ const addPayment = useCallback(async (paymentData) => {
 
     return response.data;
   } catch (error) {
-    console.error('Error adding payment:', error);
+    console.error('Duplicidad en pago:');
     throw error;
   }
 }, [url, fetchPayments, fetchDebtors, fetchActiveStudents, fetchMonthlyPayments]);
