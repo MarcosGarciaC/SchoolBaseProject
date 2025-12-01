@@ -562,7 +562,7 @@ const PaymentPage = () => {
                 + Agregar Deudor
               </button>
             </div>
-          </div>
+          </div> 
         </div>
 
         {/* CONTENEDOR RESPONSIVE PARA LA TABLA DE DEUDORES */}
