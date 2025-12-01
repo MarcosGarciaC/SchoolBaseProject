@@ -1,5 +1,5 @@
 import { Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom'
-import { useEffect, useContext } from 'react'
+import { useEffect, useContext, useState } from 'react'
 import './App.css'
 
 // Components
@@ -18,10 +18,17 @@ function App() {
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated, loading } = useContext(AuthContext);
-
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   
+  // Cerrar sidebar al cambiar de ruta en móviles
   useEffect(() => {
-    // Solo redirigir si el usuario está autenticado pero no tiene clase seleccionada
+    if (window.innerWidth <= 768) {
+      setSidebarOpen(false);
+    }
+  }, [location.pathname]);
+  
+  // Efecto para manejar redirecciones
+  useEffect(() => {
     if (isAuthenticated) {
       const selectedClass = sessionStorage.getItem('selectedClass');
       if (!selectedClass && location.pathname !== '/select-class') {
@@ -34,6 +41,10 @@ function App() {
   const isClassSelection = location.pathname === '/select-class';
   const isLoginPage = location.pathname === '/login';
   
+  // Función para alternar sidebar
+  const toggleSidebar = () => {
+    setSidebarOpen(!sidebarOpen);
+  };
 
   // Si está cargando, mostrar loading
   if (loading) {
@@ -46,10 +57,28 @@ function App() {
 
   return (
     <div className="app">
-      {/* Mostrar Sidebar y Header solo si está autenticado y NO está en login/select-class */}
-      {isAuthenticated && !isClassSelection && !isLoginPage && <Sidebar />}
+      {/* Overlay para móviles cuando el sidebar está abierto */}
+      {sidebarOpen && (
+        <div 
+          className="sidebar-overlay"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+      
+      {/* Sidebar - oculto en móviles cuando no está abierto */}
+      {isAuthenticated && !isClassSelection && !isLoginPage && (
+        <Sidebar 
+          isOpen={sidebarOpen} 
+          onClose={() => setSidebarOpen(false)} 
+        />
+      )}
+      
       <div className="main-area">
-        {isAuthenticated && !isClassSelection && !isLoginPage && <Header />}
+        {/* Header con botón de menú para móviles */}
+        {isAuthenticated && !isClassSelection && !isLoginPage && (
+          <Header onMenuClick={toggleSidebar} />
+        )}
+        
         <div className="content">
           <Routes>
             {/* Ruta de login - redirige al dashboard si ya está autenticado */}

@@ -11,6 +11,33 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  z-index: 1000;
+  transition: transform 0.3s ease;
+}
+
+/* Botón de cerrar para móviles */
+.sidebar-close {
+  display: none;
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  padding: 5px;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+  z-index: 1001;
+}
+
+.sidebar-close:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-close svg {
+  width: 20px;
+  height: 20px;
 }
 
 .sidebar-box__items {
@@ -42,6 +69,21 @@
   margin: 6px 0;
 }
 
+.logo-item {
+  margin-bottom: 20px;
+}
+
+.sidebar-logo {
+  width: 100%;
+  height: 76px;
+  overflow: hidden;
+}
+
+.sidebar-logo svg {
+  width: 100%;
+  height: 100%;
+}
+
 .sidebar-box__link {
   text-decoration: none;
   color: white;
@@ -56,13 +98,20 @@
   box-sizing: border-box;
   padding: 9px 18px;
   width: 100%;
-  text-align: left; 
+  text-align: left;
+  border-radius: 7px;
+  transition: all 0.2s;
+}
+
+.sidebar-box__link:hover {
+  background-color: rgba(255, 255, 255, 0.1);
 }
 
 .sidebar-box__link.active {
   background-color: white;
   border-radius: 7px;
   color: #3E7A7A;
+  font-weight: 500;
 }
 
 .sidebar-box__logout-button {
@@ -82,4 +131,213 @@
   cursor: pointer;
   width: 100%;
   height: 35px;
+  transition: all 0.2s;
+}
+
+.sidebar-box__logout-button:hover {
+  background-color: #f0f0f0;
+  transform: translateY(-1px);
+}
+
+/* ============================ */
+/* MEDIA QUERIES RESPONSIVE */
+/* ============================ */
+
+/* Tablet (768px - 1024px) */
+@media (max-width: 1024px) {
+  .sidebar-box {
+    width: 190px;
+    left: 10px;
+    top: 10px;
+    bottom: 10px;
+  }
+  
+  .sidebar-box__items {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+  
+  .sidebar-logo {
+    height: 70px;
+  }
+  
+  .sidebar-box__link {
+    padding: 8px 15px;
+    font-size: 13px;
+    gap: 12px;
+  }
+  
+  .sidebar-box__logout-button {
+    padding: 8px 15px;
+    font-size: 13px;
+    height: 32px;
+  }
+}
+
+/* Móviles grandes (576px - 768px) */
+@media (max-width: 768px) {
+  .sidebar-box {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 250px;
+    border-radius: 0;
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .sidebar-box.open {
+    transform: translateX(0);
+  }
+  
+  .sidebar-close {
+    display: block;
+  }
+  
+  .sidebar-box__items {
+    padding: 60px 20px 20px;
+  }
+  
+  .logo-item {
+    margin-bottom: 30px;
+  }
+  
+  .sidebar-logo {
+    height: 70px;
+  }
+  
+  .sidebar-box__item {
+    margin: 8px 0;
+  }
+  
+  .sidebar-box__link {
+    padding: 12px 18px;
+    font-size: 15px;
+    gap: 15px;
+  }
+  
+  .sidebar-box__link svg {
+    width: 18px;
+    height: 18px;
+  }
+  
+  .sidebar-box__logout-button {
+    padding: 12px 18px;
+    font-size: 15px;
+    height: 40px;
+    margin-bottom: 20px;
+  }
+  
+  .sidebar-box__logout-button svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* Móviles pequeños (hasta 576px) */
+@media (max-width: 576px) {
+  .sidebar-box {
+    width: 85%;
+    max-width: 250px;
+  }
+  
+  .sidebar-box__items {
+    padding: 50px 15px 15px;
+  }
+  
+  .logo-item {
+    margin-bottom: 25px;
+  }
+  
+  .sidebar-logo {
+    height: 60px;
+  }
+  
+  .sidebar-box__link {
+    padding: 10px 15px;
+    font-size: 14px;
+    gap: 12px;
+  }
+  
+  .sidebar-box__link svg {
+    width: 16px;
+    height: 16px;
+  }
+  
+  .sidebar-box__logout-button {
+    padding: 10px 15px;
+    font-size: 14px;
+    height: 36px;
+  }
+}
+
+/* Pantallas muy grandes (más de 1440px) */
+@media (min-width: 1440px) {
+  .sidebar-box {
+    width: 230px;
+    left: 20px;
+    top: 20px;
+    bottom: 20px;
+  }
+  
+  .sidebar-box__items {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  
+  .sidebar-logo {
+    height: 80px;
+  }
+  
+  .sidebar-box__link {
+    padding: 12px 20px;
+    font-size: 15px;
+    gap: 16px;
+  }
+  
+  .sidebar-box__link svg {
+    width: 18px;
+    height: 18px;
+  }
+  
+  .sidebar-box__logout-button {
+    padding: 12px 20px;
+    font-size: 15px;
+    height: 38px;
+    margin-bottom: 20px;
+  }
+}
+
+/* Orientación landscape en móviles */
+@media (max-height: 500px) and (orientation: landscape) {
+  .sidebar-box {
+    top: 5px;
+    bottom: 5px;
+    overflow-y: auto;
+  }
+  
+  .sidebar-box__items {
+    padding: 40px 15px 10px;
+  }
+  
+  .logo-item {
+    margin-bottom: 10px;
+  }
+  
+  .sidebar-logo {
+    height: 50px;
+  }
+  
+  .sidebar-box__item {
+    margin: 4px 0;
+  }
+  
+  .sidebar-box__link {
+    padding: 6px 12px;
+  }
+  
+  .sidebar-box__logout-button {
+    margin-top: 10px;
+  }
 }

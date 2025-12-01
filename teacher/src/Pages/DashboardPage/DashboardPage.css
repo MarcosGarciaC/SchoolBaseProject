@@ -1,7 +1,7 @@
 /* DashboardPage.css - Versión Mejorada */
 
 .dashboard-box {
-  padding: 30px;
+  padding: 5px;
 }
 
 .page-title {
@@ -506,7 +506,7 @@
   margin-top: 40px;
   background-color: #fff;
   border-radius: 16px;
-  padding: 25px;
+  padding: 15px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 }
 
@@ -1157,4 +1157,134 @@
 .partial-tooltip:hover .partial-tooltip-text {
   visibility: visible;
   opacity: 1;
+}
+
+
+/* ==================== TABLA RESPONSIVE ==================== */
+.table-responsive {
+  overflow-x: auto;
+  border-radius: 12px;
+  margin-top: 10px;
+  -webkit-overflow-scrolling: touch; /* Scroll suave en iOS */
+}
+
+.attendance-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  background: white;
+}
+
+/* Estilos para móviles: convertir tabla en tarjetas */
+@media (max-width: 768px) {
+  .attendance-table,
+  .attendance-table thead,
+  .attendance-table tbody,
+  .attendance-table th,
+  .attendance-table td,
+  .attendance-table tr {
+    display: block;
+    border: none;
+  }
+
+  .attendance-table thead tr {
+    position: absolute;
+    top: -9999px;
+    left: -9999px;
+  }
+
+  .attendance-table tr {
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 0px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+
+  .attendance-table td {
+    border: none; 
+    position: relative;
+    padding-left: 30% !important;
+    text-align: right;
+    font-size: 13.5px;
+  }
+
+  .attendance-table td::before {
+    content: attr(data-label) ": ";
+    position: absolute;
+    left: 16px;
+    width: 45%;
+    font-weight: 600;
+    color: #444;
+    text-align: left;
+  }
+
+  .attendance-table td[data-label="Última fecha"] {
+  display: none;
+}
+  .attendance-table td[data-label="No"]::before {
+    font-weight: bold;
+    color: #000000;
+  }
+
+  .attendance-table td[data-label="Asistencia"] {
+    padding-left: 16px !important;
+    text-align: left;
+  }
+
+  .attendance-table td[data-label="Asistencia"]::before {
+    display: block;
+    margin-bottom: 8px;
+    width: auto;
+    position: static;
+  }
+
+  /* Botón de asistencia más grande en móvil */
+  .status-button {
+    width: 100%;
+    padding: 10px 16px !important;
+    font-size: 14px;
+    margin-top: 8px;
+  }
+
+  /* Nombre del estudiante más destacado */
+  .student-name {
+    font-size: 16px !important;
+    font-weight: 600;
+    color: #1e293b;
+    padding-left: 16px !important;
+  }
+
+  .student-name::before {
+    font-size: 14px;
+    color: #64748b;
+  }
+}
+
+/* Scroll horizontal bonito en tablets */
+.table-responsive::-webkit-scrollbar {
+  height: 8px;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+  background: #c0c0c0;
+  border-radius: 10px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Mensaje cuando no hay resultados */
+.no-results {
+  text-align: center;
+  padding: 40px 20px;
+  color: #64748b;
+  font-size: 15px;
 }

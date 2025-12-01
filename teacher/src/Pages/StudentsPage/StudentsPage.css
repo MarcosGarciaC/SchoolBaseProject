@@ -1,6 +1,7 @@
-.student-table__box{
-    padding: 30px;
+.student-table__box {
+  padding: 0px;
 }
+
 .page-title__students {
   font-size: 22px;
   font-weight: 600;
@@ -8,12 +9,10 @@
   margin-bottom: 25px;
 }
 
-/* === SECCIÓN DE TABLA DE ASISTENCIAS === */
 .attendance-section {
-  margin-top: 40px;
   background-color: #fff;
   border-radius: 16px;
-  padding: 25px;
+  padding: 20px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 }
 
@@ -22,6 +21,8 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .attendance-header h3 {
@@ -30,173 +31,207 @@
   color: #333;
 }
 
-.attendance-tools {
-  display: flex;
-  gap: 15px;
-  align-items: center;
-}
-
-.search-wrapper_tb{
-  display: flex;
-  align-items: center;
+.search-wrapper_tb {
   background-color: #F5F4F9;
   border-radius: 34px;
-  padding: 8px 12px;
+  padding: 8px 16px;
   gap: 8px;
+  display: flex;
+  align-items: center;
 }
 
 .search-box_tb {
   border: none;
   outline: none;
   background: transparent;
-  font-size: 13px;
+  font-size: 14px;
   color: #333;
-  width: 110px;
+  width: 140px;
 }
 
-/* Tabla */
-.attendance-table {
+/* Contenedor scroll horizontal */
+.table-responsive {
+  overflow-x: auto;
+  border-radius: 12px;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Tabla base */
+.students-table {
   width: 100%;
+  min-width: 800px;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 14px;
+  background: white;
   border: 0.1px solid #D1D1D1;
-  border-radius: 10px;
-  overflow: hidden;
+
 }
 
-.attendance-table thead {
+.students-table thead {
   background-color: #EDF9FD;
 }
 
-.attendance-table th{
-  padding: 12px 10px;
+.students-table th {
+  padding: 14px 12px;
   text-align: left;
-  border-bottom: 1px solid #eee;
-  color: black;
-  font-weight: 400;
+  color: #1e293b;
+  font-weight: 500;
+  font-size: 13.5px;
 }
 
-.attendance-table td {
-  padding: 12px 10px;
-  text-align: left;
-  border-bottom: 1px solid #eee;
-  color: #AAADAD;
-  font-weight: 400;
+.students-table td {
+  padding: 14px 12px;
+  color: #475569;
+  border-bottom: 1px solid #f1f5f9;
 }
 
-/* === ESTILOS DE SKELETON LOADING === */
+.student-name {
+  font-weight: 600;
+  color: #1e293b;
+  font-size: 15px;
+}
 
-/* Animación de skeleton */
-@keyframes skeleton-pulse {
-  0% {
-    background-color: #f0f0f0;
+.gender-badge {
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.gender-badge.male {
+  background: #dbeafe;
+  color: #3b82f6;
+}
+
+.gender-badge.female {
+  background: #fce7f3;
+  color: #ec4899;
+}
+
+.illnesses {
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* ====== MÓVIL: DISEÑO TIPO TARJETA MINIMALISTA ====== */
+@media (max-width: 768px) {
+  .students-table,
+  .students-table thead,
+  .students-table tbody,
+  .students-table th,
+  .students-table td,
+  .students-table tr {
+    display: block;
+    border: none;
   }
-  50% {
-    background-color: #e0e0e0;
+
+  .students-table thead tr {
+    position: absolute;
+    top: -9999px;
+    left: -9999px;
   }
-  100% {
-    background-color: #f0f0f0;
+
+  .students-table tr {
+    background: white;
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    transition: all 0.2s ease;
+  }
+
+  .students-table tr:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  }
+
+  .students-table td {
+    border: none;
+    padding: 6px 0 !important;
+    text-align: left !important;
+  }
+
+  .students-table td::before {
+    display: none !important;
+  }
+
+  /* Número grande arriba */
+  td[data-label="No"] {
+    font-size: 20px !important;
+    font-weight: 700;
+    color: #3b82f6;
+    padding-bottom: 6px !important;
+  }
+
+  /* Nombre del estudiante */
+  .student-name {
+    font-size: 18px !important;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 4px 0 10px;
+  }
+
+  /* Grado y nivel juntos */
+  td[data-label="Grado"],
+  td[data-label="Nivel"] {
+    display: inline-block;
+    font-size: 14.5px;
+    color: #64748b;
+    margin-right: 12px;
+  }
+
+  td[data-label="Nivel"] {
+    color: #94a3b8;
+  }
+
+  /* Género con badge */
+  td[data-label="Género"] {
+    margin-top: 8px;
+  }
+
+  /* Otros datos */
+  td[data-label="Nacimiento"],
+  td[data-label="Teléfono"],
+  td[data-label="Código MINED"],
+  td[data-label="Matrícula"] {
+    font-size: 14px;
+    color: #475569;
+  }
+
+  td[data-label="Enfermedades"] {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #e2e8f0;
+    font-size: 13.5px;
+    color: #dc2626;
+    font-weight: 500;
+  }
+
+  /* Ocultar teléfono si no hay (opcional) */
+  td[data-label="Teléfono"]:empty,
+  td[data-label="Teléfono"]:has(span:empty) {
+    display: none;
   }
 }
 
-.skeleton-base {
-  animation: skeleton-pulse 1.5s ease-in-out infinite;
-  border-radius: 4px;
+/* Scroll bonito */
+.table-responsive::-webkit-scrollbar {
+  height: 8px;
 }
-
-/* Skeleton para tabla de estudiantes */
-.table-skeleton {
-  background-color: #fff;
-  border-radius: 16px;
-}
-
-.skeleton-table-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 25px;
-}
-
-.skeleton-line {
-  animation: skeleton-pulse 1.5s ease-in-out infinite;
-  border-radius: 4px;
-}
-
-.skeleton-line.large {
-  width: 180px;
-  height: 24px;
-}
-
-.skeleton-tools {
-  display: flex;
-  gap: 15px;
-  align-items: center;
-}
-
-.skeleton-search {
-  width: 140px;
-  height: 36px;
-  animation: skeleton-pulse 1.5s ease-in-out infinite;
-  border-radius: 34px;
-}
-
-.skeleton-table {
-  width: 100%;
-  border: 0.1px solid #D1D1D1;
+.table-responsive::-webkit-scrollbar-track {
+  background: #f1f1f1;
   border-radius: 10px;
-  overflow: hidden;
-  background-color: #fff;
+}
+.table-responsive::-webkit-scrollbar-thumb {
+  background: #c0c0c0;
+  border-radius: 10px;
 }
 
-.skeleton-row {
-  display: flex;
-  gap: 10px;
-  padding: 12px 10px;
-  align-items: center;
-  border-bottom: 1px solid #eee;
-}
-
-.skeleton-row:last-child {
-  border-bottom: none;
-}
-
-.skeleton-cell {
-  animation: skeleton-pulse 1.5s ease-in-out infinite;
-  border-radius: 6px;
-  height: 20px;
-}
-
-.skeleton-cell.small {
-  flex: 0.5;
-}
-
-.skeleton-cell.medium {
-  flex: 1;
-}
-
-.skeleton-cell.large {
-  flex: 2;
-}
-
-/* Ajustes específicos para las columnas de la tabla de estudiantes */
-.skeleton-row .skeleton-cell:nth-child(1) { flex: 0.3; } /* No */
-.skeleton-row .skeleton-cell:nth-child(2) { flex: 1.2; } /* Estudiante */
-.skeleton-row .skeleton-cell:nth-child(3) { flex: 0.5; } /* Grado */
-.skeleton-row .skeleton-cell:nth-child(4) { flex: 0.5; } /* Nivel */
-.skeleton-row .skeleton-cell:nth-child(5) { flex: 0.5; } /* Género */
-.skeleton-row .skeleton-cell:nth-child(6) { flex: 0.8; } /* Fecha de Nacimiento */
-.skeleton-row .skeleton-cell:nth-child(7) { flex: 0.8; } /* Teléfono */
-.skeleton-row .skeleton-cell:nth-child(8) { flex: 0.8; } /* Enfermedades */
-.skeleton-row .skeleton-cell:nth-child(9) { flex: 0.6; } /* Código MINED */
-.skeleton-row .skeleton-cell:nth-child(10) { flex: 0.8; } /* Fecha de Matrícula */
-
-/* Header del skeleton table */
-.skeleton-table::before {
-  content: '';
-  display: block;
-  height: 48px;
-  background-color: #EDF9FD;
-  animation: skeleton-pulse 1.5s ease-in-out infinite;
-  border-bottom: 1px solid #eee;
+/* Sin resultados */
+.no-results {
+  text-align: center;
+  padding: 50px 20px;
+  color: #94a3b8;
+  font-size: 16px;
 }

@@ -1,25 +1,21 @@
-.assignments-box {
-  padding: 30px;
-}
+/* AssignmentPage.css - Versión Minimalista & Responsive */
 
-.assignments{
-  display: flex;
-  gap: 20px;
+.assignments-box {
+  padding: 0px;
 }
 
 .assignments-title {
   font-size: 22px;
-  font-weight: 600;
   color: #333;
   margin-bottom: 25px;
 }
 
 .assignments-section {
-  background-color: #fff;
+  background: white;
   border-radius: 16px;
-  padding: 25px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-  width: 80%;
+  padding: 24px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  margin-bottom: 30px;
 }
 
 .assignments-header {
@@ -27,18 +23,39 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .assignments-header h3 {
   font-size: 18px;
   font-weight: 600;
-  color: #333;
+  color: #1e293b;
 }
 
 .assignments-tools {
   display: flex;
-  gap: 15px;
+  gap: 12px;
   align-items: center;
+}
+
+.search-wrapper_asg {
+  background: #f5f4f9;
+  border-radius: 30px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 160px;
+}
+
+.search-box_asg {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #333;
+  width: 100%;
 }
 
 .add-btn {
@@ -53,309 +70,321 @@
   display: flex; 
   justify-content: center;
   align-items: center;
-  padding-left: 3px;
-  padding-right: 3px;
-  padding-top: 3px;
+  padding-left: 5px;
+  padding-right: 7px;
+  padding-top: 5px;
+  padding-bottom: 5px;
 }
 
 .add-btn:hover {
-  background-color: #007bff;
-  color: white;
+  background: #0056b3;
+  transform: translateY(-1px);
 }
 
-.add-icon {
-  font-size: 18px;
-  font-weight: bold;
+/* Contenedor responsive */
+.table-responsive {
+  overflow-x: auto;
+  border-radius: 12px;
+  -webkit-overflow-scrolling: touch;
 }
 
-.search-wrapper_asg {
-  display: flex;
-  align-items: center;
-  background-color: #F5F4F9;
-  border-radius: 34px;
-  padding: 8px 12px;
-  gap: 8px;
-}
-
-.search-box_asg {
-  border: none;
-  outline: none;
-  background: transparent;
-  font-size: 13px;
-  color: #333;
-  width: 110px;
-}
-
-/* Tabla */
+/* Tabla base */
 .assignments-table {
   width: 100%;
+  min-width: 250px;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 14px;
-  border: 0.1px solid #D1D1D1;
-  border-radius: 10px;
-  overflow: hidden;
+  background: white;
+    border: 0.1px solid #D1D1D1;
+
 }
 
 .assignments-table thead {
-  background-color: #EDF9FD;
+  background: #edf9fd;
 }
 
 .assignments-table th {
-  padding: 12px 10px;
+  padding: 14px 12px;
   text-align: left;
-  border-bottom: 1px solid #eee;
-  color: black;
+  color: #1e293b;
   font-weight: 500;
+  font-size: 13.5px;
 }
 
 .assignments-table td {
-  padding: 12px 10px;
-  text-align: left;
-  border-bottom: 1px solid #eee;
-  color: #666;
-  font-weight: 400;
-}
-.report-boxa{
-  width: 500px;
-}
-.report-carda{
-  border-radius: 16px;
-  padding: 13px;
-  width: 300px;
-  height: auto;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-  position: relative;
-}
-.report-optionsa{
-  padding: 10px;
-  gap: 10px;
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.report-option__carda{
-  background-color: #C3EBFA;
-  height: 88px;
-  width: 100%;
-  border-radius: 25px;
-  align-items: center;
-  display: flex;
+  padding: 14px 12px;
+  color: #475569;
+  border-bottom: 1px solid #f1f5f9;
 }
 
-.Reporta{
-  padding-left: 10px;
+.assignment-title {
+  font-weight: 600;
+  color: #1e293b;
+  font-size: 15px;
 }
 
-
-
-/* Fila nueva editable */
-.new-row {
-  background-color: #f9fbff;
-  transition: background-color 0.3s ease;
+.description-text {
+  color: #64748b;
+  font-size: 13.5px;
 }
 
-.input-cell {
-  border: 1px solid #ccc;
+.partial-badge {
+  padding: 4px 10px;
+  background: #dbeafe;
+  color: #3b82f6;
   border-radius: 8px;
-  padding: 6px 8px;
-  width: 100%;
-  font-size: 13px;
-  outline: none;
+  font-size: 12px;
+  font-weight: 600;
 }
 
-.input-cell:focus {
-  border-color: #007bff;
-  background-color: #fff;
+.checkbox-id {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
 }
 
-/* Botones de acción */
 .actions {
   display: flex;
-  gap: 10px;
+  gap: 12px;
 }
 
 .actions button {
-  border: none;
   background: none;
+  border: none;
+  padding: 8px;
+  border-radius: 10px;
   cursor: pointer;
-  font-size: 16px;
-  color: #777;
-  transition: color 0.2s ease;
+  transition: all 0.2s;
 }
 
-.actions button:hover {
-  color: #333;
-}
+.edit-btn { color: #4b8bff; }
+.edit-btn:hover { background: #dbeafe; }
 
-.edit-btn {
-  color: #4B8BFF;
-}
+.delete-btn { color: #ff5a5a; }
+.delete-btn:hover { background: #fee2e2; }
 
-.delete-btn {
-  color: #FF5A5A;
-}
+.save-btn { color: #10b981; }
+.save-btn:hover { background: #d1fae5; }
 
-.checkbox-id{
-  width: 15px;
-  height: 15px;
-}
+.cancel-btn { color: #ef4444; }
+.cancel-btn:hover { background: #fee2e2; }
 
-/* === ESTILOS DE SKELETON LOADING === */
-
-/* Animación de skeleton */
-@keyframes skeleton-pulse {
-  0% {
-    background-color: #f0f0f0;
-  }
-  50% {
-    background-color: #e0e0e0;
-  }
-  100% {
-    background-color: #f0f0f0;
-  }
-}
-
-.skeleton-base {
-  animation: skeleton-pulse 1.5s ease-in-out infinite;
-  border-radius: 4px;
-}
-
-/* Skeleton para tabla de asignaciones */
-.table-skeleton {
-  background-color: #fff;
-  border-radius: 16px;
-}
-
-.skeleton-table-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 25px;
-}
-
-.skeleton-line {
-  animation: skeleton-pulse 1.5s ease-in-out infinite;
-  border-radius: 4px;
-}
-
-.skeleton-line.large {
-  width: 180px;
-  height: 24px;
-}
-
-.skeleton-tools {
-  display: flex;
-  gap: 15px;
-  align-items: center;
-}
-
-.skeleton-search {
-  width: 140px;
-  height: 36px;
-  animation: skeleton-pulse 1.5s ease-in-out infinite;
-  border-radius: 34px;
-}
-
-.skeleton-button {
-  width: 36px;
-  height: 36px;
-  animation: skeleton-pulse 1.5s ease-in-out infinite;
-  border-radius: 10px;
-}
-
-.skeleton-table {
+.input-cell, .select-cell {
+  padding: 8px 10px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
   width: 100%;
-  border: 0.1px solid #D1D1D1;
-  border-radius: 10px;
-  overflow: hidden;
-  background-color: #fff;
 }
 
-.skeleton-row {
-  display: flex;
-  gap: 10px;
-  padding: 12px 10px;
-  align-items: center;
-  border-bottom: 1px solid #eee;
+.input-cell:focus, .select-cell:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
 }
 
-.skeleton-row:last-child {
-  border-bottom: none;
+.new-row {
+  background: #f0f9ff !important;
 }
 
-.skeleton-cell {
-  animation: skeleton-pulse 1.5s ease-in-out infinite;
-  border-radius: 6px;
-  height: 20px;
+/* ====== MÓVIL: TARJETAS MINIMALISTAS ====== */
+@media (max-width: 768px) {
+  .assignments-section {
+    padding: 18px;
+  }
+
+  .assignments-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .assignments-tools {
+    justify-content: space-between;
+  }
+
+  .search-wrapper_asg {
+    flex: 1;
+  }
+
+  .assignments-table,
+  .assignments-table thead,
+  .assignments-table tbody,
+  .assignments-table th,
+  .assignments-table td,
+  .assignments-table tr {
+    display: block;
+  }
+
+  .assignments-table thead {
+    position: absolute;
+    top: -9999px;
+    left: -9999px;
+  }
+
+  .assignments-table tr {
+    background: white;
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 16px;
+    border: 1.5px solid #e2e8f0;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    transition: all 0.25s ease;
+  }
+
+  .assignments-table tr:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+  }
+
+  .assignments-table td {
+    border: none;
+    padding: 7px 0 !important;
+    text-align: left !important;
+  }
+
+  .assignments-table td::before {
+    display: none !important;
+  }
+
+  td[data-label="No"] {
+    font-size: 20px;
+    font-weight: 700;
+    color: #3b82f6;
+  }
+
+  td[data-label="Título"] {
+    font-size: 18px !important;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 8px 0 12px;
+  }
+
+  td[data-label="Descripción"] {
+    font-size: 14.5px;
+    color: #64748b;
+    margin-bottom: 12px;
+  }
+
+  td[data-label="Nota"],
+  td[data-label="Parcial"],
+  td[data-label="Fecha"] {
+    font-size: 14.5px;
+    color: #475569;
+  }
+
+  td[data-label="Acciones"] {
+    margin-top: 16px;
+    padding-top: 16px !important;
+    border-top: 1.5px dashed #e2e8f0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+  }
+
+  .actions button {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+  }
+
+  .no-assignments {
+    text-align: center;
+    padding: 50px 20px;
+    color: #94a3b8;
+    font-size: 16px;
+  }
 }
 
-.skeleton-cell.small {
-  flex: 0.5;
+
+/* Estilos para manejo de errores */
+.error-row {
+  background-color: #fff8f8 !important;
 }
 
-.skeleton-cell.medium {
-  flex: 1;
+.error-input {
+  border-color: #dc3545 !important;
+  background-color: #fff8f8;
 }
 
-.skeleton-cell.large {
-  flex: 2;
+.error-input:focus {
+  border-color: #dc3545 !important;
+  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
 }
 
-.skeleton-cell.actions {
-  flex: 0.8;
-  height: 30px;
-}
-
-/* Ajustes específicos para las columnas de la tabla de asignaciones */
-.skeleton-row .skeleton-cell:nth-child(1) { flex: 0.3; } /* Seleccionar */
-.skeleton-row .skeleton-cell:nth-child(2) { flex: 0.3; } /* No */
-.skeleton-row .skeleton-cell:nth-child(3) { flex: 1.2; } /* Asignación */
-.skeleton-row .skeleton-cell:nth-child(4) { flex: 0.8; } /* Clase */
-.skeleton-row .skeleton-cell:nth-child(5) { flex: 0.8; } /* Tipo */
-.skeleton-row .skeleton-cell:nth-child(6) { flex: 0.6; } /* Nota Máxima */
-.skeleton-row .skeleton-cell:nth-child(7) { flex: 0.6; } /* Parcial */
-.skeleton-row .skeleton-cell:nth-child(8) { flex: 0.8; } /* Fecha Entrega */
-.skeleton-row .skeleton-cell:nth-child(9) { flex: 0.6; } /* Acciones */
-
-/* Header del skeleton table */
-.skeleton-table::before {
-  content: '';
+.assignment-error-message {
+  color: #dc3545;
+  font-size: 11px;
+  margin-top: 4px;
+  font-style: italic;
+  text-align: left;
   display: block;
-  height: 48px;
-  background-color: #EDF9FD;
-  animation: skeleton-pulse 1.5s ease-in-out infinite;
-  border-bottom: 1px solid #eee;
 }
 
-/* Skeleton para reportes */
-.report-skeleton {
-  border-radius: 16px;
-  padding: 13px;
-  width: 500px;
-  height: 150px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-  animation: skeleton-pulse 1.5s ease-in-out infinite;
+.server-error-message {
+  color: #dc3545;
+  font-size: 12px;
+  margin-top: 5px;
+  padding: 4px 8px;
+  background-color: #fff8f8;
+  border-radius: 4px;
+  border-left: 3px solid #dc3545;
 }
 
-.report-options-skeleton {
-  padding: 10px;
-  gap: 10px;
-  align-items: center;
-  display: flex;
-  justify-content: space-between;
-  margin-top: 15px;
+.input-with-error {
+  position: relative;
 }
 
-.report-option-skeleton {
-  background-color: rgba(255, 255, 255, 0.3);
-  height: 88px;
+/* Mejoras para los inputs */
+.input-cell {
   width: 100%;
-  border-radius: 25px;
-  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  padding: 6px 8px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  font-size: 14px;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 }
 
-.grades-box {
-  margin-top: 30px;
+.input-cell:focus {
+  outline: none;
+  border-color: #80bdff;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.input-cell[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.input-cell[type="number"]::-webkit-outer-spin-button,
+.input-cell[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.select-cell {
+  cursor: pointer;
+}
+
+/* Estilo para fila seleccionada */
+.selected-row {
+  background-color: #e8f4fd !important;
+}
+
+/* Estilo para nueva fila */
+.new-row {
+  background-color: #f8fff8 !important;
+}
+
+/* Mejoras para la tabla responsiva */
+@media (max-width: 768px) {
+  .assignment-error-message {
+    font-size: 10px;
+    margin-top: 2px;
+  }
+  
+  .server-error-message {
+    font-size: 11px;
+    margin-top: 3px;
+    padding: 3px 6px;
+  }
 }

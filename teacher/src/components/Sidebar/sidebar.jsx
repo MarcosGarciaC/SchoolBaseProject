@@ -6,23 +6,27 @@ import ListIcon from '../../../../teacher/src/assets/ListIcon'
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext.jsx'
 
-const sidebar = () => {
-
+const Sidebar = ({ isOpen, onClose }) => {
   const [activeLink, setActiveLink] = useState('home')
-  const handleLinkClick = (linkName) => (
-    setActiveLink(linkName)
-  );
   const navigate = useNavigate();
   const { logout } = useContext(AuthContext);
 
+  const handleLinkClick = (linkName) => {
+    setActiveLink(linkName);
+    // Cerrar sidebar en móviles después de hacer clic
+    if (window.innerWidth <= 768) {
+      onClose();
+    }
+  };
+
   const handleLogout = () => {
     try {
-      // call context logout to clear user state
       if (logout) logout();
     } catch (e) {
       console.warn('logout failed:', e);
     }
-    // clear teacher-specific keys in both storages for safety
+    
+    // Limpiar almacenamiento
     sessionStorage.removeItem('teacherID');
     sessionStorage.removeItem('isLoggedIn');
     sessionStorage.removeItem('selectedClass');
@@ -33,14 +37,22 @@ const sidebar = () => {
     localStorage.removeItem('selectedClassName');
     localStorage.removeItem('schoolLevelID');
     localStorage.removeItem('authToken');
-    // navigate to login
+    
     navigate('/login');
   }
+
   return (
-    <aside className='sidebar-box'>
+    <aside className={`sidebar-box ${isOpen ? 'open' : ''}`}>
+      {/* Botón de cerrar para móviles */}
+      <button className="sidebar-close" onClick={onClose}>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/>
+        </svg>
+      </button>
+      
       <div className="sidebar-box__items">
         <ul className="sidebar-box__list">
-          <li className="sidebar-box__item">
+        <li className="sidebar-box__item">
             <svg width="175" height="76px" viewBox="0 0 270 20" fill="#3E7A7A" xmlns="http://www.w3.org/2000/svg">
               <rect x="5" y="-4" width="48px" height="48px" rx="15" fill="white" />
               <g id="Logo">
@@ -75,19 +87,19 @@ const sidebar = () => {
           </li>
           <li className="sidebar-box__item">
             <Link to='/' onClick={() => handleLinkClick('home')} className={`sidebar-box__link ${activeLink=='home'?'active':''}`}>
-              <HomeIcon width={15} height={15}/>
+              <HomeIcon width={18} height={18}/>
               <span>Página Principal</span>
             </Link>
           </li>
           <li className="sidebar-box__item">
             <Link to='/students' onClick={()=> handleLinkClick('students')} className={`sidebar-box__link ${activeLink=='students'?'active':''}`}>
-              <MortarBoard width={15} height={15} />
+              <MortarBoard width={18} height={18} />
               <span>Estudiantes</span>
             </Link>
           </li>
           <li className="sidebar-box__item">
             <Link to='/assignments' onClick={()=> handleLinkClick('assignments')} className={`sidebar-box__link ${activeLink=='assignments'?'active':''}`}>
-              <ListIcon width={15} height={15} />
+              <ListIcon width={18} height={18} />
               <span>Asignaciones</span>
             </Link>
           </li>
@@ -95,7 +107,7 @@ const sidebar = () => {
 
         <button className="sidebar-box__logout-button" onClick={handleLogout}>
           <span>Cerrar Sesión</span>
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="26" fill="currentColor" className="bi bi-box-arrow-right" viewBox="0 0 16 16">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
             <path fillRule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0z" />
             <path fillRule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z" />
           </svg>
@@ -105,5 +117,4 @@ const sidebar = () => {
   )
 }
 
-
-export default sidebar
+export default Sidebar

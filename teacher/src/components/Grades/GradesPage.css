@@ -1,3 +1,4 @@
+/* Contenedor principal */
 .grades-section {
   margin-top: 40px;
   background-color: #fff;
@@ -5,25 +6,41 @@
   padding: 25px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.05);
   width: 100%;
+  overflow-x: auto; /* Permite scroll horizontal en móviles */
 }
 
+.no-assignment-message {
+  text-align: center;
+  color: #666;
+  font-size: 16px;
+  padding: 40px;
+  background-color: #f9f9f9;
+  border-radius: 10px;
+  border: 1px dashed #ddd;
+}
+
+/* Encabezado */
 .grades-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 15px;
 }
 
 .grades-header h3 {
   font-size: 18px;
   font-weight: 600;
   color: #333;
+  margin: 0;
 }
 
 .grades-tools {
   display: flex;
   gap: 15px;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .add-btn {
@@ -34,23 +51,18 @@
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
-  justify-items: center;
-  display: flex; 
+  display: flex;
   justify-content: center;
   align-items: center;
-  padding-left: 3px;
-  padding-right: 3px;
-  padding-top: 3px;
+  padding: 8px;
+  width: 40px;
+  height: 40px;
 }
 
 .add-btn:hover {
   background-color: #007bff;
   color: white;
-}
-
-.add-icon {
-  font-size: 18px;
-  font-weight: bold;
+  transform: scale(1.05);
 }
 
 .search-wrapper_asg {
@@ -60,6 +72,7 @@
   border-radius: 34px;
   padding: 8px 12px;
   gap: 8px;
+  min-width: 150px;
 }
 
 .search-box_asg {
@@ -68,10 +81,16 @@
   background: transparent;
   font-size: 13px;
   color: #333;
-  width: 110px;
+  width: 100%;
+  min-width: 100px;
 }
 
 /* Tabla */
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch; /* Scroll suave en iOS */
+}
+
 .grades-table {
   width: 100%;
   border-collapse: separate;
@@ -80,6 +99,7 @@
   border: 0.1px solid #D1D1D1;
   border-radius: 10px;
   overflow: hidden;
+  min-width: 600px; /* Ancho mínimo para evitar colapso en móviles */
 }
 
 .grades-table thead {
@@ -92,6 +112,11 @@
   border-bottom: 1px solid #eee;
   color: black;
   font-weight: 500;
+  white-space: nowrap;
+}
+
+.actions-header {
+  text-align: center;
 }
 
 .grades-table td {
@@ -100,6 +125,7 @@
   border-bottom: 1px solid #eee;
   color: #666;
   font-weight: 400;
+  vertical-align: middle;
 }
 
 /* Fila nueva editable */
@@ -108,43 +134,358 @@
   transition: background-color 0.3s ease;
 }
 
+/* Inputs */
 .input-cell {
   border: 1px solid #ccc;
   border-radius: 8px;
-  padding: 6px 8px;
+  padding: 8px 10px;
   width: 100%;
   font-size: 13px;
   outline: none;
+  transition: border-color 0.2s ease;
+  box-sizing: border-box;
 }
 
 .input-cell:focus {
   border-color: #007bff;
   background-color: #fff;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.1);
+}
+
+.input-cell:disabled {
+  background-color: #e9ecef;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.input-cell.error {
+  border-color: #dc3545;
+  background-color: #fff8f8;
+}
+
+.input-cell.error:focus {
+  border-color: #dc3545;
+  box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.1);
+}
+
+textarea.input-cell {
+  min-height: 60px;
+  resize: vertical;
 }
 
 /* Botones de acción */
 .actions {
   display: flex;
-  gap: 10px;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
 }
 
 .actions button {
   border: none;
   background: none;
   cursor: pointer;
-  font-size: 16px;
+  font-size: 14px;
   color: #777;
-  transition: color 0.2s ease;
+  transition: all 0.2s ease;
+  padding: 6px 8px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
 }
 
 .actions button:hover {
-  color: #333;
+  background-color: #f5f5f5;
 }
 
 .edit-btn {
   color: #4B8BFF;
 }
 
+.edit-btn:hover {
+  background-color: rgba(75, 139, 255, 0.1);
+}
+
 .delete-btn {
   color: #FF5A5A;
+}
+
+.delete-btn:hover {
+  background-color: rgba(255, 90, 90, 0.1);
+}
+
+.save-btn, .cancel-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.save-btn {
+  background-color: #007bff;
+  color: white;
+  border-color: #007bff;
+}
+
+.save-btn:hover {
+  background-color: #0056b3;
+  border-color: #0056b3;
+}
+
+.cancel-btn {
+  background-color: #f8f9fa;
+  color: #6c757d;
+  border-color: #dee2e6;
+}
+
+.cancel-btn:hover {
+  background-color: #e2e6ea;
+  border-color: #dae0e5;
+}
+
+/* Mensajes de error */
+.error-message {
+  color: #dc3545;
+  font-size: 11px;
+  margin-top: 4px;
+  font-style: italic;
+  display: block;
+  text-align: left;
+}
+
+.input-with-error {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Texto de feedback */
+.feedback-text {
+  max-width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* Mensajes de estado */
+.no-grades {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+  background-color: #f9f9f9;
+  border-radius: 10px;
+  border: 1px dashed #ddd;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .grades-section {
+    padding: 20px;
+    margin-top: 30px;
+  }
+  
+  .grades-table {
+    font-size: 13px;
+  }
+  
+  .grades-table th,
+  .grades-table td {
+    padding: 10px 8px;
+  }
+}
+
+@media (max-width: 768px) {
+  .grades-section {
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 12px;
+  }
+  
+  .grades-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  
+  .grades-header h3 {
+    font-size: 16px;
+  }
+  
+  .grades-tools {
+    justify-content: space-between;
+  }
+  
+  .search-wrapper_asg {
+    flex: 1;
+    min-width: auto;
+  }
+  
+  .add-btn {
+    width: 36px;
+    height: 36px;
+  }
+  
+  .actions {
+    gap: 5px;
+  }
+  
+  .actions button {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 5px;
+  }
+  
+  .save-btn, .cancel-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  
+  .feedback-text {
+    max-width: 150px;
+  }
+}
+
+@media (max-width: 480px) {
+  .grades-section {
+    padding: 12px;
+    border-radius: 10px;
+  }
+  
+  .grades-header h3 {
+    font-size: 15px;
+  }
+  
+  .search-wrapper_asg {
+    padding: 6px 10px;
+  }
+  
+  .search-box_asg {
+    font-size: 12px;
+  }
+  
+  .grades-table {
+    min-width: 500px;
+  }
+  
+  .grades-table th,
+  .grades-table td {
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+  
+  .input-cell {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  
+  .actions {
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  .actions button {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+  }
+  
+  .save-btn, .cancel-btn {
+    padding: 5px 10px;
+    font-size: 11px;
+    width: 100%;
+  }
+  
+  .error-message {
+    font-size: 10px;
+  }
+}
+
+/* Para pantallas muy pequeñas (menos de 360px) */
+@media (max-width: 360px) {
+  .grades-tools {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .search-wrapper_asg {
+    margin-bottom: 10px;
+  }
+  
+  .add-btn {
+    align-self: flex-start;
+  }
+}
+
+/* Estilos para tablas en modo "card" en móviles */
+@media (max-width: 768px) {
+  .grades-table {
+    display: block;
+  }
+  
+  .grades-table thead {
+    display: none; /* Ocultar encabezado en móviles */
+  }
+  
+  .grades-table tbody,
+  .grades-table tr,
+  .grades-table td {
+    display: block;
+    width: 100%;
+  }
+  
+  .grades-table tr {
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 10px;
+    background-color: white;
+  }
+  
+  .grades-table td {
+    border: none;
+    padding: 8px 0;
+    position: relative;
+    padding-left: 45%;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+  }
+  
+  .grades-table td:before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    width: 40%;
+    padding-right: 10px;
+    font-weight: 600;
+    color: #333;
+    font-size: 13px;
+  }
+  
+  .actions {
+    justify-content: flex-start;
+    padding-left: 45%;
+  }
+  
+  .actions:before {
+    display: none;
+  }
+  
+  .input-with-error {
+    width: 100%;
+  }
+  
+  .feedback-text {
+    max-width: none;
+  }
 }

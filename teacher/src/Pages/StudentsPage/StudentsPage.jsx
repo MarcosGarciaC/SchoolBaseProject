@@ -63,14 +63,11 @@ const StudentsPage = () => {
           <>
             <div className="attendance-header">
               <h3>Lista de Estudiantes</h3>
-
               <div className="attendance-tools">
-
-                {/* 🔍 BUSCADOR SOLO POR NOMBRE */}
                 <div className="search-wrapper_tb">
                   <input
                     className="search-box_tb"
-                    placeholder="Buscar por nombre"
+                    placeholder="Buscar estudiante..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
@@ -78,54 +75,66 @@ const StudentsPage = () => {
                     <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
                   </svg>
                 </div>
-
               </div>
             </div>
 
-            {filteredStudents.length > 0 ? (
-              <table className="attendance-table">
-                <thead>
-                  <tr>
-                    <th>No</th>
-                    <th>Estudiante</th>
-                    <th>Grado</th>
-                    <th>Nivel</th>
-                    <th>Género</th>
-                    <th>Fecha de Nacimiento</th>
-                    <th>Teléfono</th>
-                    <th>Enfermedades</th>
-                    <th>Código MINED</th>
-                    <th>Fecha de Matrícula</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredStudents.map((student, index) => (
-                    <tr key={student.studentid}>
-                      <td>{String(index + 1).padStart(2, "0")}</td>
-                      <td>{student.full_name}</td>
-                      <td>{students.class.grade}</td>
-                      <td>{students.class.level}</td>
-                      <td>{student.gender}</td>
-                      <td>
-                        {student.birth_date
-                          ? new Date(student.birth_date).toLocaleDateString('es-ES')
-                          : "Sin registro"}
-                      </td>
-                      <td>{student.phone_number || "Sin registro"}</td>
-                      <td>{student.illnesses || "Ninguna"}</td>
-                      <td>{student.code_MINED || "Sin registro"}</td>
-                      <td>
-                        {student.tuition_date
-                          ? new Date(student.tuition_date).toLocaleDateString('es-ES')
-                          : "Sin registro"}
-                      </td>
+            {/* Contenedor responsive */}
+            <div className="table-responsive">
+              {filteredStudents.length > 0 ? (
+                <table className="students-table">
+                  <thead>
+                    <tr>
+                      <th>No</th>
+                      <th>Estudiante</th>
+                      <th>Grado</th>
+                      <th>Nivel</th>
+                      <th>Género</th>
+                      <th>Nacimiento</th>
+                      <th>Teléfono</th>
+                      <th>Enfermedades</th>
+                      <th>Código MINED</th>
+                      <th>Matrícula</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : (
-              <p>No hay estudiantes que coincidan con la búsqueda.</p>
-            )}
+                  </thead>
+                  <tbody>
+                    {filteredStudents.map((student, index) => (
+                      <tr key={student.studentid}>
+                        <td data-label="No">{String(index + 1).padStart(2, "0")}</td>
+                        <td data-label="Nombre" className="student-name">
+                          {student.full_name}
+                        </td>
+                        <td data-label="Grado">{students.class.grade}</td>
+                        <td data-label="Nivel">{students.class.level}</td>
+                        <td data-label="Género">
+                          <span className={`gender-badge ${student.gender === 'Masculino' ? 'male' : 'female'}`}>
+                            {student.gender}
+                          </span>
+                        </td>
+                        <td data-label="Nacimiento">
+                          {student.birth_date
+                            ? new Date(student.birth_date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
+                            : "—"}
+                        </td>
+                        <td data-label="Teléfono">{student.phone_number || "—"}</td>
+                        <td data-label="Enfermedades" className="illnesses">
+                          {student.illnesses || "Ninguna"}
+                        </td>
+                        <td data-label="Código MINED">{student.code_MINED || "—"}</td>
+                        <td data-label="Matrícula">
+                          {student.tuition_date
+                            ? new Date(student.tuition_date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+                            : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <div className="no-results">
+                  <p>No se encontraron estudiantes</p>
+                </div>
+              )}
+            </div>
           </>
         )}
       </div>

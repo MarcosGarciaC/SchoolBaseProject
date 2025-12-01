@@ -2,16 +2,22 @@ import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Header.css'
 
-const Header = () => {
+const Header = ({ onMenuClick }) => {
   const navigate = useNavigate();
 
   const handleBackClick = () => {
-    // Redirige a la página de selección de clase
     navigate('/select-class');
   }
 
   return (
     <header className='header'>
+      {/* Botón de menú hamburguesa para móviles */}
+      <button className="menu-toggle" onClick={onMenuClick}>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+          <path fillRule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/>
+        </svg>
+      </button>
+
       <div className="action-box">
         <div className="action-left__side">
           <button className="back-btn" onClick={handleBackClick}>
@@ -30,6 +36,7 @@ const Header = () => {
         </div>
 
         <div className="action-right__side">
+          {/* Espacio para elementos adicionales */}
         </div>
       </div>
     </header>
