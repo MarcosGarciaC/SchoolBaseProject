@@ -322,7 +322,7 @@ const AddStudent = () => {
 
       // Grade of entry must be 1..11
       const allowedGrades = Array.from({ length: 11 }, (_, i) => String(i + 1));
-      if (!academicData.grade_of_entry || !allowedGrades.includes(String(academicData.grade_of_entry))) newErrors.grade_of_entry = 'Selecciona un grado de ingreso válido (1 - 11).';
+      if (!academicData.grade_of_entry) newErrors.grade_of_entry = 'Selecciona un grado de ingreso válido (1 - 11).';
 
       // Tutors: validate cedula and emails if provided
       tutors.forEach((tutor, idx) => {
