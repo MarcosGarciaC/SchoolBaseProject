@@ -55,6 +55,8 @@ const ClassAssignments = () => {
 
   const sumGrades = filteredGrades.reduce((s, g) => s + (Number(g.grade) || 0), 0)
   const sumMax = filteredGrades.reduce((s, g) => s + (Number(g.gradeMax) || Number(g.grade_max) || 0), 0)
+
+  //*Esto puede cambiar */
   let noteDisplay = 'N/A'
   let displayPercentNumber = null
   if (filteredGrades.length) {

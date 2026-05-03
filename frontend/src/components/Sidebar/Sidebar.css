@@ -77,3 +77,20 @@
   padding: 9px 18px;
   cursor: pointer;
 }
+
+.sidebar-box__user {
+  color: rgb(0, 0, 0);
+  border: none;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 14px;
+  font-family: "Inter", sans-serif;
+  font-weight: 500;
+  padding: 9px 25px;
+  width: 100%;
+  height: 35px;
+  transition: all 0.2s ease;
+}

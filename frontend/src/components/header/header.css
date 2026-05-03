@@ -43,6 +43,52 @@
   font-size: 20px;
 }
 
+/* Mensaje de bienvenida */
+.welcome-message {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  padding: 8px 16px;
+  margin-right: 15px;
+  border-radius: 20px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(20px);
+  transition: all 0.8s ease-out;
+}
+
+.welcome-message.visible {
+  opacity: 1;
+  transform: translateX(0);
+  animation: welcomeFadeIn 5s ease-in-out forwards;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  justify-content: center ;
+}
+
+@keyframes welcomeFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  10% {
+    opacity: 1;
+    transform: translateX(0);
+    background: linear-gradient(90deg, rgba(242, 186, 29, 0.3) 0%, rgba(242, 186, 29, 0.1) 100%);
+  }
+  70% {
+    opacity: 1;
+    background: linear-gradient(90deg, rgba(242, 186, 29, 0.2) 0%, rgba(242, 186, 29, 0.05) 100%);
+  }
+  100% {
+    opacity: 1;
+    background: transparent;
+  }
+}
+
 
 /* Ocultar los iconos de escritorio en móviles */
 @media (max-width: 768px) {
@@ -90,6 +136,12 @@
 
   .header-action__btn i {
     font-size: 20px;
+  }
+
+  .welcome-message {
+    font-size: 12px;
+    padding: 6px 12px;
+    margin-right: 10px;
   }
 }
 

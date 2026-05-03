@@ -10,7 +10,7 @@ import { AuthContext } from '../../context/AuthContext';
 
 const Sidebar = ({ isOpen = false }) => {
   const [activeLink, setActiveLink] = useState('home');
-  const { logout } = useContext(AuthContext); 
+  const { logout } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const handleLinkClick = (linkName) => {
@@ -19,14 +19,16 @@ const Sidebar = ({ isOpen = false }) => {
 
   const handleLogout = () => {
     logout();
-    
+
     localStorage.removeItem('isLoggedIn');
     localStorage.removeItem('studentID');
     localStorage.removeItem('user');
-    
+      alert('Sesión cerrada exitosamente');
+
     navigate('/login');
-    
+
     window.location.reload();
+    
   };
 
   return (
@@ -36,9 +38,8 @@ const Sidebar = ({ isOpen = false }) => {
           <li className="sidebar-box__item">
             <Link
               to="/"
-              className={`sidebar-box__link ${
-                activeLink === 'home' ? 'active' : ''
-              }`}
+              className={`sidebar-box__link ${activeLink === 'home' ? 'active' : ''
+                }`}
               onClick={() => handleLinkClick('home')}
             >
               <HomeIcon width={13} height={13} color="#000" />
@@ -62,9 +63,8 @@ const Sidebar = ({ isOpen = false }) => {
           <li className="sidebar-box__item">
             <Link
               to="/personal-info"
-              className={`sidebar-box__link ${
-                activeLink === 'profile' ? 'active' : ''
-              }`}
+              className={`sidebar-box__link ${activeLink === 'profile' ? 'active' : ''
+                }`}
               onClick={() => handleLinkClick('profile')}
             >
               <ProfileIcon width={13} height={13} color="#000" />
@@ -74,9 +74,8 @@ const Sidebar = ({ isOpen = false }) => {
           <li className="sidebar-box__item">
             <Link
               to="/payments"
-              className={`sidebar-box__link ${
-                activeLink === 'pagos' ? 'active' : ''
-              }`}
+              className={`sidebar-box__link ${activeLink === 'pagos' ? 'active' : ''
+                }`}
               onClick={() => handleLinkClick('pagos')}
             >
               <BillIcon width={13} height={13} color="#000" />
@@ -84,11 +83,13 @@ const Sidebar = ({ isOpen = false }) => {
             </Link>
           </li>
         </ul>
-
-        <button className="sidebar-box__logout-button" onClick={handleLogout}>
-          <LogoutIcon width={13} height={13} color="#fff" />
-          <span>Cerrar Sesión</span>
-        </button>
+        <div>
+          <a className='sidebar-box__user'>Usuario Estudiante</a>
+          <button className="sidebar-box__logout-button" onClick={handleLogout}>
+            <LogoutIcon width={13} height={13} color="#fff" />
+            <span>Cerrar Sesión</span>
+          </button>
+        </div>
       </div>
     </aside>
   );

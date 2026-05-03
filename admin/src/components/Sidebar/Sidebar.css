@@ -146,6 +146,24 @@
   transition: all 0.2s ease;
 }
 
+
+.sidebar-box__user {
+  color: rgba(255, 255, 255, 0.445);
+  border: none;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 14px;
+  font-family: "Inter", sans-serif;
+  font-weight: 500;
+  padding: 9px 7px;
+  width: 100%;
+  height: 35px;
+  transition: all 0.2s ease;
+}
+
 .sidebar-box__logout-button:hover {
   background-color: #f0f0f0;
   transform: translateY(-1px);

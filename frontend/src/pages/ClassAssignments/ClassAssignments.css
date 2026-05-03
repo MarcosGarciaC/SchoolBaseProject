@@ -49,7 +49,6 @@
   margin: 0;
   font-size: 24px;
   font-weight: 500;
-  color: var(--accent);
 }
 
 /* evaluative cut filter styles */
@@ -170,6 +169,23 @@
   font-weight: 700;
   font-size: 14px;
 }
+
+.side-info__class h2{
+  font-size: 38px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.note-low {
+  color: #e74c3c; /* rojo */
+  font-weight: 700;
+}
+
+.note-high {
+  color: #27ae60; /* verde */
+  font-weight: 700;
+}
+
 
 /* ---------- RESPONSIVE DESIGN ---------- */
 

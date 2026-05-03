@@ -432,6 +432,7 @@ const AssignmentPage = () => {
                         <th></th>
                         <th>No</th>
                         <th>Asignación</th>
+                        <th>Clase</th>
                         <th>Tipo</th>
                         <th>Nota Máx</th>
                         <th>Parcial</th>
@@ -443,6 +444,7 @@ const AssignmentPage = () => {
                       {visibleAssignments.map((asg, index) => {
                         const assignmentErrors = errors[asg.assignmentid] || {};
                         const hasErrors = Object.keys(assignmentErrors).length > 0;
+                        const className = asg.full_class_name || asg.class_name || localStorage.getItem('selectedClassName') || '';
                         
                         return (
                           <tr
@@ -479,6 +481,7 @@ const AssignmentPage = () => {
                                 asg.title || "—"
                               )}
                             </td>
+                            <td data-label="Clase">{className || '—'}</td>
                             <td data-label="Descripción">
                               {asg.isEditing || asg.isNew ? (
                                 <input

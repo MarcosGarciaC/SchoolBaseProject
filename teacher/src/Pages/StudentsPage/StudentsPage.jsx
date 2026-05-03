@@ -88,6 +88,7 @@ const StudentsPage = () => {
                       <th>Estudiante</th>
                       <th>Grado</th>
                       <th>Nivel</th>
+                      <th>Clase</th>
                       <th>Género</th>
                       <th>Nacimiento</th>
                       <th>Teléfono</th>
@@ -105,6 +106,7 @@ const StudentsPage = () => {
                         </td>
                         <td data-label="Grado">{students.class.grade}</td>
                         <td data-label="Nivel">{students.class.level}</td>
+                        <td data-label="Clase">{localStorage.getItem('selectedClassName') || `${students.class.grade} - ${students.class.level}`}</td>
                         <td data-label="Género">
                           <span className={`gender-badge ${student.gender === 'Masculino' ? 'male' : 'female'}`}>
                             {student.gender}

@@ -69,6 +69,7 @@ const Sidebar = ({ isOpen, toggleSidebar, isMobile }) => {
 
       // Forzar la redirección
       console.log('Redirigiendo a /login...');
+      alert('Sesión cerrada exitosamente');
       navigate('/login', { replace: true });
       
     } catch (error) {
@@ -226,7 +227,7 @@ const Sidebar = ({ isOpen, toggleSidebar, isMobile }) => {
               </Link>
             </li>
           </ul>
-
+          <a className='sidebar-box__user'>Usuario Administrador</a>
           {/* Botón de cerrar sesión con funcionalidad */}
           <button 
             className="sidebar-box__logout-button"

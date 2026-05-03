@@ -1,8 +1,30 @@
-import React from 'react'
+import React, { useContext, useState, useEffect } from 'react'
 import './header.css'
 import "https://kit.fontawesome.com/ef73f50f34.js"
+import { AuthContext } from '../../context/AuthContext.jsx';
 
 const Header = ({ onToggleSidebar }) => {
+  const { user } = useContext(AuthContext);
+  const [showWelcome, setShowWelcome] = useState(false);
+  const [welcomeText, setWelcomeText] = useState('');
+
+  useEffect(() => {
+    if (user) {
+      // Construir el nombre completo
+      const firstName = user.nombre || user.name || user.user_name || '';
+      const lastName = user.apellido || user.lastname || '';
+      
+      if (firstName) {
+        const fullName = `Bienvenido, ${firstName} ${lastName}`.trim();
+        setWelcomeText(fullName);
+        setShowWelcome(true);
+      }
+    } else {
+      setShowWelcome(false);
+      setWelcomeText('');
+    }
+  }, [user]);
+
   return (
     <div className='header'>
       <div className='header-left'>
@@ -42,6 +64,13 @@ const Header = ({ onToggleSidebar }) => {
       </div>
 
       <div className='header-right'>
+        {/* Mensaje de bienvenida */}
+        {welcomeText && (
+          <div className={`welcome-message ${showWelcome ? 'visible' : ''}`}>
+            {welcomeText}
+          </div>
+        )}
+
         <div className="header-action__side">
           <ul className="header-action__list">
            {/* <li className='header-action desktop-only'>

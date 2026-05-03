@@ -341,3 +341,19 @@
     margin-top: 10px;
   }
 }
+
+.sidebar-box__user {
+  color: rgb(255, 255, 255);
+  border: none;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 14px;
+  font-family: "Inter", sans-serif;
+  font-weight: 500;
+  width: 100%;
+  height: 35px;
+  transition: all 0.2s ease;
+}

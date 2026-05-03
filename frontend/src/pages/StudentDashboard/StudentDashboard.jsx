@@ -3,7 +3,7 @@ import './StudentDashboard.css';
 import { SchoolContext } from '../../context/SchoolContext.jsx';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
-import { GrRobot } from "react-icons/gr"; 
+import { GrRobot } from "react-icons/gr";
 
 const StudentDashboard = () => {
   const { studentClasses, fetchStudentClasses, guiderTeacher, fetchGuiderTeacher } = useContext(SchoolContext);
@@ -53,14 +53,14 @@ const StudentDashboard = () => {
         }
 
         const partialsMap = {};
-        
+
         grades.forEach((grade) => {
           const gradeValue = grade.grade || grade.note || grade.value || grade.score;
           const evaluativeCut = grade.evaluative_cut || grade.evaluativeCut || grade.partial || 'Sin parcial';
-          
+
           if (gradeValue != null && !isNaN(Number(gradeValue))) {
             const numGrade = Number(gradeValue);
-            
+
             if (!partialsMap[evaluativeCut]) {
               partialsMap[evaluativeCut] = {
                 sum: numGrade,
@@ -86,7 +86,7 @@ const StudentDashboard = () => {
         });
 
         let classAverage = 0;
-        
+
         if (partials.length > 0) {
           const sumOfAllPartials = partials.reduce((total, partial) => total + partial.sum, 0);
           classAverage = sumOfAllPartials / partials.length;
@@ -116,7 +116,7 @@ const StudentDashboard = () => {
     Promise.all(classes.map((c) => fetchForClass(c.class_name))).then((results) => {
       const notesMap = {};
       const statsMap = {};
-      
+
       results.forEach((r) => {
         if (r) {
           notesMap[r.className] = r.note;
@@ -127,7 +127,7 @@ const StudentDashboard = () => {
           };
         }
       });
-      
+
       setClassNotes(notesMap);
       setClassStats(statsMap);
     });
@@ -135,26 +135,26 @@ const StudentDashboard = () => {
 
   const filteredClasses = studentClasses?.classes
     ? studentClasses.classes.filter(c =>
-        c.class_name.toLowerCase().includes(search.toLowerCase())
-      )
+      c.class_name.toLowerCase().includes(search.toLowerCase())
+    )
     : [];
 
   const calculateGeneralAverage = () => {
     const stats = Object.values(classStats);
     const validClasses = stats.filter(s => s.average > 0);
-    
+
     if (validClasses.length === 0) return '—';
-    
+
     const sumAverages = validClasses.reduce((sum, stat) => sum + stat.average, 0);
     const generalAverage = sumAverages / validClasses.length;
-    
+
     return `${generalAverage.toFixed(1)}%`;
   };
 
   const getAverageDetails = () => {
     const stats = Object.entries(classStats);
     const validStats = stats.filter(([className, stat]) => stat.average > 0);
-    
+
     if (validStats.length === 0) {
       return {
         classCount: studentClasses?.classes?.length || 0,
@@ -162,10 +162,10 @@ const StudentDashboard = () => {
         minClass: null
       };
     }
-    
+
     let maxClass = validStats[0];
     let minClass = validStats[0];
-    
+
     validStats.forEach(([className, stat]) => {
       if (stat.average > maxClass[1].average) {
         maxClass = [className, stat];
@@ -174,7 +174,7 @@ const StudentDashboard = () => {
         minClass = [className, stat];
       }
     });
-    
+
     return {
       classCount: validStats.length,
       maxClass,
@@ -190,30 +190,30 @@ const StudentDashboard = () => {
 
   return (
     <div>
-      <div className="dashboard">
-        <div className="guider-info general-info">
-          <div className="page-title">
-            <h2>MAESTRO GUÍA</h2>
-          </div>
-
-          {guiderTeacher ? (
-            <div className="guider-details">
-              <div className="details">
-                <p><strong>Nombre:</strong> {guiderTeacher.fullName || 'N/A'}</p>
-                <p><strong>Teléfono:</strong> {guiderTeacher.phoneNumber || 'N/A'}</p>
-                <p><strong>Correo:</strong> {guiderTeacher.email || 'N/A'}</p>
-              </div>
-            </div>
-          ) : (
-            <p className="no-guider">No hay maestro guía asignado</p>
-          )}
+      <div className="guider-info general-info">
+        <div className="page-title">
+          <h2>MAESTRO GUÍA</h2>
         </div>
 
+        {guiderTeacher ? (
+          <div className="guider-details">
+            <div className="details">
+              <p><strong>Nombre:</strong> {guiderTeacher.fullName || 'N/A'}</p>
+              <p><strong>Teléfono:</strong> {guiderTeacher.phoneNumber || 'N/A'}</p>
+              <p><strong>Correo:</strong> {guiderTeacher.email || 'N/A'}</p>
+            </div>
+          </div>
+        ) : (
+          <p className="no-guider">No hay maestro guía asignado</p>
+        )}
+      </div>
+      <div className="dashboard">
+
         <div className="classes-dashboard">
-          
+
           <div className="search-wrapper">
-            <input 
-              className="search-box" 
+            <input
+              className="search-box"
               placeholder="Busca una clase"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -327,9 +327,8 @@ function ChatBot() {
             {messages.map((msg, i) => (
               <div
                 key={i}
-                className={`ia-message ${
-                  msg.sender === "user" ? "user" : "assistant"
-                }`}
+                className={`ia-message ${msg.sender === "user" ? "user" : "assistant"
+                  }`}
               >
                 {msg.text}
               </div>
