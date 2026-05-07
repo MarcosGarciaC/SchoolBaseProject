@@ -10,6 +10,7 @@ import { AuthContext } from '../../context/AuthContext';
 
 const Sidebar = ({ isOpen = false }) => {
   const [activeLink, setActiveLink] = useState('home');
+  const [showConfirm, setShowConfirm] = useState(false);
   const { logout } = useContext(AuthContext);
   const navigate = useNavigate();
 
@@ -18,20 +19,25 @@ const Sidebar = ({ isOpen = false }) => {
   };
 
   const handleLogout = () => {
-    logout();
+    setShowConfirm(true);
+  };
 
+  const handleConfirmLogout = () => {
+    logout();
     localStorage.removeItem('isLoggedIn');
     localStorage.removeItem('studentID');
     localStorage.removeItem('user');
-      alert('Sesión cerrada exitosamente');
-
     navigate('/login');
-
     window.location.reload();
-    
+    setShowConfirm(false);
+  };
+
+  const handleCancel = () => {
+    setShowConfirm(false);
   };
 
   return (
+    <>
     <aside className={`sidebar-box ${isOpen ? 'open' : ''}`}>
       <div className="sidebar-box__items">
         <ul className="sidebar-box__list">
@@ -92,6 +98,16 @@ const Sidebar = ({ isOpen = false }) => {
         </div>
       </div>
     </aside>
+    {showConfirm && (
+      <div className="modal">
+        <div className="modal-content">
+          <p>¿Seguro desea salir?</p>
+          <button onClick={handleConfirmLogout}>Si</button>
+          <button onClick={handleCancel}>No</button>
+        </div>
+      </div>
+    )}
+    </>
   );
 };
 

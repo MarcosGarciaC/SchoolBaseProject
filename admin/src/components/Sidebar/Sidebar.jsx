@@ -16,6 +16,7 @@ const Sidebar = ({ isOpen, toggleSidebar, isMobile }) => {
   const { logout } = useContext(AuthContext);
   const [activeLink, setActiveLink] = useState('home');
   const [paymentsOpen, setPaymentsOpen] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   
   // Determina si estamos en alguna subruta de pagos
   const isPaymentsActive = location.pathname.startsWith('/payments');
@@ -42,6 +43,10 @@ const Sidebar = ({ isOpen, toggleSidebar, isMobile }) => {
 
   // Función para cerrar sesión
   const handleLogout = () => {
+    setShowConfirm(true);
+  };
+
+  const handleConfirmLogout = () => {
     try {
       console.log('Iniciando proceso de logout...');
       
@@ -69,7 +74,6 @@ const Sidebar = ({ isOpen, toggleSidebar, isMobile }) => {
 
       // Forzar la redirección
       console.log('Redirigiendo a /login...');
-      alert('Sesión cerrada exitosamente');
       navigate('/login', { replace: true });
       
     } catch (error) {
@@ -77,6 +81,11 @@ const Sidebar = ({ isOpen, toggleSidebar, isMobile }) => {
       // Si hay error, redirigir de todas formas
       navigate('/login', { replace: true });
     }
+    setShowConfirm(false);
+  };
+
+  const handleCancel = () => {
+    setShowConfirm(false);
   };
 
   // Función para cerrar submenús en móvil
@@ -241,6 +250,15 @@ const Sidebar = ({ isOpen, toggleSidebar, isMobile }) => {
           </button>
         </div>
       </aside>
+      {showConfirm && (
+        <div className="modal">
+          <div className="modal-content">
+            <p>¿Seguro desea salir?</p>
+            <button onClick={handleConfirmLogout}>Si</button>
+            <button onClick={handleCancel}>No</button>
+          </div>
+        </div>
+      )}
     </>
   );
 };
