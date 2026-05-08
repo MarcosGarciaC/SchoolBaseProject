@@ -1,7 +1,6 @@
 import { getStudents } from "../controllers/studentController.js";
 import { getAllStudents } from "../services/studentsService.js";
 
-// ⛔ Evita llamar al servicio real
 jest.mock("../services/studentsService.js");
 
 describe("getStudents controller", () => {
