@@ -6,8 +6,8 @@ import {
   deleteStudentTutor,
   getTutorsWithStudents,
   getStudentsByTutorId,
-  getTutorsByStudentId // 👈 Nuevo servicio
-} from '../services/studentsTutorsService.js' // asegúrate que esté exportado en ese servicio
+  getTutorsByStudentId 
+} from '../services/studentsTutorsService.js' 
 
 
 export async function getStudentsTutors(req, res) {
