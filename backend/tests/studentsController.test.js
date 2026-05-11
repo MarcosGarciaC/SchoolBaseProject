@@ -5,12 +5,11 @@ jest.mock("../services/studentsService.js");
 
 describe("getStudents controller", () => {
   test("Debe devolver la lista de estudiantes con res.json()", async () => {
-    // Simular datos que devolvería el servicio
+    // Simular datos que devolverá el servicio
     const fakeStudents = [{ id: 1, name: "Juan" }];
 
     getAllStudents.mockResolvedValue(fakeStudents);
 
-    // Mock de req y res
     const req = {};
     const res = {
       json: jest.fn(),
@@ -20,7 +19,7 @@ describe("getStudents controller", () => {
     // Ejecutar el controlador
     await getStudents(req, res);
 
-    // Verificaciones
+    // Confirmar que efectivamente obtenemos lo que queríamos
     expect(getAllStudents).toHaveBeenCalled();
     expect(res.json).toHaveBeenCalledWith(fakeStudents);
   });

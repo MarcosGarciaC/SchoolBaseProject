@@ -9,9 +9,6 @@ import {
   getAssignmentTotalsByPartial
 } from '../services/assignmentService.js';
 
-/**
- * ✅ Obtener todas las asignaciones
- */
 export async function getAssignments(req, res) {
   try {
     const data = await getAllAssignments();
@@ -21,9 +18,6 @@ export async function getAssignments(req, res) {
   }
 }
 
-/**
- * ✅ Obtener una asignación por ID
- */
 export async function getAssignment(req, res) {
   try {
     const { id } = req.params;
@@ -55,9 +49,6 @@ export async function getAssignment(req, res) {
   }
 }
 
-/**
- * ✅ Crear una nueva asignación con validación
- */
 export async function createAssignment(req, res) {
   try {
     const { 
@@ -120,9 +111,6 @@ export async function createAssignment(req, res) {
   }
 }
 
-/**
- * ✅ Actualizar una asignación existente con validación
- */
 export async function editAssignment(req, res) {
   try {
     const { id } = req.params;
@@ -177,9 +165,6 @@ export async function editAssignment(req, res) {
   }
 }
 
-/**
- * ✅ Eliminar una asignación
- */
 export async function removeAssignment(req, res) {
   try {
     const { id } = req.params;
@@ -200,9 +185,6 @@ export async function removeAssignment(req, res) {
   }
 }
 
-/**
- * ✅ Obtener asignaciones por clase
- */
 export async function getAssignmentsByClassIdController(req, res) {
   try {
     const { classid } = req.params;
@@ -235,9 +217,6 @@ export async function getAssignmentsByClassIdController(req, res) {
   }
 }
 
-/**
- * ✅ Obtener totales por parcial para una clase
- */
 export async function getAssignmentTotalsController(req, res) {
   try {
     const { levelClassId } = req.params;
@@ -265,9 +244,6 @@ export async function getAssignmentTotalsController(req, res) {
   }
 }
 
-/**
- * ✅ Validar suma total antes de crear/actualizar asignación
- */
 export async function validateAssignmentTotalController(req, res) {
   try {
     const { level_classesid, semester_cut, max_score, excludeAssignmentId } = req.body;

@@ -8,11 +8,11 @@ import {
 import ExcelJS from 'exceljs';
 import PDFDocument from 'pdfkit';
 
-// Reporte de Asistencias (ahora acepta parámetros de fecha)
+// Reporte de Asistencias
 export async function generateAttendanceReport(req, res) {
   try {
     const { levelClassId, format } = req.params;
-    const { startDate, endDate } = req.query; // Nuevos parámetros opcionales
+    const { startDate, endDate } = req.query;
     
     if (!levelClassId) {
       return res.status(400).json({ 
@@ -79,7 +79,7 @@ export async function generateAssignmentGradesReport(req, res) {
   }
 }
 
-// --- REPORTE DE NOTAS PROMEDIO 
+// Reporte de Notas Promedio por Estudiante
 export async function generateAverageGradesReport(req, res) {
   try {
     const { levelClassId, format } = req.params;
@@ -115,7 +115,7 @@ export async function generateAverageGradesReport(req, res) {
   }
 }
 
-// --- REPORTE DE MEJORES ESTUDIANTES
+// Reporte de mejores estudiantes
 export async function generateTopStudentsReport(req, res) {
   try {
     const { levelClassId, format } = req.params;
