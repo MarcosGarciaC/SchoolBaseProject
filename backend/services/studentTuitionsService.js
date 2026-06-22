@@ -47,13 +47,11 @@ export async function getAllStudentTuitions() {
         ),
         tuitions(*)
       `)
-      .gte('tuition_date', `${currentYear}-01-01`)
-      .lte('tuition_date', `${currentYear}-12-31`)
       .order('tuition_date', { ascending: false });
 
     if (error) {
-      console.error("Error obteniendo matrículas del año actual:", error);
-      throw new Error("No se pudieron obtener las matrículas del año actual");
+      console.error("Error obteniendo matrículas:", error);
+      throw new Error("No se pudieron obtener las matrículas");
     }
 
     // 2️⃣ Agrupar por estudiante para evitar duplicados
