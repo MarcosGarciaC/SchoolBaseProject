@@ -3,7 +3,7 @@ import './header.css'
 import "https://kit.fontawesome.com/ef73f50f34.js"
 import { AuthContext } from '../../context/AuthContext.jsx';
 
-const Header = ({ onToggleSidebar }) => {
+const Header = ({ onToggleSidebar, isSidebarOpen }) => {
   const { user } = useContext(AuthContext);
   const [showWelcome, setShowWelcome] = useState(false);
   const [welcomeText, setWelcomeText] = useState('');
@@ -26,8 +26,7 @@ const Header = ({ onToggleSidebar }) => {
   }, [user]);
 
   return (
-    <div className='header'>
-      <div className='header-left'>
+<div className={`header ${isSidebarOpen ? 'header-hidden' : ''}`}>      <div className='header-left'>
         <div className="flex items-center justify-center min-h-screen bg-white p-8">
           <svg width="175" height="76px" viewBox="0 0 270 20" fill="none" xmlns="http://www.w3.org/2000/svg">
             {/* Logo */}

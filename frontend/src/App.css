@@ -11,6 +11,7 @@ html, body, #root {
   display: flex;
   flex-direction: column;
   height: 100vh;
+
 }
 
 .app-layout {
@@ -47,6 +48,8 @@ html, body, #root {
 @media (max-width: 768px) {
   .app-content {
     margin-left: 0;
+    margin-right: 20px;
+    margin-top: 40px;
   }
 
   .mobile-toggle {

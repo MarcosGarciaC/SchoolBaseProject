@@ -54,8 +54,11 @@ function App() {
 
       {/* Header solo si no estás en login */}
       {isLoggedIn && !isLoginPage && (
-        <Header onToggleSidebar={toggleSidebar} onLogout={handleLogout} />
-      )}
+<Header
+  onToggleSidebar={toggleSidebar}
+  onLogout={handleLogout}
+  isSidebarOpen={isSidebarOpen}
+/>      )}
 
       <div className="app-layout">
 

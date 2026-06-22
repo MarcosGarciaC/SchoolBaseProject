@@ -11,14 +11,14 @@ async function handleSendEmail(req, res) {
 
     // Validación básica de campos
     if (!subject || !body) {
-        return res.status(400).json({ 
-            error: "Faltan campos requeridos: subject y body." 
+        return res.status(400).json({
+            error: "Faltan campos requeridos: subject y body."
         });
     }
 
     if (!sendToAll && !to) {
-        return res.status(400).json({ 
-            error: "Debe especificar un destinatario o seleccionar 'Enviar a todos'." 
+        return res.status(400).json({
+            error: "Debe especificar un destinatario o seleccionar 'Enviar a todos'."
         });
     }
 
@@ -29,8 +29,8 @@ async function handleSendEmail(req, res) {
             // Usar URL directa en lugar de variable de entorno del frontend
             const baseUrl = `http://localhost:${process.env.PORT || 4000}`;
             const response = await axios.get(`${baseUrl}/api/teachers`);
-            
-            const activeTeachers = (response.data || []).filter(teacher => 
+
+            const activeTeachers = (response.data || []).filter(teacher =>
                 teacher.status !== false && teacher.email_address
             );
 
@@ -62,15 +62,15 @@ async function handleSendEmail(req, res) {
 
             // Construir mensaje detallado
             let message = `Correo procesado para ${result.totalRecipients} profesores. `;
-            
+
             if (result.sentCount > 0) {
                 message += `✅ Enviado exitosamente a ${result.sentCount} profesores. `;
             }
-            
+
             if (result.failedCount > 0) {
                 message += `❌ Falló el envío a ${result.failedCount} profesores. `;
             }
-            
+
             if (result.invalidCount > 0) {
                 message += `⚠️ ${result.invalidCount} emails con formato inválido.`;
             }
@@ -122,9 +122,9 @@ async function diagnoseTeachersEmails(req, res) {
         // Usar URL directa en lugar de variable de entorno del frontend
         const baseUrl = `http://localhost:${process.env.PORT || 4000}`;
         const response = await axios.get(`${baseUrl}/api/teachers`);
-        
+
         const teachers = response.data || [];
-        
+
         const diagnosis = teachers.map(teacher => ({
             id: teacher.teacherid,
             name: `${teacher.first_name} ${teacher.last_name}`,
@@ -170,14 +170,14 @@ async function handleSendEmailTutors(req, res) {
 
     // Validaciones
     if (!subject || !body) {
-        return res.status(400).json({ 
-            error: "Faltan campos requeridos: subject y body." 
+        return res.status(400).json({
+            error: "Faltan campos requeridos: subject y body."
         });
     }
 
     if (!sendToAll && !to) {
-        return res.status(400).json({ 
-            error: "Debe especificar un destinatario o seleccionar 'Enviar a todos'." 
+        return res.status(400).json({
+            error: "Debe especificar un destinatario o seleccionar 'Enviar a todos'."
         });
     }
 
@@ -267,7 +267,7 @@ async function diagnoseTutorsEmails(req, res) {
     try {
         const baseUrl = `http://localhost:${process.env.PORT || 4000}`;
         const response = await axios.get(`${baseUrl}/api/tutors`);
-        
+
         const tutors = response.data || [];
 
         const diagnosis = tutors.map(tutor => ({
@@ -275,7 +275,7 @@ async function diagnoseTutorsEmails(req, res) {
             name: `${tutor.first_name} ${tutor.last_name}`,
             email: tutor.email_address,
             isValid: emailService.isValidEmail(tutor.email_address),
-            isActive: true 
+            isActive: true
         }));
 
         const validEmails = diagnosis.filter(t => t.isValid);
@@ -457,5 +457,5 @@ export default {
     diagnoseTutorsEmails,
     handleSendEmailUsers,
     diagnoseUsersEmails,
-    
+
 };
